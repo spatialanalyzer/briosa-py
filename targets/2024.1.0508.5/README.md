@@ -583,9 +583,10 @@ so no client release accompanies it.
 
 On a fresh start with automatic selection, a 0.5.x client chooses Server 0.11.0
 when it is the newest eligible installation for its target. An explicit version
-or executable path takes precedence: a version pin keeps the requested version,
-and a path pin keeps using the installation at that path, whichever version it
-holds. Before launch, it checks that the installation
+or executable path takes precedence.
+A version pin requires an exact version match. A path pin considers only
+the installation at that path. Both must satisfy the selection criteria.
+Before launch, it checks that the installation
 matches the exact SA target and declares support for this client. It rejects
 installations with missing compatibility information as well as Server 0.9.x
 and earlier (including every released 0.9, 0.8, 0.7, and 0.6 server); clients
