@@ -250,8 +250,9 @@ Not guaranteed; known differences from 0.5.0:
 0.10.0; Client 0.5.0 is built against protocol checkpoint `0.10.0-dev.1`) and do
 not work with Server 0.9.x and earlier; clients 0.4.x and earlier do not work
 with Server 0.10.0 or later. If you must stay on Server 0.9.x, use Client
-0.4.0. A server patch release changes the third number and keeps working with
-clients that supported the preceding release on that server line. A server
+0.4.0. Starting with Server 0.10.1, a server patch release changes the third
+number and keeps working with clients that supported the preceding release on
+that server line. A server
 minor release changes the second number. It can add features while keeping the
 same clients, as Server 0.11.0 does, or it can require a client upgrade. Each
 release's notes state which client versions work with it; see the
@@ -578,16 +579,21 @@ a read-only command-line tool and local Model Context Protocol (MCP) server,
 `Briosa.Cli.exe`, to the SpatialAnalyzer 2026.1.0529.7 Windows package only
 (see the
 [Server 0.11.0 release notes](https://github.com/spatialanalyzer/briosa/releases/tag/v0.11.0)),
-so no client release accompanies it. On a fresh start with automatic selection,
-a 0.5.x client chooses Server 0.11.0 when it is the newest eligible installation
-for its target; an explicit version or path takes precedence and keeps that
-server until the pin is updated. Before launch, it checks that the installation
+so no client release accompanies it.
+
+On a fresh start with automatic selection, a 0.5.x client chooses Server 0.11.0
+when it is the newest eligible installation for its target. An explicit version
+or executable path takes precedence: a version pin keeps the requested version,
+and a path pin keeps using the installation at that path, whichever version it
+holds. Before launch, it checks that the installation
 matches the exact SA target and declares support for this client. It rejects
 installations with missing compatibility information as well as Server 0.9.x
 and earlier (including every released 0.9, 0.8, 0.7, and 0.6 server); clients
-0.4.x and earlier do not work with Server 0.10.0 or later. A server patch
-release changes the third number and keeps working with clients that supported
-the preceding release on that server line. A server minor release changes the
+0.4.x and earlier do not work with Server 0.10.0 or later.
+
+Starting with Server 0.10.1, a server patch release changes the third number
+and keeps working with clients that supported the preceding release on that
+server line. A server minor release changes the
 second number. It can add features while keeping the same clients, as Server
 0.11.0 does, or it can require a client upgrade. Each release's notes state
 which client versions work with it; see the
