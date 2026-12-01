@@ -77,7 +77,8 @@ target selector.
   with `TypeError` before any call. An input stays optional only when the server
   accepts it absent.
 - Every MP method takes the keyword-only call control
-  `on_mp_completion: MpCompletionObserver | None = None` (Server 0.10.x). The
+  `on_mp_completion: MpCompletionObserver | None = None` (Server 0.10.0 and
+  later). The
   client checks every MP success, observed or not: its execution details must
   pair `SUCCEEDED` with MP code 2 or `PARTIAL_SUCCESS` with code 4, and anything
   else, including a missing code, is `BriosaProtocolError`
@@ -242,8 +243,8 @@ Each lifecycle method takes a keyword-only `timeout: float | None = None`. The
 client sends a gRPC deadline only when the caller supplies one, and
 `command_timeout` applies only to MP commands.
 
-Server 0.10.x finishes an SDK start, connection, or recovery it
-has accepted under its own bounds
+Server 0.10.0 and later finish an SDK start, connection, or recovery they
+have accepted under their own bounds
 ([spatialanalyzer/briosa#315](https://github.com/spatialanalyzer/briosa/pull/315)),
 whether the caller stopped waiting through the startup budget, a `timeout`, or
 task cancellation. A start the client abandoned may therefore still produce a

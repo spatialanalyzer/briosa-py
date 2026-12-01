@@ -9,18 +9,34 @@ Independent exact-target clients for the [Briosa SpatialAnalyzer bridge](https:/
 | 2024.1.0508.5 | [SA 2024](targets/2024.1.0508.5/README.md) | 0.5.1 |
 | 2026.1.0529.7 | [SA 2026](targets/2026.1.0529.7/README.md) | 0.5.1 |
 
-Choose the package for your exact SA installation. Client 0.5.x works with
-Server 0.10.x (Client 0.5.0 was tested with Server 0.10.0; Client 0.5.1 was
-tested with Server 0.10.0 and with the Server 0.10.1 protocol checkpoint
-`0.10.1-dev.1`) and does not work with Server 0.9.x and earlier; clients 0.4.x
-and earlier do not work with Server 0.10.x. For server releases after 0.10.0, a
-patch update keeps the same clients working; a minor update may require a
-client upgrade. Each product pins its own generation artifact and retains
-Server 0.9.2, the latest 0.9.x server, as the rejection baseline. Each product
-guide lists the additions that arrive with Server 0.10.1 under "New in 0.5.1
-(Server 0.10.1)" and the 0.5.0 breaking changes under "Upgrading to 0.5.0
-(Server 0.10.x)". Client package versions are independent of the Briosa server
-version. See [Releasing](RELEASING.md) for registry publishing and validation.
+Choose the package for your exact SA installation. Clients 0.5.0 and 0.5.1 work
+with Server 0.10.0, 0.10.1, 0.10.2, and 0.11.0 for the same exact SA release
+and do not work with Server 0.9.x and earlier; clients 0.4.x and earlier do not
+work with Server 0.10.0 or later. Client 0.5.0 was tested with Server 0.10.0.
+Client 0.5.1 was tested with Server 0.10.0 and with the Server 0.10.1 protocol
+checkpoint `0.10.1-dev.1`. The
+[Server 0.11.0 release notes](https://github.com/spatialanalyzer/briosa/releases/tag/v0.11.0)
+record the release-run tests of the published clients against Server 0.11.0.
+
+Server 0.11.0 leaves the server, worker, and public protocol unchanged from
+Server 0.10.2 and adds a read-only command-line tool and local Model Context
+Protocol (MCP) server, `Briosa.Cli.exe`, to the SpatialAnalyzer 2026.1.0529.7
+Windows package only, so no client release accompanies it.
+
+Starting with Server 0.10.1, a server patch release changes the third number
+and keeps working with clients that supported the preceding release on that
+server line. A server minor release changes the second number. It can add
+features while keeping the same clients, as Server 0.11.0 does, or it can
+require a client upgrade. Each release's notes state which client versions work
+with it; see the
+[Briosa versioning guide](https://github.com/spatialanalyzer/briosa/blob/main/docs/versioning.md).
+
+Each product pins its own generation artifact and retains Server 0.9.2, the
+latest 0.9.x server, as the rejection baseline. Each product guide lists the
+additions that arrive with Server 0.10.1 under "New in 0.5.1 (Server 0.10.1)"
+and the 0.5.0 breaking changes under "Upgrading to 0.5.0 (Server 0.10.x)".
+Client package versions are independent of the Briosa server version. See
+[Releasing](RELEASING.md) for registry publishing and validation.
 
 Package names include the SA target; application namespaces/imports remain stable.
 See each product guide for installation and examples. Run development commands
