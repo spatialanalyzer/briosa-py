@@ -20,13 +20,14 @@ with the Server 0.10.1 protocol checkpoint `0.10.1-dev.1`. The
 record the release-run tests of the published clients against Server 0.12.0.
 
 No client release accompanies Server 0.11.0 or Server 0.12.0, and no client
-package changed. Starting with Server 0.12.0 (published 2026-12-04), the server
-reads the connected SpatialAnalyzer version by itself on both targets, so
-nothing has to be saved in Control Center **Connection setup** first. A saved
-value remains a fallback for version text the server does not recognize, while
-Server 0.10.x and 0.11.x still need the saved value. If the connected
-SpatialAnalyzer is a different release from the server's target, Server 0.12.0
-refuses to connect.
+package changed. On both targets, Server 0.12.0 (published 2026-12-04) reads the
+connected SpatialAnalyzer version after establishing that the activated SDK
+matches the target. If the reading matches, you can leave the connected
+SpatialAnalyzer fields in Control Center **Connection setup** empty. If the
+server reads a different release, it refuses Connect even when a matching value
+was saved. If it cannot recognize the version text, it requires an independently
+verified matching version and an evidence reference. Server 0.10.x and 0.11.x
+require that connected-version evidence before reporting ready.
 
 Starting with Server 0.10.1, a server patch release changes the third number
 and keeps working with clients that supported the preceding release on that
