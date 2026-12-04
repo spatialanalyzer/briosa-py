@@ -115,7 +115,7 @@ Typed lifecycle failures, compatibility failures, task cancellation, ambiguous
 MP completion, and replay guidance remain distinct. MP operations are never
 automatically replayed.
 
-See the [Briosa documentation](https://spatialanalyzer.github.io/briosa-docs/api/python/)
+See the [Briosa documentation](https://briosa.dev/api/python)
 for the client API overview. The target-specific source and locked protocol define
 this package's exact API.
 
@@ -182,9 +182,9 @@ written for 0.5.0, and the known differences, follow the list.
   published startup allowance, as described under Usage. An explicit value is
   always used as given.
 - **Server selection.** Client 0.5.1 selects and accepts Server 0.10.0, 0.10.1,
-  0.10.2, and 0.11.0 alike (choosing the newest eligible installation for its
-  target on a fresh automatic start unless an explicit version or path is
-  pinned), and still checks the running server against the installation it
+  0.10.2, 0.11.0, and 0.12.0 alike (choosing the newest eligible installation
+  for its target on a fresh automatic start unless an explicit version or path
+  is pinned), and still checks the running server against the installation it
   selected.
 - **Startup-budget expiry on Python 3.10.** Startup-budget expiry raises
   `BriosaStartupError` with diagnostic code `startup-timeout` on every supported
@@ -246,16 +246,17 @@ Not guaranteed; known differences from 0.5.0:
 ## Upgrading to 0.5.0 (Server 0.10.x)
 
 0.5.0 is a breaking release. Clients 0.5.0 and 0.5.1 work with Server 0.10.0,
-0.10.1, 0.10.2, and 0.11.0 for the same exact SA release (starting with Server
-0.10.0; Client 0.5.0 is built against protocol checkpoint `0.10.0-dev.1`) and do
-not work with Server 0.9.x and earlier; clients 0.4.x and earlier do not work
-with Server 0.10.0 or later. If you must stay on Server 0.9.x, use Client
-0.4.0. Starting with Server 0.10.1, a server patch release changes the third
-number and keeps working with clients that supported the preceding release on
-that server line. A server
-minor release changes the second number. It can add features while keeping the
-same clients, as Server 0.11.0 does, or it can require a client upgrade. Each
-release's notes state which client versions work with it; see the
+0.10.1, 0.10.2, 0.11.0, and 0.12.0 for the same exact SA release (starting with
+Server 0.10.0; Client 0.5.0 is built against protocol checkpoint `0.10.0-dev.1`)
+and do not work with Server 0.9.x and earlier; clients 0.4.x and earlier do not
+work with Server 0.10.0 or later (published Client 0.4.0 rejects Server 0.12.0
+before launch). If you must stay on Server 0.9.x, use Client 0.4.0. Starting
+with Server 0.10.1, a server patch release changes the third number and keeps
+working with clients that supported the preceding release on that server line. A
+server minor release changes the second number. It can add features while
+keeping the same clients, as Server 0.11.0 and Server 0.12.0 do, or it can
+require a client upgrade. Each release's notes state which client versions work
+with it; see the
 [Briosa versioning guide](https://github.com/spatialanalyzer/briosa/blob/main/docs/versioning.md).
 The
 [Server 0.10.0 change record](https://github.com/spatialanalyzer/briosa/blob/main/docs/development/contract-major-3.md)
@@ -570,34 +571,39 @@ canonical stores, explicit search roots, and supported local layouts. It validat
 receipts and manifests, filters by exact SA target and server compatibility,
 and selects the highest compatible stable release. No internet access is needed.
 
-Clients 0.5.0 and 0.5.1 work with Server 0.10.0, 0.10.1, 0.10.2, and 0.11.0 for
-the same exact SA release. Client 0.5.1 is built against protocol checkpoint
-`0.10.1-dev.1` (spatialanalyzer/briosa `d4057790`), which carries the Server
-0.10.1 additions, and works with Server 0.10.0 unchanged. Server 0.11.0 leaves
-the server, worker, and public protocol unchanged from Server 0.10.2 and adds
-a read-only command-line tool and local Model Context Protocol (MCP) server,
-`Briosa.Cli.exe`, to the SpatialAnalyzer 2026.1.0529.7 Windows package only
-(see the
-[Server 0.11.0 release notes](https://github.com/spatialanalyzer/briosa/releases/tag/v0.11.0)),
-so no client release accompanies it.
+Clients 0.5.0 and 0.5.1 work with Server 0.10.0, 0.10.1, 0.10.2, 0.11.0, and
+0.12.0 for the same exact SA release. Client 0.5.1 is built against protocol
+checkpoint `0.10.1-dev.1` (spatialanalyzer/briosa `d4057790`), which carries the
+Server 0.10.1 additions, and works with Server 0.10.0 unchanged. No client
+release accompanies Server 0.11.0 or Server 0.12.0, and no client package
+changed. On both targets, Server 0.12.0 (published 2026-12-04) reads the
+connected SpatialAnalyzer version after establishing that the activated SDK
+matches the target. If the reading matches, you can leave the connected
+SpatialAnalyzer fields in Control Center **Connection setup** empty. If the
+server reads a different release, it refuses Connect even when a matching value
+was saved. If it cannot recognize the version text, it requires an independently
+verified matching version and an evidence reference. Server 0.10.x and 0.11.x
+require that connected-version evidence before reporting ready (see the
+[Server 0.12.0 release notes](https://github.com/spatialanalyzer/briosa/releases/tag/v0.12.0)).
 
-On a fresh start with automatic selection, a 0.5.x client chooses Server 0.11.0
+On a fresh start with automatic selection, a 0.5.x client chooses Server 0.12.0
 when it is the newest eligible installation for its target. An explicit version
 or executable path takes precedence.
 A version pin requires an exact version match. A path pin considers only
 the installation at that path. Both must satisfy the selection criteria.
-Before launch, it checks that the installation
-matches the exact SA target and declares support for this client. It rejects
-installations with missing compatibility information as well as Server 0.9.x
-and earlier (including every released 0.9, 0.8, 0.7, and 0.6 server); clients
-0.4.x and earlier do not work with Server 0.10.0 or later.
+Before launch, it checks that the installation matches the exact SA target and
+declares support for this client. It rejects installations with missing
+compatibility information as well as Server 0.9.x and earlier (including every
+released 0.9, 0.8, 0.7, and 0.6 server); clients 0.4.x and earlier do not work
+with Server 0.10.0 or later (published Client 0.4.0 rejects Server 0.12.0 before
+launch and keeps using Server 0.9.x).
 
 Starting with Server 0.10.1, a server patch release changes the third number
 and keeps working with clients that supported the preceding release on that
-server line. A server minor release changes the
-second number. It can add features while keeping the same clients, as Server
-0.11.0 does, or it can require a client upgrade. Each release's notes state
-which client versions work with it; see the
+server line. A server minor release changes the second number. It can add
+features while keeping the same clients, as Server 0.11.0 and Server 0.12.0 do,
+or it can require a client upgrade. Each release's notes state which client
+versions work with it; see the
 [Briosa versioning guide](https://github.com/spatialanalyzer/briosa/blob/main/docs/versioning.md).
 Protocol and source pins remain exact build inputs; startup verifies the
 running server against its selected installation.
@@ -729,12 +735,12 @@ and [server observability guide](https://github.com/spatialanalyzer/briosa/blob/
 
 This package pins its generation artifact and tests server compatibility
 against packaged servers. Clients 0.5.0 and 0.5.1 work with Server 0.10.0,
-0.10.1, 0.10.2, and 0.11.0 and must reject the retained Server 0.9.2 baseline
-(the latest 0.9.x server) before launch. CI in this repository runs the packed
-client against that baseline, against the published Server 0.10.0, and against
-the server built from the pinned protocol source; the
-[Server 0.11.0 release notes](https://github.com/spatialanalyzer/briosa/releases/tag/v0.11.0)
-record the release-run tests of the published clients against Server 0.11.0.
+0.10.1, 0.10.2, 0.11.0, and 0.12.0 and must reject the retained Server 0.9.2
+baseline (the latest 0.9.x server) before launch. CI in this repository runs
+the packed client against that baseline, against the published Server 0.10.0,
+and against the server built from the pinned protocol source; the
+[Server 0.12.0 release notes](https://github.com/spatialanalyzer/briosa/releases/tag/v0.12.0)
+record the release-run tests of the published clients against Server 0.12.0.
 Exact SA target, runtime identity, capabilities, and readiness still gate MP
 calls.
 
