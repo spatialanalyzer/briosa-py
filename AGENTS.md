@@ -19,3 +19,10 @@ This repository contains a thin, asynchronous Python client for Briosa. Shared p
 - Run build, regeneration, conformance, and packaging from that target directory.
 - Do not reference another target's runtime source or generated transport.
 - CI must cover both supported targets explicitly. Package versions are independent of server versions.
+
+## Verification
+
+- Follow Briosa's canonical [software verification strategy](https://github.com/spatialanalyzer/briosa/blob/main/docs/architecture/verification-strategy.md); do not duplicate shared verification policy in this repository.
+- Ordinary CI stays fake-server and conformance-only.
+- Behavioral PRs state the 3-line acceptance expectation and undergo a fresh-context post-test verification audit.
+- Pre-release validation plugs into Briosa's local licensed real-client holdout check.
