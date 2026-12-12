@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import dataclasses
 import inspect
+from types import SimpleNamespace
 from typing import Any, get_args, get_type_hints
 
 import pytest
@@ -135,5 +136,72 @@ async def test_delete_collection_keeps_name_identity_and_accepts_subclasses() ->
         assert transport.requests == []
         await delete(NamedCollection(name="C"))
         assert len(transport.requests) == 1
+    finally:
+        await client.aclose()
+
+
+async def test_checked_collection_is_the_one_sent() -> None:
+    selection = iter(["First", "Second"])
+
+    class LiveCollection(briosa.CollectionName):
+        @property
+        def name(self) -> str:
+            return next(selection)
+
+    transport = RecordingTransport()
+    client = await started_client(transport)
+    try:
+        collection = object.__new__(LiveCollection)
+        await client.construction_operations.delete_collection(collection)
+        request: Any = transport.last_request()
+        assert request.collection_name.name == "First"
+        assert next(selection) == "Second"
+    finally:
+        await client.aclose()
+
+
+@pytest.mark.parametrize(
+    "value_type",
+    [
+        briosa.RelationshipWatchWindowTemplateOptions,
+        briosa.MakeGdtDatumAnnotationOptions,
+        briosa.MakeGdtFeatureCheckAnnotationOptions,
+        briosa.RobotModelLinkConfiguration,
+    ],
+)
+async def test_flattened_options_read_declared_members_once_and_require_the_right_class(
+    value_type: type[Any],
+) -> None:
+    operation, name, root, path = EXAMPLES[value_type]
+    assert not path
+    values = {
+        field.name: getattr(root, field.name) for field in dataclasses.fields(root)
+    }
+    reads: list[str] = []
+
+    def member_property(member: str) -> property:
+        def read(self: object) -> Any:
+            reads.append(member)
+            return values[member]
+
+        return property(read)
+
+    live = type(
+        "Live",
+        (value_type,),
+        {key: member_property(key) for key in values},
+    )
+    transport = rejecting_transport()
+    client = await started_client(transport)
+    try:
+        facade = bound_facades(client)[operation]
+        arguments = required_arguments(facade_functions()[operation])
+        arguments[name] = SimpleNamespace(**values)
+        with pytest.raises(TypeError):
+            await facade(**arguments)
+        assert transport.requests == []
+        arguments[name] = object.__new__(live)
+        await sent(transport, facade, **arguments)
+        assert sorted(reads) == sorted(values)
     finally:
         await client.aclose()
