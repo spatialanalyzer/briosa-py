@@ -9,6 +9,7 @@ from typing import Any, Protocol, cast
 
 from briosa.models import MpCompletionObserver
 from briosa.operation_models import *  # noqa: F403
+from briosa.operation_protocol import validate_domain_value
 from briosa.operation_values import *  # noqa: F403
 from briosa.wave_b_operation_models import *  # noqa: F403
 from briosa.wave_b_operation_values import *  # noqa: F403
@@ -1889,6 +1890,7 @@ class WaveBOperationsMixin(_WaveBClient):
         show_deviation_y: MP qualifier: Ry.
         show_deviation_z: MP qualifier: Rz.
         """
+        validate_domain_value(options, RelationshipWatchWindowTemplateOptions)
         await self._invoke_mp_operation(
             "briosa.RelationshipOperations",
             "RelationshipWatchWindowTemplate",
@@ -7152,6 +7154,7 @@ class GdtOperations:
         *,
         on_mp_completion: MpCompletionObserver | None = None,
     ) -> None:
+        validate_domain_value(options, MakeGdtDatumAnnotationOptions)
         await self._client._invoke_mp_operation(
             "briosa.GdtOperations",
             "MakeGdtDatumAnnotation",
@@ -7182,6 +7185,7 @@ class GdtOperations:
         per_unit_length_distance: MP qualifier: area.
         per_unit_length_step_over_percent: MP qualifier: area.
         """
+        validate_domain_value(options, MakeGdtFeatureCheckAnnotationOptions)
         await self._client._invoke_mp_operation(
             "briosa.GdtOperations",
             "MakeGdtFeatureCheckAnnotation",
@@ -12244,6 +12248,7 @@ class RobotOperations:
         configuration: RobotModelLinkConfiguration,
         on_mp_completion: MpCompletionObserver | None = None,
     ) -> None:
+        validate_domain_value(configuration, RobotModelLinkConfiguration)
         await self._client._invoke_mp_operation(
             "briosa.RobotOperations",
             "SetRobotMachineModelLinkParameters",
