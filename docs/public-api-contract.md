@@ -84,7 +84,10 @@ target selector.
   else, including a missing code, is `BriosaProtocolError`
   (`mp-completion-invalid`). The client then calls the observer once with that
   `MpCompletion`, before it maps the outputs, so the observer also hears of a
-  success whose outputs fail to map. A partial success (MP code 4) is a
+  success whose outputs fail to map. If the observer raises, the caller gets
+  that same exception, even for `grpc.RpcError`. The MP operation has already
+  completed. The client never retries it and returns no mapped outputs.
+  A partial success (MP code 4) is a
   success: the method returns its outputs when all of them are retrieved, and
   never retries. A failed call reports no completion; its typed failure carries
   the MP execution details instead. After code 4, a call whose output can't be

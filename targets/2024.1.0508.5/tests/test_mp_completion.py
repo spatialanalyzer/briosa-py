@@ -9,6 +9,7 @@ from __future__ import annotations
 import asyncio
 import inspect
 import typing
+from pathlib import Path
 
 import grpc
 import pytest
@@ -53,6 +54,43 @@ def directory(
 
 PARTIAL = operation_outcomes_pb2.MP_EXECUTION_STATE_PARTIAL_SUCCESS
 SUCCEEDED = operation_outcomes_pb2.MP_EXECUTION_STATE_SUCCEEDED
+
+
+def test_package_usage_is_a_standalone_python_script() -> None:
+    readme = Path(__file__).parents[1] / "README.md"
+    usage = (
+        readme.read_text(encoding="utf-8")
+        .split("## Usage\n", 1)[1]
+        .split("\n## ", 1)[0]
+    )
+    source = usage.split("```python\n", 1)[1].split("\n```", 1)[0]
+    compile(source, str(readme), "exec", dont_inherit=True)
+
+
+@pytest.mark.parametrize(
+    "error", [FakeRpcError(grpc.StatusCode.UNAVAILABLE), OSError()]
+)
+@pytest.mark.parametrize(("state", "code"), [(SUCCEEDED, 2), (PARTIAL, 4)])
+async def test_observer_exception_survives_without_translation_or_replay(
+    error: Exception, state: int, code: int
+) -> None:
+    transport = RecordingTransport()
+    transport.queue(WORKING_DIRECTORY, directory(state, code))
+    client = await started_client(transport)
+    completions: list[MpCompletion] = []
+
+    def observe(completion: MpCompletion) -> None:
+        completions.append(completion)
+        raise error
+
+    try:
+        with pytest.raises(type(error)) as raised:
+            await client.get_working_directory(on_mp_completion=observe)
+        assert raised.value is error
+        assert [item.mp_result_code for item in completions] == [code]
+        assert len(transport.requests) == 1
+    finally:
+        await client.aclose()
 
 
 def test_every_mp_operation_takes_a_keyword_only_completion_observer() -> None:
