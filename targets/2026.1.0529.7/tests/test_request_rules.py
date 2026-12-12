@@ -245,6 +245,59 @@ async def test_relationship_limits_are_sent_only_as_the_caller_passes_them(
     await client.aclose()
 
 
+@pytest.mark.parametrize(
+    ("operation_id", "name", "values"),
+    [
+        (
+            "construction_operations.construct_point_groups_from_vector_groups",
+            "optional_group_name_suffix",
+            ("", "-group"),
+        ),
+        (
+            "construction_operations.construct_points_at_intersection_of_"
+            "principal_object_axes_and_surfaces",
+            "point_suffix",
+            ("", "-point"),
+        ),
+        (
+            "construction_operations.create_picture_callout",
+            "scale_image_percent",
+            (0, 100),
+        ),
+        (
+            "instrument_operations.lr_apdis_activate_mcm_calibration",
+            "calibration_name",
+            ("", "A"),
+        ),
+        (
+            "instrument_operations.lr_apdis_activate_mcm_calibration",
+            "calibration_id",
+            (-1, 0),
+        ),
+    ],
+)
+async def test_optional_scalar_preserves_wire_presence(
+    operation_id: str, name: str, values: tuple[str | int, ...]
+) -> None:
+    function = facade_functions()[operation_id]
+    transport = rejecting_transport()
+    client = await started_client(transport)
+    try:
+        facade = bound_facades(client)[operation_id]
+        arguments = required_arguments(function)
+        omitted = await sent(transport, facade, **arguments)
+        assert not omitted.HasField(name)
+        none = await sent(transport, facade, **arguments, **{name: None})
+        assert not none.HasField(name)
+        assert typing.get_type_hints(function)[name] == type(values[0]) | None
+        for value in values:
+            supplied = await sent(transport, facade, **arguments, **{name: value})
+            assert supplied.HasField(name)
+            assert getattr(supplied, name) == value
+    finally:
+        await client.aclose()
+
+
 def test_the_named_no_limits_value_disables_every_limit() -> None:
     assert ToleranceVectorOptions() == ToleranceVectorOptions.NO_LIMITS
     assert ToleranceVectorOptions.NO_LIMITS.high_magnitude == ToleranceLimit()
