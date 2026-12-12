@@ -298,6 +298,34 @@ async def test_optional_scalar_preserves_wire_presence(
         await client.aclose()
 
 
+@pytest.mark.parametrize(
+    ("name", "identifier"),
+    [("A", None), (None, 0), ("A", 0), ("", -1)],
+)
+async def test_calibration_selectors_are_independent(
+    name: str | None, identifier: int | None
+) -> None:
+    operation = "instrument_operations.lr_apdis_activate_mcm_calibration"
+    transport = rejecting_transport()
+    client = await started_client(transport)
+    try:
+        request = await sent(
+            transport,
+            bound_facades(client)[operation],
+            **required_arguments(facade_functions()[operation]),
+            calibration_name=name,
+            calibration_id=identifier,
+        )
+        assert request.HasField("calibration_name") == (name is not None)
+        assert request.HasField("calibration_id") == (identifier is not None)
+        if name is not None:
+            assert typing.cast(typing.Any, request).calibration_name == name
+        if identifier is not None:
+            assert typing.cast(typing.Any, request).calibration_id == identifier
+    finally:
+        await client.aclose()
+
+
 def test_the_named_no_limits_value_disables_every_limit() -> None:
     assert ToleranceVectorOptions() == ToleranceVectorOptions.NO_LIMITS
     assert ToleranceVectorOptions.NO_LIMITS.high_magnitude == ToleranceLimit()
