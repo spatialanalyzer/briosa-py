@@ -6860,14 +6860,11 @@ class WaveAOperationsMixin:
     async def make_new_sa_report(
         self,
         new_sa_report_name: CollectionObjectName,
-        sa_report_template: CollectionObjectName,
+        sa_report_template: CollectionObjectName | None = None,
         *,
         on_mp_completion: MpCompletionObserver | None = None,
     ) -> None:
-        """MP argument notes.
-
-        sa_report_template: Optional in the MP editor; the existing API presence and omission behavior is unchanged.
-        """
+        """Create an SA report. Omit the template or pass None to leave it unset."""
         await self._invoke_mp_operation(
             "briosa.ReportingOperations",
             "MakeNewSaReport",
