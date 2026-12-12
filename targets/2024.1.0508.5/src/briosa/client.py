@@ -21,6 +21,7 @@ from briosa.errors import (
     BriosaError,
     BriosaLifecycleError,
     BriosaStartupError,
+    BriosaTransportError,
 )
 from briosa.installation_discovery import read_installation, resolve_installation
 from briosa.installation_models import BriosaInstallation, BriosaServerSelection
@@ -32,6 +33,7 @@ from briosa.models import (
     BriosaServerSnapshot,
     BriosaStartOptions,
     MpCompletionObserver,
+    RpcStatusCode,
     SpatialAnalyzerLaunchOptions,
     SpatialAnalyzerLifecycleState,
     SpatialAnalyzerSdkLifecycleState,
@@ -496,8 +498,8 @@ async def _close_within(
     return entered
 
 
-async def _close_unowned(held: _StartupHold, primary: BaseException) -> None:
-    """Close what a guarded startup never handed to its session.
+async def _close_startup_resources(held: _StartupHold, primary: BaseException) -> None:
+    """Close resources released by a failed startup or context entry.
 
     This runs once the startup's timer has ended, so the budget it cleans up
     after cannot cancel it, and its notes go on the exception the caller
@@ -705,7 +707,7 @@ class BriosaClient(WaveBOperationsMixin, WaveAOperationsMixin):
         self._finally_closed = False
 
     async def __aenter__(self) -> BriosaClient:
-        await self.start()
+        await self._start(BriosaStartOptions(), context_entry=True)
         return self
 
     async def __aexit__(
@@ -718,7 +720,11 @@ class BriosaClient(WaveBOperationsMixin, WaveAOperationsMixin):
 
     async def start(self, options: BriosaStartOptions | None = None) -> None:
         """Start one owned local server and the selected lifecycle phases."""
-        selected = options or BriosaStartOptions()
+        await self._start(options or BriosaStartOptions(), context_entry=False)
+
+    async def _start(
+        self, selected: BriosaStartOptions, *, context_entry: bool
+    ) -> None:
         lock = self._bind_loop()
         async with lock:
             self._ensure_open()
@@ -726,6 +732,7 @@ class BriosaClient(WaveBOperationsMixin, WaveAOperationsMixin):
                 return
             if self._start_task is not None:
                 task = self._start_task
+                context_entry = False  # This caller does not own the shared start.
             elif self._session is not None:
                 raise BriosaLifecycleError("startup-partially-completed")
             elif self._stop_task is not None:
@@ -734,7 +741,20 @@ class BriosaClient(WaveBOperationsMixin, WaveAOperationsMixin):
                 task = asyncio.create_task(self._run_start(selected))
                 self._start_task = task
                 task.add_done_callback(self._observe_start)
-        await asyncio.shield(task)
+        try:
+            await asyncio.shield(task)
+        except BaseException as failure:
+            # Python never calls __aexit__ if __aenter__ fails. Explicit start()
+            # retains its session so the caller can still diagnose a failure.
+            if context_entry:
+                try:
+                    await self._final_close(failure)
+                except BaseException as cleanup:
+                    _add_note(
+                        failure,
+                        f"Context entry cleanup failed ({type(cleanup).__name__}).",
+                    )
+            raise
 
     async def get_server_snapshot(
         self, *, timeout: float | None = None
@@ -862,9 +882,10 @@ class BriosaClient(WaveBOperationsMixin, WaveAOperationsMixin):
         self, *, timeout: float | None = None
     ) -> SpatialAnalyzerSdkLifecycleState:
         return await self._sdk_generation_transition(
-            lambda transport, generation: transport.stop_sdk(
-                generation, _validate_timeout(timeout)
-            )
+            lambda transport, generation, remaining: transport.stop_sdk(
+                generation, remaining
+            ),
+            timeout,
         )
 
     async def recover_spatial_analyzer_sdk(
@@ -876,9 +897,10 @@ class BriosaClient(WaveBOperationsMixin, WaveAOperationsMixin):
         if mode is not SpatialAnalyzerSdkRecoveryMode.REPLACE_WITHOUT_REPLAY:
             raise ValueError("mode must be REPLACE_WITHOUT_REPLAY")
         return await self._sdk_generation_transition(
-            lambda transport, generation: transport.recover_sdk(
-                generation, _validate_timeout(timeout)
-            )
+            lambda transport, generation, remaining: transport.recover_sdk(
+                generation, remaining
+            ),
+            timeout,
         )
 
     async def get_working_directory(
@@ -962,12 +984,15 @@ class BriosaClient(WaveBOperationsMixin, WaveAOperationsMixin):
         await asyncio.shield(task)
 
     async def aclose(self) -> None:
+        await self._final_close(None)
+
+    async def _final_close(self, startup_failure: BaseException | None) -> None:
         lock = self._bind_loop()
         async with lock:
-            if self._finally_closed:
+            if self._finally_closed and self._stop_task is None:
                 return
             self._finally_closed = True
-            task = self._get_or_create_stop_task()
+            task = self._get_or_create_stop_task(startup_failure)
         await asyncio.shield(task)
 
     async def _run_start(self, options: BriosaStartOptions) -> None:
@@ -1022,7 +1047,7 @@ class BriosaClient(WaveBOperationsMixin, WaveAOperationsMixin):
                 # The startup's timer has ended: what the guarded startup never
                 # handed to its session is closed now, and the notes go on the
                 # exception the caller receives.
-                await _close_unowned(held, failure)
+                await _close_startup_resources(held, failure)
             raise
 
     async def _run_start_with_waiter(
@@ -1244,17 +1269,29 @@ class BriosaClient(WaveBOperationsMixin, WaveAOperationsMixin):
     async def _sdk_generation_transition(
         self,
         transition: Callable[
-            [ClientTransport, int],
+            [ClientTransport, int, float | None],
             Awaitable[Any],
         ],
+        timeout: float | None,
     ) -> SpatialAnalyzerSdkLifecycleState:
         async def operation(session: _Session) -> SpatialAnalyzerSdkLifecycleState:
-            current = await self._ensure_sdk_state(session, None)
+            remaining = _validate_timeout(timeout)
+            loop = asyncio.get_running_loop()
+            started = loop.time()
+            current = await self._ensure_sdk_state(session, remaining)
+            if remaining is not None:
+                remaining -= loop.time() - started
+                if remaining <= 0:
+                    raise BriosaTransportError(
+                        RpcStatusCode.DEADLINE_EXCEEDED, "transport-deadline-exceeded"
+                    )
             generation = _require_generation(
                 current.sdk_generation, "sdk-generation-unavailable"
             )
             try:
-                state = map_sdk_state(await transition(session.transport, generation))
+                state = map_sdk_state(
+                    await transition(session.transport, generation, remaining)
+                )
             except grpc.RpcError as error:
                 raise map_rpc_error(error, session.application_state) from error
             session.update_sdk_state(state)
@@ -1331,16 +1368,29 @@ class BriosaClient(WaveBOperationsMixin, WaveAOperationsMixin):
             if session.active_commands == 0:
                 session.commands_drained.set()
 
-    def _get_or_create_stop_task(self) -> asyncio.Task[None]:
+    def _get_or_create_stop_task(
+        self, startup_failure: BaseException | None = None
+    ) -> asyncio.Task[None]:
         if self._stop_task is None:
-            self._stop_task = asyncio.create_task(self._stop_inner(self._start_task))
+            self._stop_task = asyncio.create_task(
+                self._stop_inner(self._start_task, startup_failure)
+            )
             self._stop_task.add_done_callback(self._observe_stop)
         return self._stop_task
 
-    async def _stop_inner(self, pending_start: asyncio.Task[None] | None) -> None:
+    async def _stop_inner(
+        self,
+        pending_start: asyncio.Task[None] | None,
+        startup_failure: BaseException | None,
+    ) -> None:
         if pending_start is not None:
-            with suppress(BriosaError, TimeoutError):
-                await asyncio.shield(pending_start)
+            if startup_failure is not None:
+                # Cancellation of the entering caller leaves the shielded start
+                # running. Its eventual result must not bypass cleanup.
+                await asyncio.wait({pending_start})
+            else:
+                with suppress(BriosaError, TimeoutError):
+                    await asyncio.shield(pending_start)
         lock = self._required_lock()
         async with lock:
             session = self._session
@@ -1352,20 +1402,29 @@ class BriosaClient(WaveBOperationsMixin, WaveAOperationsMixin):
         if session is None:
             return
         await session.commands_drained.wait()
-        await self._stop_sdk_best_effort(session)
+        if startup_failure is not None:
+            # Use the same bounded closes and value-free notes as a failure
+            # before handoff. A stalled SDK must not retain the server.
+            held = _StartupHold(server=session.server, transport=session.transport)
+            try:
+                await _close_within(
+                    lambda: self._stop_sdk_if_running(session), "SDK", startup_failure
+                )
+            finally:
+                await _close_startup_resources(held, startup_failure)
+            return
+        with suppress(BriosaError, grpc.RpcError):
+            await self._stop_sdk_if_running(session)
         await session.transport.close()
         await session.server.close()
 
-    async def _stop_sdk_best_effort(self, session: _Session) -> None:
-        try:
-            state = await self._ensure_sdk_state(session, None)
-            if (
-                state.sdk_generation is not None
-                and state.sdk_state is not SpatialAnalyzerSdkState.STOPPED
-            ):
-                await session.transport.stop_sdk(state.sdk_generation)
-        except (BriosaError, grpc.RpcError):
-            pass
+    async def _stop_sdk_if_running(self, session: _Session) -> None:
+        state = await self._ensure_sdk_state(session, None)
+        if (
+            state.sdk_generation is not None
+            and state.sdk_state is not SpatialAnalyzerSdkState.STOPPED
+        ):
+            await session.transport.stop_sdk(state.sdk_generation)
 
     def _observe_start(self, task: asyncio.Task[None]) -> None:
         if not task.cancelled():
