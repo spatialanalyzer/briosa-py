@@ -6,7 +6,8 @@ Required* mapper, and anything an explicit check rejects when it is absent or
 empty. The client never fills one in (no identity transform, no default
 settings value, no empty list, no default choice), so omitting one fails before
 any call. The table comes from the audit of every optional parameter and option
-member against the server mappers at briosa 2960705e.
+member against the server mappers at briosa 2960705e, updated for the
+relationship list changes in briosa#556 and briosa#557.
 """
 
 from __future__ import annotations
@@ -151,8 +152,10 @@ SERVER_REQUIRED = [
     ("relationship_operations.create_points_to_objects_map", "groups"),
     ("relationship_operations.create_points_to_objects_map", "points"),
     ("relationship_operations.do_relationship_fit", "motion_to_allow"),
-    ("relationship_operations.extract_geometry_from_point_clouds", "bounding_points"),
+    ("relationship_operations.extract_geometry_from_point_clouds", "cloud_name"),
     ("relationship_operations.extract_geometry_from_point_clouds", "geometry_type"),
+    ("relationship_operations.extract_geometry_from_point_clouds", "relationship_name"),
+    ("relationship_operations.extract_geometry_from_point_clouds", "seed_points"),
     ("relationship_operations.make_dynamic_circle_relationship", "construction_mode"),
     ("relationship_operations.make_dynamic_ellipse_relationship", "construction_mode"),
     ("relationship_operations.make_dynamic_line_relationship", "construction_mode"),
@@ -204,10 +207,7 @@ SERVER_REQUIRED = [
         "relationship_operations.set_points_to_points_relationship_associated_data",
         "nominal_points",
     ),
-    ("relationship_operations.set_relationship_associated_data", "individual_points"),
-    ("relationship_operations.set_relationship_associated_data", "objects"),
-    ("relationship_operations.set_relationship_associated_data", "point_clouds"),
-    ("relationship_operations.set_relationship_associated_data", "point_groups"),
+    ("relationship_operations.set_relationship_associated_data", "relationship_name"),
     (
         "robot_calibration_appliance_node_operations.set_calibration_appliance_node_measurement_offset_transform",
         "measurement_offset_transform",
