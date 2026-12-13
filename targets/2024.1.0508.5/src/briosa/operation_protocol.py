@@ -5,7 +5,8 @@ from __future__ import annotations
 from collections.abc import Iterable, Mapping
 from dataclasses import MISSING, fields, is_dataclass
 from enum import Enum
-from typing import Any, cast
+from functools import cache
+from typing import Any, TypeVar, cast, get_args, get_type_hints
 
 from google.protobuf import descriptor_pool, message_factory
 from google.protobuf.descriptor import FieldDescriptor, MethodDescriptor
@@ -194,6 +195,39 @@ def _assign_field(message: Message, field: FieldDescriptor, value: object) -> No
         setattr(message, field.name, value)
 
 
+@cache
+def _input_members(name: str) -> dict[str, bool]:
+    """Map each member of the declared input class to whether it allows None."""
+    expected = _public_value_type(name)
+    if expected is None:
+        raise BriosaProtocolError(f"unsupported-domain-value:{name}")
+    hints = get_type_hints(expected)
+    return {
+        item.name: type(None) in get_args(hints[item.name]) for item in fields(expected)
+    }
+
+
+def _read_input(value: object, expected: type[Any]) -> dict[str, Any]:
+    """Capture and check each member once, including property-backed subclasses."""
+    if not isinstance(value, expected):
+        raise TypeError(f"Expected a Briosa {expected.__name__} value")
+    values = {}
+    for name, nullable in _input_members(expected.__name__).items():
+        item = getattr(value, name)
+        if item is None and not nullable:
+            raise TypeError(f"{expected.__name__}.{name} cannot be None")
+        values[name] = item
+    return values
+
+
+_Options = TypeVar("_Options")
+
+
+def snapshot_options(value: object, expected: type[_Options]) -> _Options:
+    """Give a flattening facade a stable copy of only its declared fields."""
+    return expected(**_read_input(value, expected))
+
+
 def _to_wire_message(full_name: str, value: object) -> Message:
     descriptor = _DESCRIPTORS.FindMessageTypeByName(full_name)
     message_type = message_factory.GetMessageClass(descriptor)
@@ -206,13 +240,14 @@ def _to_wire_message(full_name: str, value: object) -> Message:
         list_field = descriptor.fields_by_name["values"]
         _assign_field(message, list_field, value)
         return message
-    if not is_dataclass(value) or isinstance(value, type):
-        raise TypeError(f"{full_name} requires its handwritten Briosa value")
-    public_field_names = {item.name for item in fields(value)}
+    expected = _public_value_type(descriptor.name)
+    if expected is None:
+        raise BriosaProtocolError(f"unsupported-domain-value:{full_name}")
+    members = _read_input(value, expected)
     for field in descriptor.fields:
-        if field.name not in public_field_names:
+        if field.name not in members:
             raise BriosaProtocolError("domain-value-field-drift")
-        field_value = getattr(value, field.name)
+        field_value = members[field.name]
         if field_value is None:
             continue
         _assign_field(message, field, field_value)
