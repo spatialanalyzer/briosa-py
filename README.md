@@ -6,10 +6,17 @@ Independent exact-target clients for the [Briosa SpatialAnalyzer bridge](https:/
 
 | SpatialAnalyzer target | Product and development guide | Client version |
 | --- | --- | --- |
-| 2024.1.0508.5 | [SA 2024](targets/2024.1.0508.5/README.md) | 0.5.1 |
-| 2026.1.0529.7 | [SA 2026](targets/2026.1.0529.7/README.md) | 0.5.1 |
+| 2024.1.0508.5 | [SA 2024](targets/2024.1.0508.5/README.md) | 0.5.2 |
+| 2026.1.0529.7 | [SA 2026](targets/2026.1.0529.7/README.md) | 0.5.2 |
 
-Choose the package for your exact SA installation. Clients 0.5.0 and 0.5.1 work
+**Upgrade to 0.5.2 for the enum corrections.** The earlier client could
+silently send a different choice for eight values, including
+`ObjectType.SURFACE`. Check prior results before repeating an operation.
+Each product guide lists the affected values and the changes to optional
+arguments under “New in 0.5.2”. Server 0.13.0 still requires all relationship
+lists and, for the 2026 product, bounding points for geometry extraction.
+
+Choose the package for your exact SA installation. Clients 0.5.0 through 0.5.2 work
 with Server 0.10.0, 0.10.1, 0.10.2, 0.11.0, 0.12.0, and 0.13.0 for the same
 exact SA release and do not work with Server 0.9.x and earlier; clients 0.4.x
 and earlier do not work with Server 0.10.0 or later (published Client 0.4.0
@@ -17,10 +24,10 @@ rejects Server 0.13.0 before launch; use Client 0.4.0 with Server 0.9.x).
 Client 0.5.0 was tested with Server 0.10.0. Client 0.5.1 was tested with Server
 0.10.0 and with the Server 0.10.1 protocol checkpoint `0.10.1-dev.1`. The
 [Server 0.13.0 release notes](https://github.com/spatialanalyzer/briosa/releases/tag/v0.13.0)
-record the release-run tests of the published clients against Server 0.13.0.
+record the tests of clients 0.5.0 and 0.5.1 at that server release.
 
-No client release accompanies Server 0.11.0, Server 0.12.0, or Server 0.13.0,
-and no client package changed. Server 0.13.0 (published 2026-12-08) leaves the
+No client package changed when Server 0.11.0, 0.12.0 or 0.13.0
+shipped. Server 0.13.0 (published 2026-12-08) leaves the
 public protocol unchanged from Server 0.12.0. Server 0.13.0 adds
 `Briosa.Cli.exe` to the SpatialAnalyzer 2024.1.0508.5 Windows package. Tests of
 the 2024 CLI used both a fake server and the packaged Briosa Server with a fake
@@ -79,8 +86,8 @@ whatever later state reads report; call `stop()` and then `start()` to begin a
 new one. See
 [startup and lifecycle time budgets](docs/public-api-contract.md#startup-and-lifecycle-time-budgets).
 
-**Compatibility with client 0.5.0.** Guaranteed for an application written for
-client 0.5.0:
+**Upgrading from 0.5.0 to 0.5.1.** These guarantees describe the changes
+in 0.5.1. For 0.5.2, see the upgrade notes in each product guide.
 
 - Every public name and signature of 0.5.0 is still there; client 0.5.1 only
   adds names, and keyword-only parameters with defaults.
