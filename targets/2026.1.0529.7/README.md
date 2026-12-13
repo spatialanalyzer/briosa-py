@@ -127,6 +127,27 @@ See the [Briosa documentation](https://briosa.dev/api/python)
 for the client API overview. The target-specific source and locked protocol define
 this package's exact API.
 
+### Relationship lists in the next patch
+
+These calls require the updated client and the server changes planned for
+Server 0.13.1. Server 0.13.0 still requires all the lists described here.
+
+To change only the point groups on an existing relationship, use
+`await client.set_relationship_associated_data(relationship, point_groups=[group])`.
+Supply at least one of `individual_points`, `point_groups`, `point_clouds`
+and `objects`. Leaving an argument out or passing `None` omits its list.
+An empty iterable sends an empty list, which the server rejects even when
+`ignore_empty_arguments` is `True` (the default). The original positional
+order still works when supplying all four lists.
+
+For `extract_geometry_from_point_clouds`, you can leave out `bounding_points`
+or pass `None`. Supply the relationship and cloud names, nonempty
+`seed_points` and the keyword-only `geometry_type`. An empty bounds list
+is sent and rejected.
+
+See the [shared client behavior](https://github.com/spatialanalyzer/briosa/blob/main/docs/architecture/client-library-behavioral-contract.md#reviewed-fixed-defaults)
+for the rules on required inputs.
+
 ## New in 0.5.1 (Server 0.10.1)
 
 Client 0.5.1 adds the values below, which arrive with Server 0.10.1 and later.
