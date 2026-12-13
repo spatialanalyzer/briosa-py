@@ -4144,7 +4144,7 @@ class ConstructionOperations:
         self,
         vector_groups: Iterable[CollectionObjectName],
         *,
-        optional_group_name_suffix: str = "",
+        optional_group_name_suffix: str | None = None,
         make_vector_begin_points: bool = False,
         make_vector_end_points: bool = False,
         on_mp_completion: MpCompletionObserver | None = None,
@@ -4214,7 +4214,7 @@ class ConstructionOperations:
         surface_list: Iterable[CollectionObjectName],
         resultant_group_name: CollectionObjectName,
         *,
-        point_suffix: str = "",
+        point_suffix: str | None = None,
         on_mp_completion: MpCompletionObserver | None = None,
     ) -> None:
         await self._client._invoke_mp_operation(
@@ -5338,7 +5338,7 @@ class ConstructionOperations:
         *,
         view_x_position: float = 0.4,
         view_y_position: float = 0.6,
-        scale_image_percent: int = 100,
+        scale_image_percent: int | None = None,
         object_for_callout_anchor_point: CollectionItemName | None = None,
         on_mp_completion: MpCompletionObserver | None = None,
     ) -> None:
@@ -9791,8 +9791,8 @@ class InstrumentOperations:
         self,
         instrument: CollectionInstrumentId,
         *,
-        calibration_name: str = "",
-        calibration_id: int = -1,
+        calibration_name: str | None = None,
+        calibration_id: int | None = None,
         on_mp_completion: MpCompletionObserver | None = None,
     ) -> str:
         return cast(
