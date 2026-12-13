@@ -153,13 +153,14 @@ to repeat an operation.
 - `get_gdt_options()` returns the seven settings the server supplies.
   When absent, `distance_between_mode` and `evaluation_method` are `None`.
 - You can omit the template in `make_new_sa_report`.
-- The client now leaves `optional_group_name_suffix`, `point_suffix`,
-  `scale_image_percent`, `calibration_name` and `calibration_id` unset
-  when you omit them. To keep sending a particular value, pass it explicitly.
-  Version 0.5.1 sent `""` for the suffixes and calibration name, `100` for
-  the picture scale and `-1` for the calibration ID. See
-  [Optional inputs and licensed checks](#optional-inputs-and-licensed-checks)
-  for the gaps in picture and calibration testing.
+- On the operations listed under
+  [Optional inputs and licensed checks](#optional-inputs-and-licensed-checks),
+  the client now leaves `optional_group_name_suffix`, `point_suffix` and
+  `scale_image_percent` unset when you omit them. On
+  `lr_apdis_activate_mcm_calibration`, this also applies to `calibration_name`
+  and `calibration_id`. Version 0.5.1 sent `""` for the suffixes and calibration
+  name, `100` for the picture scale and `-1` for the calibration ID. Pass those
+  values explicitly to keep the old behavior.
 - The client checks the types and required members of input values before
   sending a request. Typed errors and read-only logging settings retain their
   details across copies and Python processes.
