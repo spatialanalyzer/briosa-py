@@ -9,6 +9,7 @@ from typing import Any, Protocol, cast
 
 from briosa.models import MpCompletionObserver
 from briosa.operation_models import *  # noqa: F403
+from briosa.operation_protocol import snapshot_options
 from briosa.operation_values import *  # noqa: F403
 from briosa.wave_b_operation_models import *  # noqa: F403
 from briosa.wave_b_operation_values import *  # noqa: F403
@@ -2062,6 +2063,7 @@ class WaveBOperationsMixin(_WaveBClient):
         show_deviation_y: MP qualifier: Ry.
         show_deviation_z: MP qualifier: Rz.
         """
+        options = snapshot_options(options, RelationshipWatchWindowTemplateOptions)
         await self._invoke_mp_operation(
             "briosa.RelationshipOperations",
             "RelationshipWatchWindowTemplate",
@@ -4142,7 +4144,7 @@ class ConstructionOperations:
         self,
         vector_groups: Iterable[CollectionObjectName],
         *,
-        optional_group_name_suffix: str = "",
+        optional_group_name_suffix: str | None = None,
         make_vector_begin_points: bool = False,
         make_vector_end_points: bool = False,
         on_mp_completion: MpCompletionObserver | None = None,
@@ -4212,7 +4214,7 @@ class ConstructionOperations:
         surface_list: Iterable[CollectionObjectName],
         resultant_group_name: CollectionObjectName,
         *,
-        point_suffix: str = "",
+        point_suffix: str | None = None,
         on_mp_completion: MpCompletionObserver | None = None,
     ) -> None:
         await self._client._invoke_mp_operation(
@@ -5336,7 +5338,7 @@ class ConstructionOperations:
         *,
         view_x_position: float = 0.4,
         view_y_position: float = 0.6,
-        scale_image_percent: int = 100,
+        scale_image_percent: int | None = None,
         object_for_callout_anchor_point: CollectionItemName | None = None,
         on_mp_completion: MpCompletionObserver | None = None,
     ) -> None:
@@ -7390,6 +7392,7 @@ class GdtOperations:
         *,
         on_mp_completion: MpCompletionObserver | None = None,
     ) -> None:
+        options = snapshot_options(options, MakeGdtDatumAnnotationOptions)
         await self._client._invoke_mp_operation(
             "briosa.GdtOperations",
             "MakeGdtDatumAnnotation",
@@ -7420,6 +7423,7 @@ class GdtOperations:
         per_unit_length_distance: MP qualifier: area.
         per_unit_length_step_over_percent: MP qualifier: area.
         """
+        options = snapshot_options(options, MakeGdtFeatureCheckAnnotationOptions)
         await self._client._invoke_mp_operation(
             "briosa.GdtOperations",
             "MakeGdtFeatureCheckAnnotation",
@@ -9787,8 +9791,8 @@ class InstrumentOperations:
         self,
         instrument: CollectionInstrumentId,
         *,
-        calibration_name: str = "",
-        calibration_id: int = -1,
+        calibration_name: str | None = None,
+        calibration_id: int | None = None,
         on_mp_completion: MpCompletionObserver | None = None,
     ) -> str:
         return cast(
@@ -12833,6 +12837,7 @@ class RobotOperations:
         configuration: RobotModelLinkConfiguration,
         on_mp_completion: MpCompletionObserver | None = None,
     ) -> None:
+        configuration = snapshot_options(configuration, RobotModelLinkConfiguration)
         await self._client._invoke_mp_operation(
             "briosa.RobotOperations",
             "SetRobotMachineModelLinkParameters",

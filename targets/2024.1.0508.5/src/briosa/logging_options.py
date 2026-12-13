@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import PureWindowsPath
@@ -18,6 +18,32 @@ class BriosaLogLevel(str, Enum):
     ERROR = "Error"
     CRITICAL = "Critical"
     NONE = "None"
+
+
+class _CategoryLevels(Mapping[str, BriosaLogLevel]):
+    """A read-only snapshot that can be reconstructed from ordinary items."""
+
+    __slots__ = ("_levels",)
+
+    def __init__(self, levels: Mapping[str, BriosaLogLevel]) -> None:
+        self._levels = MappingProxyType(dict(levels))
+
+    def __getitem__(self, key: str) -> BriosaLogLevel:
+        return self._levels[key]
+
+    def __iter__(self) -> Iterator[str]:
+        return iter(self._levels)
+
+    def __len__(self) -> int:
+        return len(self._levels)
+
+    def __repr__(self) -> str:
+        return repr(self._levels)
+
+    def __reduce__(
+        self,
+    ) -> tuple[type[_CategoryLevels], tuple[dict[str, BriosaLogLevel]]]:
+        return type(self), (dict(self._levels),)
 
 
 @dataclass(frozen=True, slots=True)
@@ -41,7 +67,7 @@ class BriosaLoggingOptions:
 
     def __post_init__(self) -> None:
         object.__setattr__(
-            self, "category_levels", MappingProxyType(dict(self.category_levels))
+            self, "category_levels", _CategoryLevels(self.category_levels)
         )
         self.to_arguments()
 

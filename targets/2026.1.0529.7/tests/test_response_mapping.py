@@ -25,17 +25,21 @@ from briosa import (
     CollectionItemName,
     CollectionObjectName,
     FitErrorResult,
+    GdtOptions,
     ItemType,
     MpCompletion,
     MpExecutionState,
     ObjectType,
+    gdt_operations_pb2,
     instrument_operations_pb2,
+    operation_outcomes_pb2,
     spatial_analyzer_values_pb2,
     variables_pb2,
 )
 from briosa.operation_protocol import map_response, operation_method
 
 QUICK_FIT = "/briosa.InstrumentOperations/LocateInstrumentGroupToSurfaceQuickFit"
+GET_GDT_OPTIONS = "/briosa.GdtOperations/GetGdtOptions"
 
 
 def frame(name: str) -> CollectionObjectName:
@@ -73,6 +77,69 @@ async def test_every_operation_maps_a_fully_populated_response() -> None:
         protocol_methods()
     )
     await client.aclose()
+
+
+def gdt_options_response() -> gdt_operations_pb2.GetGdtOptionsResult:
+    """Match the seven settings returned by GetGdtOptions on this target."""
+    return gdt_operations_pb2.GetGdtOptionsResult(
+        options=gdt_operations_pb2.GdtOptions(
+            use_high_points=True,
+            extrapolate_axial_extent=False,
+            exclude_from_auto_evaluation=True,
+            create_actual_features=False,
+            create_solved_points=True,
+            cross_section_criteria=2.5,
+            enable_auto_feature_detection=True,
+        ),
+        execution=succeeded(),
+    )
+
+
+@pytest.mark.parametrize("code", [2, 4])
+async def test_get_gdt_options_preserves_the_seven_server_outputs(code: int) -> None:
+    response = gdt_options_response()
+    if code == 4:
+        response.execution.state = (
+            operation_outcomes_pb2.MP_EXECUTION_STATE_PARTIAL_SUCCESS
+        )
+        response.execution.mp_result_code = code
+    transport = RecordingTransport()
+    transport.queue(GET_GDT_OPTIONS, response.FromString(response.SerializeToString()))
+    client = await started_client(transport)
+    completions: list[MpCompletion] = []
+    try:
+        result = await client.gdt_operations.get_gdt_options(
+            on_mp_completion=completions.append
+        )
+        assert result == GdtOptions(
+            use_high_points=True,
+            extrapolate_axial_extent=False,
+            exclude_from_auto_evaluation=True,
+            distance_between_mode=None,
+            evaluation_method=None,
+            create_actual_features=False,
+            create_solved_points=True,
+            cross_section_criteria=2.5,
+            enable_auto_feature_detection=True,
+        )
+        assert [completion.mp_result_code for completion in completions] == [code]
+    finally:
+        await client.aclose()
+
+
+async def test_get_gdt_options_still_requires_options() -> None:
+    response = gdt_options_response()
+    response.ClearField("options")
+    transport = RecordingTransport()
+    transport.queue(GET_GDT_OPTIONS, response)
+    client = await started_client(transport)
+    try:
+        with pytest.raises(
+            BriosaProtocolError, match="required-output-missing:options"
+        ):
+            await client.gdt_operations.get_gdt_options()
+    finally:
+        await client.aclose()
 
 
 async def test_quick_fit_maps_maximum_absolute_error_to_maximum_error() -> None:
@@ -161,6 +228,7 @@ def mismatches(value: object, annotation: object, path: str = "value") -> list[s
 async def test_every_facade_returns_what_its_annotation_says() -> None:
     transport = RecordingTransport()
     transport.default_response = lambda _path, response_type: populated(response_type)
+    transport.queue(GET_GDT_OPTIONS, gdt_options_response())
     client = await started_client(transport)
     functions = facade_functions()
     problems: dict[str, list[str]] = {}

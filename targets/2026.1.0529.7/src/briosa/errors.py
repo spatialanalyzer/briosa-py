@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from briosa.models import (
     ExecutionDisposition,
     LifecycleRecoveryGuidance,
@@ -17,6 +19,11 @@ from briosa.models import (
 class BriosaError(Exception):
     """Base class for Briosa client failures."""
 
+    def __reduce__(self) -> tuple[Any, ...]:
+        # args contains the formatted message. Restore it and the typed
+        # attributes without feeding that message back to the constructor.
+        return Exception.__new__, (type(self), *self.args), self.__dict__
+
 
 class BriosaStartupError(BriosaError):
     """Reports failure to establish an owned local server session."""
@@ -26,6 +33,17 @@ class BriosaStartupError(BriosaError):
     def __init__(self, diagnostic_code: str) -> None:
         super().__init__(f"Briosa startup failed ({diagnostic_code}).")
         self.diagnostic_code = diagnostic_code
+
+    def __reduce__(self) -> tuple[Any, ...]:
+        # Startup errors retain the exact pickle format written by 0.5.0.
+        return type(self), self.args, self.__dict__
+
+    def __setstate__(self, state: dict[str, Any] | None) -> None:
+        # The old format invokes the constructor with an already formatted
+        # message. Rebuild it from the original code when restoring state.
+        if state is not None and "diagnostic_code" in state:
+            BriosaStartupError.__init__(self, state["diagnostic_code"])
+        super().__setstate__(state)
 
     @classmethod
     def _path_scope_excluded(cls) -> BriosaStartupError:
