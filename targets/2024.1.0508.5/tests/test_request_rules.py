@@ -7,6 +7,7 @@ import typing
 
 import pytest
 from facade_support import (
+    RecordingTransport,
     argument,
     bound_facades,
     facade_functions,
@@ -16,7 +17,14 @@ from facade_support import (
     started_client,
 )
 
-from briosa import RobotModelLinkConfiguration, ToleranceLimit, ToleranceVectorOptions
+from briosa import (
+    CollectionObjectName,
+    ObjectType,
+    RobotModelLinkConfiguration,
+    ToleranceLimit,
+    ToleranceVectorOptions,
+    reporting_operations_pb2,
+)
 
 # Reviewed fixed defaults that major 3 flips (#297): the old values make the
 # server deny the request, so the facades send the new value explicitly.
@@ -159,6 +167,33 @@ async def test_an_omitted_optional_argument_leaves_its_field_unset(
     assert not omitted.HasField(name)
     assert supplied.HasField(name)
     await client.aclose()
+
+
+async def test_new_report_keeps_the_template_optional_and_positional() -> None:
+    report = CollectionObjectName(
+        collection_name="A", object_name="Report", object_type=ObjectType.ANY
+    )
+    template = CollectionObjectName(
+        collection_name="B", object_name="Template", object_type=ObjectType.ANY
+    )
+    transport = RecordingTransport()
+    client = await started_client(transport)
+    try:
+        await client.make_new_sa_report(report)
+        await client.make_new_sa_report(report, None)
+        await client.make_new_sa_report(report, template)
+        await client.make_new_sa_report(report, sa_report_template=template)
+        assert len(transport.requests) == 4
+        for index, (path, request, _) in enumerate(transport.requests):
+            assert path == "/briosa.ReportingOperations/MakeNewSaReport"
+            assert isinstance(request, reporting_operations_pb2.MakeNewSaReportRequest)
+            assert request.new_sa_report_name.object_name == "Report"
+            assert request.HasField("sa_report_template") == (index >= 2)
+            if index >= 2:
+                assert request.sa_report_template.collection_name == "B"
+                assert request.sa_report_template.object_name == "Template"
+    finally:
+        await client.aclose()
 
 
 @pytest.mark.parametrize("set_automatically", [False, True])
