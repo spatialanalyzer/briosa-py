@@ -10,6 +10,7 @@ import subprocess
 import sys
 from collections.abc import Awaitable, Callable
 from contextlib import suppress
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from datetime import timedelta
 from types import TracebackType
@@ -372,9 +373,14 @@ class _Handoff(TypedDict, total=False):
 class _ContextEntry:
     """Only the entry that starts a session owns its failed-start cleanup."""
 
-    caller: asyncio.Task[Any] | None
+    finished: asyncio.Event = field(default_factory=asyncio.Event)
     startup: asyncio.Task[None] | None = None
     failure: BaseException | None = None
+
+
+# A start override may delegate to another task. Tasks created by shield or
+# gather inherit this context, while an independent explicit start does not.
+_entering: ContextVar[_ContextEntry | None] = ContextVar("briosa_entry", default=None)
 
 
 @dataclass(slots=True)
@@ -718,18 +724,26 @@ class BriosaClient(WaveBOperationsMixin, WaveAOperationsMixin):
         self._finally_closed = False
 
     async def __aenter__(self) -> BriosaClient:
-        if self._entry is not None:
-            await self.start()
+        self._bind_loop()
+        entry = self._entry
+        if entry is not None:
+            # The shared start can fail before its owner's cleanup completes.
+            await entry.finished.wait()
+            if entry.failure is not None:
+                raise entry.failure
             return self
-        entry = self._entry = _ContextEntry(asyncio.current_task())
+        entry = self._entry = _ContextEntry()
+        token = _entering.set(entry)
         try:
             # Subclasses may select control-plane-only startup.
             await self.start()
-        except BaseException as failure:
+        except BaseException as error:
             # Python does not call __aexit__ when entry fails. A caller that
             # joined an explicit start must leave its diagnostics accessible.
+            if entry.failure is None or not isinstance(error, asyncio.CancelledError):
+                entry.failure = error
+            failure = entry.failure
             if entry.startup is not None:
-                entry.failure = failure
                 try:
                     cleanup = asyncio.create_task(self.aclose())
                     while not cleanup.done():
@@ -740,14 +754,18 @@ class BriosaClient(WaveBOperationsMixin, WaveAOperationsMixin):
                             # cleanup before propagating the original failure.
                             continue
                     cleanup.result()
-                except BaseException as error:
+                except BaseException as cause:
                     _add_note(
                         failure,
-                        f"Context entry cleanup failed ({type(error).__name__}).",
+                        f"Context entry cleanup failed ({type(cause).__name__}).",
                     )
-            raise
+            if failure is error:
+                raise
+            raise failure from None
         finally:
+            _entering.reset(token)
             self._entry = None
+            entry.finished.set()
         return self
 
     async def __aexit__(
@@ -773,8 +791,8 @@ class BriosaClient(WaveBOperationsMixin, WaveAOperationsMixin):
             elif self._stop_task is not None:
                 raise BriosaLifecycleError("client-stop-in-progress")
             else:
-                entry = self._entry
-                if entry is not None and entry.caller is not asyncio.current_task():
+                entry = _entering.get()
+                if entry is not self._entry:
                     entry = None
                 task = asyncio.create_task(self._run_start(selected, entry))
                 self._start_task = task
@@ -1072,12 +1090,13 @@ class BriosaClient(WaveBOperationsMixin, WaveAOperationsMixin):
             if entry is not None or (budget is not None and budget.guarded):
                 # Even a failure before discovery can leave the entering caller
                 # with no client to close. Clean up outside the startup budget.
-                primary = (
-                    entry.failure
-                    if entry is not None and entry.failure is not None
-                    else failure
-                )
-                await _close_startup_resources(held, primary)
+                # Establish the cause before bounded cleanup can yield to a
+                # cancellation of the entry waiter.
+                if entry is not None:
+                    if entry.failure is None:
+                        entry.failure = failure
+                    failure = entry.failure
+                await _close_startup_resources(held, failure)
             raise
 
     async def _run_start_with_waiter(

@@ -137,8 +137,10 @@ async def test_failed_entry_releases_the_owned_process_before_propagation(
 
 
 @pytest.mark.parametrize("published", [False, True])
+@pytest.mark.parametrize("shield", [False, True])
 async def test_cancelled_entry_during_discovery_retains_ownership_until_closed(
     published: bool,
+    shield: bool,
 ) -> None:
     entered = asyncio.Event()
     release = asyncio.Event()
@@ -151,9 +153,13 @@ async def test_cancelled_entry_during_discovery_retains_ownership_until_closed(
             await release.wait()
             return await super().list_capabilities(**kwargs)
 
+    class ShieldedClient(BriosaClient):
+        async def start(self, options: BriosaStartOptions | None = None) -> None:
+            await asyncio.shield(super().start(options))
+
     transport = PendingDiscovery(published=published)
     launcher = InertLauncher(transport)
-    client = BriosaClient(
+    client = (ShieldedClient if shield else BriosaClient)(
         _server_launcher=launcher, _transport_factory=lambda _: transport
     )
     entry = asyncio.create_task(client.__aenter__())
@@ -168,6 +174,133 @@ async def test_cancelled_entry_during_discovery_retains_ownership_until_closed(
         assert launcher.server is not None and launcher.server.has_exited
     finally:
         release.set()
+        await client.aclose()
+        if launcher.server is not None:
+            await launcher.server.close()
+
+
+@pytest.mark.parametrize("published", [False, True])
+@pytest.mark.parametrize("delegation", ["shield", "gather"])
+async def test_delegated_start_still_belongs_to_context_entry(
+    published: bool, delegation: str
+) -> None:
+    class DelegatingClient(BriosaClient):
+        async def start(self, options: BriosaStartOptions | None = None) -> None:
+            if delegation == "shield":
+                await asyncio.shield(super().start(options))
+            else:
+                await asyncio.gather(super().start(options), asyncio.sleep(0))
+
+    transport = FailedLaunch(published=published)
+    launcher = InertLauncher(transport)
+    client = DelegatingClient(
+        _server_launcher=launcher, _transport_factory=lambda _: transport
+    )
+    try:
+        with pytest.raises(BriosaSpatialAnalyzerError, match="sa-launch-failed"):
+            async with client:
+                pytest.fail("entered after failed launch")
+        assert transport.stopped == [1]
+        assert transport.closed
+        assert launcher.server is not None and launcher.server.has_exited
+    finally:
+        await client.aclose()
+        if launcher.server is not None:
+            await launcher.server.close()
+
+
+@pytest.mark.parametrize("published", [False, True])
+async def test_joining_context_entry_waits_for_shared_failure_cleanup(
+    published: bool,
+) -> None:
+    launching = asyncio.Event()
+    fail = asyncio.Event()
+    stopping = asyncio.Event()
+    finish = asyncio.Event()
+
+    class PendingStop(FailedLaunch):
+        async def launch_application(self, *args: Any, **kwargs: Any) -> Any:
+            launching.set()
+            await fail.wait()
+            raise application_lifecycle_failure()
+
+        async def stop_sdk(
+            self, expected_generation: int, timeout: float | None = None
+        ) -> lifecycle_pb2.SpatialAnalyzerSdkLifecycleState:
+            stopping.set()
+            await finish.wait()
+            return await super().stop_sdk(expected_generation, timeout)
+
+    transport = PendingStop(published=published, fail_close=True)
+    launcher = InertLauncher(transport)
+    client = BriosaClient(
+        _server_launcher=launcher, _transport_factory=lambda _: transport
+    )
+    entries = [asyncio.create_task(client.__aenter__())]
+    try:
+        await asyncio.wait_for(launching.wait(), 5)
+        entries.append(asyncio.create_task(client.__aenter__()))
+        await asyncio.sleep(0)
+        fail.set()
+        await asyncio.wait_for(stopping.wait(), 5)
+        assert all(not entry.done() for entry in entries)
+        finish.set()
+        first, joined = await asyncio.gather(*entries, return_exceptions=True)
+        assert isinstance(first, BriosaSpatialAnalyzerError)
+        assert joined is first
+        assert any("transport" in note for note in getattr(first, "__notes__", []))
+        assert transport.stopped == [1]
+        assert transport.closed
+        assert launcher.server is not None and launcher.server.has_exited
+    finally:
+        fail.set()
+        finish.set()
+        await asyncio.gather(*entries, return_exceptions=True)
+        await client.aclose()
+        if launcher.server is not None:
+            await launcher.server.close()
+
+
+@pytest.mark.parametrize("published", [False, True])
+async def test_cancellation_during_discovery_cleanup_keeps_established_failure(
+    published: bool,
+) -> None:
+    closing = asyncio.Event()
+    release = asyncio.Event()
+    original = OSError("discovery unavailable")
+
+    class PendingClose(FailedLaunch):
+        async def list_capabilities(
+            self, **kwargs: Any
+        ) -> discovery_pb2.ListCapabilitiesResponse:
+            raise original
+
+        async def close(self) -> None:
+            closing.set()
+            await release.wait()
+            await super().close()
+
+    transport = PendingClose(fail_close=True, published=published)
+    launcher = InertLauncher(transport)
+    client = BriosaClient(
+        _server_launcher=launcher, _transport_factory=lambda _: transport
+    )
+    entry = asyncio.create_task(client.__aenter__())
+    try:
+        await asyncio.wait_for(closing.wait(), 5)
+        entry.cancel()
+        await asyncio.sleep(0)
+        assert not entry.done()
+        release.set()
+        with pytest.raises(OSError) as raised:
+            await entry
+        assert raised.value is original
+        assert any("transport" in note for note in getattr(original, "__notes__", []))
+        assert transport.closed
+        assert launcher.server is not None and launcher.server.has_exited
+    finally:
+        release.set()
+        await asyncio.gather(entry, return_exceptions=True)
         await client.aclose()
         if launcher.server is not None:
             await launcher.server.close()
