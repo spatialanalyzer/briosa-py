@@ -33,11 +33,19 @@ reviewed SA targets are maintained independently in this repository.
 ## Usage
 
 ```python
+import asyncio
+
 from briosa import BriosaClient
 
 
-async with BriosaClient() as briosa:
-    working_directory = await briosa.get_working_directory()
+async def main() -> None:
+    async with BriosaClient() as briosa:
+        working_directory = await briosa.get_working_directory()
+        print(working_directory)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
 ```
 
 Construction is dormant. Entering the async context, or calling `start()`,
@@ -286,7 +294,9 @@ are authoritative; this section lists what changes for Python callers.
   `PARTIAL_SUCCESS` with code 4. Anything else, including a missing code, is
   `BriosaProtocolError` (`mp-completion-invalid`). The observer runs before the
   outputs are mapped, so it hears of a success even when the outputs then fail
-  to map.
+  to map. If the observer raises, its exception reaches the caller unchanged,
+  including a `grpc.RpcError` raised by the observer. The MP operation has
+  already completed. The client never retries it and returns no mapped outputs.
 
   A failed call reports no completion. Its `BriosaOperationError.failure`
   carries `mp_execution` (an `MpExecutionDetails`), which keeps
