@@ -127,6 +127,28 @@ See the [Briosa documentation](https://briosa.dev/api/python)
 for the client API overview. The target-specific source and locked protocol define
 this package's exact API.
 
+### Enum corrections in the next patch
+
+Pass the enum declared for each argument. A member of a different enum
+raises `TypeError` before the client sends a request, even if both enums
+have a member named `NONE`.
+
+Version 0.5.1 could silently send a different value for the eight choices
+below. The patch sends each choice exactly as specified on both targets.
+If you used an affected choice, check the result before deciding whether
+to repeat an operation.
+
+| Enum | Affected choices | Sent by 0.5.1 |
+| --- | --- | --- |
+| `ExportVectorNameFormat` | `GROUP_VECTOR`, `VECTOR` | `COLLECTION_GROUP_VECTOR` |
+| `ExportTargetNameFormat` | `GROUP_TARGET`, `TARGET` | `COLLECTION_GROUP_TARGET` |
+| `ObjectType`, `ItemType` | `SURFACE` | `POLY_SURFACE` |
+| `AsciiFileFormat` | `TRANSFORMATION_MATRIX_TIMESTAMP` | `FRAME_NAME_TRANSFORMATION_MATRIX_TIMESTAMP` |
+| `SystemString` | `TIME` | `DATE_AND_TIME` |
+
+The patch also decodes the protocol names for `RGBColorChannel` and
+`RGBFilterOperation` correctly.
+
 ### Relationship lists in the next patch
 
 These calls require the updated client and the server changes planned for
