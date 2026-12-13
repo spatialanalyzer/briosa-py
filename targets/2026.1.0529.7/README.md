@@ -715,7 +715,21 @@ installation. The choice is fixed for the session, including worker recovery.
 Prereleases require explicit opt-in. Conflicting manifests for the same release
 precedence produce an ambiguity error; identical copies prefer machine, user,
 then portable scope and a stable path order. Elevated automatic discovery admits
-only protected machine installations.
+only protected machine installations. Each otherwise valid path excluded by
+the protection check gets `server-installation-unprotected`. If that check
+alone excludes every candidate, startup reports the same code.
+
+An `executable_path` pin always has scope `portable`, even inside a store.
+Include `"portable"` in `allowed_scopes` to allow a path pin. To pin a
+committed store installation, use `installation_id` and its store scope.
+Path pins bypass the protection check used in elevated automatic discovery.
+
+If the owned server exits during startup, exit code 2 means
+`server-configuration-invalid` and code 3 means `server-endpoint-bind-failed`.
+Other early exits, including unclassified failures on older servers, produce
+`server-process-exited`. For `BriosaLoggingOptions`, `max_total_size_mib` must
+be at least `max_file_size_mib`. If you set only one limit, the server checks
+it against the other limit in its own configuration.
 
 The optional selection settings include an executable path or installation ID,
 an exact version, minimum version (inclusive), maximum version (exclusive),
@@ -779,7 +793,11 @@ python -m venv .venv
 ./.venv/Scripts/python eng/test_package_consumer.py
 ```
 
-Unit tests use fake server/transport boundaries. The shared conformance suite
+Unit tests normally use fake server and transport boundaries. To include the
+logging override tests against a trusted Server 0.13.0 package for this target,
+set `BRIOSA_TEST_SERVER_EXE` to its absolute server executable path before
+running the tests. These checks start only the local control plane.
+The shared conformance suite
 runs the real client and server against a portable fake SDK/application host.
 Neither path requires SpatialAnalyzer nor a license. Set
 `BRIOSA_CONFORMANCE_DIAGNOSTICS_DIRECTORY` to a folder to keep a failed

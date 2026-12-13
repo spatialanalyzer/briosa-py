@@ -94,6 +94,24 @@ def _hex(value: str, length: int) -> bool:
     return len(value) == length and all(c in "0123456789abcdef" for c in value)
 
 
+def _installer_product(product: Path) -> bool:
+    """Distinguish installers sharing a store from servers with missing files."""
+    try:
+        receipt = _json(_read(product / "receipt.json", 8 * 1024 * 1024))
+        package = receipt.get("package")
+        files = receipt.get("files")
+        return (
+            _uint(receipt, "schemaVersion") == 1
+            and isinstance(package, dict)
+            and package.get("component") == "installer"
+            and _text(package, "id").lower() == product.name.lower()
+            and isinstance(files, dict)
+            and any(name.lower() == "briosa.installer.exe" for name in files)
+        )
+    except (ValueError, OSError):
+        return False
+
+
 def read_installation(path: Path, scope: Scope) -> BriosaInstallation:
     path = Path(path)
     if not _local(path) or path.name.lower() != "briosa.server.exe":
@@ -322,13 +340,29 @@ def discover_installations(
             ):
                 raise ValueError("Registration mismatch")
             if elevated and not _protected(path):
+                diagnostic = BriosaDiscoveryDiagnostic(
+                    str(path), "server-installation-unprotected"
+                )
+                if not any(
+                    item.code == diagnostic.code
+                    and path_key(Path(item.path)) == path_key(path)
+                    for item in diagnostics
+                ):
+                    diagnostics.append(diagnostic)
                 return
             if not any(
                 path_key(c.executable_path) == path_key(candidate.executable_path)
                 for c in candidates
             ):
                 candidates.append(candidate)
-        except (OSError, ValueError):
+        except (OSError, ValueError) as error:
+            if (
+                hint is None
+                and isinstance(error, FileNotFoundError)
+                and not path.is_file()
+                and _installer_product(path.parent.parent)
+            ):
+                return
             diagnostics.append(
                 BriosaDiscoveryDiagnostic(str(path), "server-installation-invalid")
             )
@@ -380,7 +414,11 @@ def discover_installations(
                 BriosaDiscoveryDiagnostic(str(candidate.executable_path), rejected)
             )
     if selected is None and not candidates and diagnostics:
-        code = "server-installation-invalid"
+        code = (
+            "server-installation-unprotected"
+            if all(d.code == "server-installation-unprotected" for d in diagnostics)
+            else "server-installation-invalid"
+        )
     return BriosaDiscoveryReport(tuple(candidates), tuple(diagnostics), selected, code)
 
 
@@ -389,7 +427,13 @@ def resolve_installation(
 ) -> BriosaInstallation:
     report = discover_installations(selection)
     if report.selected is None:
-        raise BriosaStartupError(
-            report.diagnostic_code or "server-distribution-not-found"
-        )
+        code = report.diagnostic_code or "server-distribution-not-found"
+        if (
+            code == "server-installation-incompatible"
+            and selection is not None
+            and "portable" not in selection.allowed_scopes
+            and any(item.scope == "portable" for item in report.installations)
+        ):
+            raise BriosaStartupError._path_scope_excluded()
+        raise BriosaStartupError(code)
     return report.selected

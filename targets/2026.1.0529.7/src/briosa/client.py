@@ -613,6 +613,10 @@ class _SubprocessServer:
     def has_exited(self) -> bool:
         return self.process.returncode is not None
 
+    @property
+    def exit_code(self) -> int | None:
+        return self.process.returncode
+
     async def close(self) -> None:
         if self.process.returncode is None:
             self.process.kill()
@@ -1285,9 +1289,40 @@ class BriosaClient(WaveBOperationsMixin, WaveAOperationsMixin):
     async def _wait_for_server(
         self, server: OwnedServer, transport: ClientTransport
     ) -> BriosaServerSnapshot:
+        if not isinstance(server, _SubprocessServer):
+            return await self._probe_server(server, transport)
+
+        # An unrelated listener on the chosen port may stall discovery, or
+        # even answer it. Only the owned process can establish this session.
+        self._check_server_process(server)
+        exited = asyncio.create_task(server.process.wait())
+        discovery = asyncio.create_task(self._probe_server(server, transport))
+        try:
+            await asyncio.wait({discovery, exited}, return_when=asyncio.FIRST_COMPLETED)
+        finally:
+            for task in (discovery, exited):
+                if not task.done():
+                    task.cancel()
+            await asyncio.gather(discovery, exited, return_exceptions=True)
+        self._check_server_process(server)
+        return discovery.result()
+
+    @staticmethod
+    def _check_server_process(server: OwnedServer) -> None:
+        if not server.has_exited:
+            return
+        code = getattr(server, "exit_code", None)
+        if code == 2:
+            raise BriosaStartupError("server-configuration-invalid")
+        if code == 3:
+            raise BriosaStartupError("server-endpoint-bind-failed")
+        raise BriosaStartupError("server-process-exited")
+
+    async def _probe_server(
+        self, server: OwnedServer, transport: ClientTransport
+    ) -> BriosaServerSnapshot:
         while True:
-            if server.has_exited:
-                raise BriosaStartupError("server-process-exited")
+            self._check_server_process(server)
             try:
                 snapshot = await transport.get_server_snapshot()
                 validate_installation(
