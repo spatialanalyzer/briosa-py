@@ -12,6 +12,7 @@ from typing import Any
 import pytest
 from facade_support import ReadyLauncher, RecordingTransport
 from test_client import application_lifecycle_failure
+from test_startup_budget import SERVER_0_10_1_DEFAULTS
 from virtual_clock import VirtualClockLoop, run_virtual
 
 from briosa import (
@@ -22,6 +23,7 @@ from briosa import (
     BriosaTransportError,
     RpcStatusCode,
     SpatialAnalyzerSdkRecoveryMode,
+    discovery_pb2,
     lifecycle_pb2,
 )
 from briosa.client import _SubprocessServer
@@ -60,12 +62,31 @@ class InertLauncher:
 
 
 class FailedLaunch(RecordingTransport):
-    def __init__(self, *, fail_close: bool = False, fail_stop: bool = False) -> None:
+    def __init__(
+        self,
+        *,
+        fail_close: bool = False,
+        fail_stop: bool = False,
+        published: bool = False,
+    ) -> None:
         super().__init__()
+        self.published = published
         self.fail_close = fail_close
         self.fail_stop = fail_stop
         self.closed = False
         self.stopped: list[int] = []
+
+    def server_info(self) -> discovery_pb2.GetServerInfoResponse:
+        info = super().server_info()
+        if self.published:
+            info.lifecycle_bounds.CopyFrom(SERVER_0_10_1_DEFAULTS)
+            info.version.briosa_version = "0.13.0"
+            info.version.source_revision = "68c989637d67d1380ccfd9dfb9f2f20db96216d6"
+            info.compatibility.revision = 3
+        else:
+            info.version.briosa_version = "0.10.0"
+            info.version.source_revision = "ee16784d9fdaf67ce7d7bb0b68609a98fe403e1c"
+        return info
 
     async def launch_application(self, *args: Any, **kwargs: Any) -> Any:
         raise application_lifecycle_failure()
@@ -86,14 +107,16 @@ class FailedLaunch(RecordingTransport):
             raise OSError("private detail")
 
 
+@pytest.mark.parametrize("published", [False, True])
 @pytest.mark.parametrize(
     ("fail_close", "fail_stop"), [(False, False), (True, False), (True, True)]
 )
 async def test_failed_entry_releases_the_owned_process_before_propagation(
-    fail_close: bool,
-    fail_stop: bool,
+    fail_close: bool, fail_stop: bool, published: bool
 ) -> None:
-    transport = FailedLaunch(fail_close=fail_close, fail_stop=fail_stop)
+    transport = FailedLaunch(
+        fail_close=fail_close, fail_stop=fail_stop, published=published
+    )
     launcher = InertLauncher(transport)
     try:
         with pytest.raises(BriosaSpatialAnalyzerError) as raised:
@@ -111,6 +134,138 @@ async def test_failed_entry_releases_the_owned_process_before_propagation(
     finally:
         if launcher.server is not None:
             await launcher.server.close()
+
+
+@pytest.mark.parametrize("published", [False, True])
+async def test_cancelled_entry_during_discovery_retains_ownership_until_closed(
+    published: bool,
+) -> None:
+    entered = asyncio.Event()
+    release = asyncio.Event()
+
+    class PendingDiscovery(FailedLaunch):
+        async def list_capabilities(
+            self, **kwargs: Any
+        ) -> discovery_pb2.ListCapabilitiesResponse:
+            entered.set()
+            await release.wait()
+            return await super().list_capabilities(**kwargs)
+
+    transport = PendingDiscovery(published=published)
+    launcher = InertLauncher(transport)
+    client = BriosaClient(
+        _server_launcher=launcher, _transport_factory=lambda _: transport
+    )
+    entry = asyncio.create_task(client.__aenter__())
+    try:
+        await asyncio.wait_for(entered.wait(), 5)
+        entry.cancel()
+        await asyncio.sleep(0)
+        release.set()
+        with pytest.raises(asyncio.CancelledError):
+            await entry
+        assert transport.closed
+        assert launcher.server is not None and launcher.server.has_exited
+    finally:
+        release.set()
+        await client.aclose()
+        if launcher.server is not None:
+            await launcher.server.close()
+
+
+async def test_context_entry_respects_a_control_only_start_override() -> None:
+    class ControlOnlyClient(BriosaClient):
+        async def start(self, options: BriosaStartOptions | None = None) -> None:
+            await super().start(
+                BriosaStartOptions(
+                    start_spatial_analyzer_sdk=False,
+                    launch_spatial_analyzer=False,
+                    connect_to_spatial_analyzer=False,
+                )
+            )
+
+    class ControlOnlyTransport(FailedLaunch):
+        async def start_sdk(self, *args: Any, **kwargs: Any) -> Any:
+            pytest.fail("started SDK during control-only entry")
+
+    transport = ControlOnlyTransport()
+    async with ControlOnlyClient(
+        _server_launcher=ReadyLauncher(), _transport_factory=lambda _: transport
+    ):
+        assert not transport.closed
+    assert transport.closed
+
+
+@pytest.mark.parametrize("published", [False, True])
+async def test_cancelling_failed_entry_cleanup_waits_for_resources(
+    published: bool,
+) -> None:
+    entered = asyncio.Event()
+    release = asyncio.Event()
+
+    class PendingStop(FailedLaunch):
+        async def stop_sdk(
+            self, expected_generation: int, timeout: float | None = None
+        ) -> lifecycle_pb2.SpatialAnalyzerSdkLifecycleState:
+            entered.set()
+            await release.wait()
+            return await super().stop_sdk(expected_generation, timeout)
+
+    transport = PendingStop(published=published)
+    launcher = InertLauncher(transport)
+    client = BriosaClient(
+        _server_launcher=launcher, _transport_factory=lambda _: transport
+    )
+    entry = asyncio.create_task(client.__aenter__())
+    try:
+        await asyncio.wait_for(entered.wait(), 5)
+        entry.cancel()
+        await asyncio.sleep(0)
+        assert not entry.done()
+        release.set()
+        with pytest.raises(BriosaSpatialAnalyzerError) as raised:
+            await entry
+        assert raised.value.diagnostic_code == "sa-launch-failed"
+        assert not getattr(raised.value, "__notes__", [])
+        assert transport.closed
+        assert launcher.server is not None and launcher.server.has_exited
+    finally:
+        release.set()
+        await asyncio.gather(entry, return_exceptions=True)
+        await client.aclose()
+        if launcher.server is not None:
+            await launcher.server.close()
+
+
+@pytest.mark.parametrize("final", [False, True])
+async def test_overlapping_shutdown_reports_cleanup_failure_on_entry_error(
+    final: bool,
+) -> None:
+    entered = asyncio.Event()
+    release = asyncio.Event()
+
+    class PendingLaunch(FailedLaunch):
+        async def launch_application(self, *args: Any, **kwargs: Any) -> Any:
+            entered.set()
+            await release.wait()
+            raise application_lifecycle_failure()
+
+    transport = PendingLaunch(fail_stop=True)
+    client = BriosaClient(
+        _server_launcher=ReadyLauncher(), _transport_factory=lambda _: transport
+    )
+    entry = asyncio.create_task(client.__aenter__())
+    await asyncio.wait_for(entered.wait(), 5)
+    shutdown = asyncio.create_task(client.aclose() if final else client.stop())
+    await asyncio.sleep(0)
+    release.set()
+    with pytest.raises(BriosaSpatialAnalyzerError) as raised:
+        await entry
+    await shutdown
+    assert raised.value.diagnostic_code == "sa-launch-failed"
+    assert any("SDK" in note for note in getattr(raised.value, "__notes__", []))
+    assert transport.stopped == [1]
+    assert transport.closed
 
 
 async def test_cancelled_entry_still_closes_after_the_pending_start_fails() -> None:
@@ -140,6 +295,66 @@ async def test_cancelled_entry_still_closes_after_the_pending_start_fails() -> N
     finally:
         release.set()
         await client.aclose()
+
+
+async def test_entry_that_joins_explicit_start_keeps_its_failed_session() -> None:
+    entered = asyncio.Event()
+    release = asyncio.Event()
+
+    class PendingLaunch(FailedLaunch):
+        async def launch_application(self, *args: Any, **kwargs: Any) -> Any:
+            entered.set()
+            await release.wait()
+            raise application_lifecycle_failure()
+
+    transport = PendingLaunch()
+    client = BriosaClient(
+        _server_launcher=ReadyLauncher(), _transport_factory=lambda _: transport
+    )
+    explicit = asyncio.create_task(client.start())
+    try:
+        await asyncio.wait_for(entered.wait(), 5)
+        entry = asyncio.create_task(client.__aenter__())
+        await asyncio.sleep(0)
+        release.set()
+        with pytest.raises(BriosaSpatialAnalyzerError) as raised:
+            await explicit
+        with pytest.raises(BriosaSpatialAnalyzerError) as joined:
+            await entry
+        assert joined.value is raised.value
+        assert not transport.closed
+        assert (await client.get_spatial_analyzer_sdk_state()).sdk_generation == 1
+    finally:
+        release.set()
+        await client.aclose()
+
+
+async def test_discovery_failure_keeps_original_error_if_transport_close_fails() -> (
+    None
+):
+    original = OSError("discovery unavailable")
+
+    class BrokenDiscovery(FailedLaunch):
+        async def list_capabilities(
+            self, **kwargs: Any
+        ) -> discovery_pb2.ListCapabilitiesResponse:
+            raise original
+
+    transport = BrokenDiscovery(fail_close=True)
+    launcher = InertLauncher(transport)
+    try:
+        with pytest.raises(OSError) as raised:
+            async with BriosaClient(
+                _server_launcher=launcher, _transport_factory=lambda _: transport
+            ):
+                pytest.fail("entered after discovery failed")
+        assert raised.value is original
+        assert launcher.server is not None and launcher.server.has_exited
+        assert transport.closed
+        assert any("transport" in note for note in getattr(original, "__notes__", []))
+    finally:
+        if launcher.server is not None:
+            await launcher.server.close()
 
 
 async def test_explicit_failed_start_keeps_the_session_for_diagnosis() -> None:

@@ -369,9 +369,19 @@ class _Handoff(TypedDict, total=False):
 
 
 @dataclass(slots=True)
+class _ContextEntry:
+    """Only the entry that starts a session owns its failed-start cleanup."""
+
+    caller: asyncio.Task[Any] | None
+    startup: asyncio.Task[None] | None = None
+    failure: BaseException | None = None
+
+
+@dataclass(slots=True)
 class _StartupHold:
     """What a startup holds, and whether its session has taken ownership yet."""
 
+    entry: _ContextEntry | None = None
     server: OwnedServer | None = None
     transport: ClientTransport | None = None
     session: _Session | None = None
@@ -704,10 +714,40 @@ class BriosaClient(WaveBOperationsMixin, WaveAOperationsMixin):
         self.robot_operations = RobotOperations(self)
         self._start_task: asyncio.Task[None] | None = None
         self._stop_task: asyncio.Task[None] | None = None
+        self._entry: _ContextEntry | None = None
         self._finally_closed = False
 
     async def __aenter__(self) -> BriosaClient:
-        await self._start(BriosaStartOptions(), context_entry=True)
+        if self._entry is not None:
+            await self.start()
+            return self
+        entry = self._entry = _ContextEntry(asyncio.current_task())
+        try:
+            # Subclasses may select control-plane-only startup.
+            await self.start()
+        except BaseException as failure:
+            # Python does not call __aexit__ when entry fails. A caller that
+            # joined an explicit start must leave its diagnostics accessible.
+            if entry.startup is not None:
+                entry.failure = failure
+                try:
+                    cleanup = asyncio.create_task(self.aclose())
+                    while not cleanup.done():
+                        try:
+                            await asyncio.wait({cleanup})
+                        except asyncio.CancelledError:
+                            # The waiter was cancelled. Still join the bounded
+                            # cleanup before propagating the original failure.
+                            continue
+                    cleanup.result()
+                except BaseException as error:
+                    _add_note(
+                        failure,
+                        f"Context entry cleanup failed ({type(error).__name__}).",
+                    )
+            raise
+        finally:
+            self._entry = None
         return self
 
     async def __aexit__(
@@ -720,11 +760,7 @@ class BriosaClient(WaveBOperationsMixin, WaveAOperationsMixin):
 
     async def start(self, options: BriosaStartOptions | None = None) -> None:
         """Start one owned local server and the selected lifecycle phases."""
-        await self._start(options or BriosaStartOptions(), context_entry=False)
-
-    async def _start(
-        self, selected: BriosaStartOptions, *, context_entry: bool
-    ) -> None:
+        selected = options or BriosaStartOptions()
         lock = self._bind_loop()
         async with lock:
             self._ensure_open()
@@ -732,29 +768,20 @@ class BriosaClient(WaveBOperationsMixin, WaveAOperationsMixin):
                 return
             if self._start_task is not None:
                 task = self._start_task
-                context_entry = False  # This caller does not own the shared start.
             elif self._session is not None:
                 raise BriosaLifecycleError("startup-partially-completed")
             elif self._stop_task is not None:
                 raise BriosaLifecycleError("client-stop-in-progress")
             else:
-                task = asyncio.create_task(self._run_start(selected))
+                entry = self._entry
+                if entry is not None and entry.caller is not asyncio.current_task():
+                    entry = None
+                task = asyncio.create_task(self._run_start(selected, entry))
                 self._start_task = task
+                if entry is not None:
+                    entry.startup = task
                 task.add_done_callback(self._observe_start)
-        try:
-            await asyncio.shield(task)
-        except BaseException as failure:
-            # Python never calls __aexit__ if __aenter__ fails. Explicit start()
-            # retains its session so the caller can still diagnose a failure.
-            if context_entry:
-                try:
-                    await self._final_close(failure)
-                except BaseException as cleanup:
-                    _add_note(
-                        failure,
-                        f"Context entry cleanup failed ({type(cleanup).__name__}).",
-                    )
-            raise
+        await asyncio.shield(task)
 
     async def get_server_snapshot(
         self, *, timeout: float | None = None
@@ -984,18 +1011,17 @@ class BriosaClient(WaveBOperationsMixin, WaveAOperationsMixin):
         await asyncio.shield(task)
 
     async def aclose(self) -> None:
-        await self._final_close(None)
-
-    async def _final_close(self, startup_failure: BaseException | None) -> None:
         lock = self._bind_loop()
         async with lock:
             if self._finally_closed and self._stop_task is None:
                 return
             self._finally_closed = True
-            task = self._get_or_create_stop_task(startup_failure)
+            task = self._get_or_create_stop_task()
         await asyncio.shield(task)
 
-    async def _run_start(self, options: BriosaStartOptions) -> None:
+    async def _run_start(
+        self, options: BriosaStartOptions, entry: _ContextEntry | None
+    ) -> None:
         # The budget is read once, as client 0.5.0's asyncio.wait_for read it.
         startup_timeout = options.startup_timeout
         if startup_timeout is not None and startup_timeout <= 0:
@@ -1008,7 +1034,7 @@ class BriosaClient(WaveBOperationsMixin, WaveAOperationsMixin):
         loop = asyncio.get_running_loop()
         started_at = loop.time()
         budget: _StartupBudget | None = None
-        held = _StartupHold()
+        held = _StartupHold(entry=entry)
         try:
             try:
                 if sys.version_info >= (3, 12):
@@ -1043,11 +1069,15 @@ class BriosaClient(WaveBOperationsMixin, WaveAOperationsMixin):
                     raise
                 raise BriosaStartupError("startup-timeout") from error
         except BaseException as failure:
-            if budget is not None and budget.guarded:
-                # The startup's timer has ended: what the guarded startup never
-                # handed to its session is closed now, and the notes go on the
-                # exception the caller receives.
-                await _close_startup_resources(held, failure)
+            if entry is not None or (budget is not None and budget.guarded):
+                # Even a failure before discovery can leave the entering caller
+                # with no client to close. Clean up outside the startup budget.
+                primary = (
+                    entry.failure
+                    if entry is not None and entry.failure is not None
+                    else failure
+                )
+                await _close_startup_resources(held, primary)
             raise
 
     async def _run_start_with_waiter(
@@ -1095,13 +1125,13 @@ class BriosaClient(WaveBOperationsMixin, WaveAOperationsMixin):
     async def _start_inner(
         self, options: BriosaStartOptions, budget: _StartupBudget, held: _StartupHold
     ) -> None:
-        # A guarded startup leaves what it never handed to its session in
+        # Context entry and guarded startups leave untransferred resources in
         # ``held``, for _run_start to close once the startup's timer has ended.
         try:
             await self._start_held(options, budget, held)
         finally:
-            if held.session is None and not budget.guarded:
-                # As client 0.5.0.
+            if held.session is None and held.entry is None and not budget.guarded:
+                # Preserve the original explicit-start timing for older servers.
                 if held.transport is not None:
                     await held.transport.close()
                 if held.server is not None:
@@ -1129,9 +1159,6 @@ class BriosaClient(WaveBOperationsMixin, WaveAOperationsMixin):
                     )
                 await budget.check()
                 session = _Session(held.server, held.transport, snapshot)
-                if not budget.guarded:
-                    # As client 0.5.0: the session owns the server from here.
-                    held.session = session
                 lock = self._required_lock()
                 async with lock:
                     self._ensure_open()
@@ -1368,12 +1395,10 @@ class BriosaClient(WaveBOperationsMixin, WaveAOperationsMixin):
             if session.active_commands == 0:
                 session.commands_drained.set()
 
-    def _get_or_create_stop_task(
-        self, startup_failure: BaseException | None = None
-    ) -> asyncio.Task[None]:
+    def _get_or_create_stop_task(self) -> asyncio.Task[None]:
         if self._stop_task is None:
             self._stop_task = asyncio.create_task(
-                self._stop_inner(self._start_task, startup_failure)
+                self._stop_inner(self._start_task, self._entry)
             )
             self._stop_task.add_done_callback(self._observe_stop)
         return self._stop_task
@@ -1381,16 +1406,19 @@ class BriosaClient(WaveBOperationsMixin, WaveAOperationsMixin):
     async def _stop_inner(
         self,
         pending_start: asyncio.Task[None] | None,
-        startup_failure: BaseException | None,
+        entry: _ContextEntry | None,
     ) -> None:
-        if pending_start is not None:
-            if startup_failure is not None:
-                # Cancellation of the entering caller leaves the shielded start
-                # running. Its eventual result must not bypass cleanup.
-                await asyncio.wait({pending_start})
-            else:
-                with suppress(BriosaError, TimeoutError):
-                    await asyncio.shield(pending_start)
+        startup_failure: BaseException | None = None
+        if entry is not None and entry.startup is not None:
+            # A stop that overlapped entry must see the same failure, even if
+            # its waiter runs before __aenter__ resumes after a failed start.
+            await asyncio.wait({entry.startup})
+            startup_failure = entry.failure
+            if startup_failure is None and not entry.startup.cancelled():
+                startup_failure = entry.startup.exception()
+        elif pending_start is not None:
+            with suppress(BriosaError, TimeoutError):
+                await asyncio.shield(pending_start)
         lock = self._required_lock()
         async with lock:
             session = self._session
