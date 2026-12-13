@@ -7,6 +7,7 @@ import typing
 
 import pytest
 from facade_support import (
+    RecordingTransport,
     argument,
     bound_facades,
     facade_functions,
@@ -16,7 +17,14 @@ from facade_support import (
     started_client,
 )
 
-from briosa import RobotModelLinkConfiguration, ToleranceLimit, ToleranceVectorOptions
+from briosa import (
+    CollectionObjectName,
+    ObjectType,
+    RobotModelLinkConfiguration,
+    ToleranceLimit,
+    ToleranceVectorOptions,
+    reporting_operations_pb2,
+)
 
 # Reviewed fixed defaults that major 3 flips (#297): the old values make the
 # server deny the request, so the facades send the new value explicitly.
@@ -161,6 +169,33 @@ async def test_an_omitted_optional_argument_leaves_its_field_unset(
     await client.aclose()
 
 
+async def test_new_report_keeps_the_template_optional_and_positional() -> None:
+    report = CollectionObjectName(
+        collection_name="A", object_name="Report", object_type=ObjectType.ANY
+    )
+    template = CollectionObjectName(
+        collection_name="B", object_name="Template", object_type=ObjectType.ANY
+    )
+    transport = RecordingTransport()
+    client = await started_client(transport)
+    try:
+        await client.make_new_sa_report(report)
+        await client.make_new_sa_report(report, None)
+        await client.make_new_sa_report(report, template)
+        await client.make_new_sa_report(report, sa_report_template=template)
+        assert len(transport.requests) == 4
+        for index, (path, request, _) in enumerate(transport.requests):
+            assert path == "/briosa.ReportingOperations/MakeNewSaReport"
+            assert isinstance(request, reporting_operations_pb2.MakeNewSaReportRequest)
+            assert request.new_sa_report_name.object_name == "Report"
+            assert request.HasField("sa_report_template") == (index >= 2)
+            if index >= 2:
+                assert request.sa_report_template.collection_name == "B"
+                assert request.sa_report_template.object_name == "Template"
+    finally:
+        await client.aclose()
+
+
 @pytest.mark.parametrize("set_automatically", [False, True])
 async def test_weather_values_stay_unset_whatever_set_automatically_is(
     set_automatically: bool,
@@ -243,6 +278,87 @@ async def test_relationship_limits_are_sent_only_as_the_caller_passes_them(
         )
     )
     await client.aclose()
+
+
+@pytest.mark.parametrize(
+    ("operation_id", "name", "values"),
+    [
+        (
+            "construction_operations.construct_point_groups_from_vector_groups",
+            "optional_group_name_suffix",
+            ("", "-group"),
+        ),
+        (
+            "construction_operations.construct_points_at_intersection_of_"
+            "principal_object_axes_and_surfaces",
+            "point_suffix",
+            ("", "-point"),
+        ),
+        (
+            "construction_operations.create_picture_callout",
+            "scale_image_percent",
+            (0, 100),
+        ),
+        (
+            "instrument_operations.lr_apdis_activate_mcm_calibration",
+            "calibration_name",
+            ("", "A"),
+        ),
+        (
+            "instrument_operations.lr_apdis_activate_mcm_calibration",
+            "calibration_id",
+            (-1, 0),
+        ),
+    ],
+)
+async def test_optional_scalar_preserves_wire_presence(
+    operation_id: str, name: str, values: tuple[str | int, ...]
+) -> None:
+    function = facade_functions()[operation_id]
+    transport = rejecting_transport()
+    client = await started_client(transport)
+    try:
+        facade = bound_facades(client)[operation_id]
+        arguments = required_arguments(function)
+        omitted = await sent(transport, facade, **arguments)
+        assert not omitted.HasField(name)
+        none = await sent(transport, facade, **arguments, **{name: None})
+        assert not none.HasField(name)
+        assert typing.get_type_hints(function)[name] == type(values[0]) | None
+        for value in values:
+            supplied = await sent(transport, facade, **arguments, **{name: value})
+            assert supplied.HasField(name)
+            assert getattr(supplied, name) == value
+    finally:
+        await client.aclose()
+
+
+@pytest.mark.parametrize(
+    ("name", "identifier"),
+    [("A", None), (None, 0), ("A", 0), ("", -1)],
+)
+async def test_calibration_selectors_are_independent(
+    name: str | None, identifier: int | None
+) -> None:
+    operation = "instrument_operations.lr_apdis_activate_mcm_calibration"
+    transport = rejecting_transport()
+    client = await started_client(transport)
+    try:
+        request = await sent(
+            transport,
+            bound_facades(client)[operation],
+            **required_arguments(facade_functions()[operation]),
+            calibration_name=name,
+            calibration_id=identifier,
+        )
+        assert request.HasField("calibration_name") == (name is not None)
+        assert request.HasField("calibration_id") == (identifier is not None)
+        if name is not None:
+            assert typing.cast(typing.Any, request).calibration_name == name
+        if identifier is not None:
+            assert typing.cast(typing.Any, request).calibration_id == identifier
+    finally:
+        await client.aclose()
 
 
 def test_the_named_no_limits_value_disables_every_limit() -> None:

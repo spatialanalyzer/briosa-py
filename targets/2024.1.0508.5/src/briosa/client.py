@@ -1013,20 +1013,21 @@ class BriosaClient(WaveBOperationsMixin, WaveAOperationsMixin):
             session.active_commands += 1
             session.commands_drained.clear()
         try:
-            response = await session.transport.invoke_operation(
-                path,
-                request,
-                response_type(method),
-                self._options.command_timeout,
-            )
+            try:
+                response = await session.transport.invoke_operation(
+                    path,
+                    request,
+                    response_type(method),
+                    self._options.command_timeout,
+                )
+            except grpc.RpcError as error:
+                raise map_rpc_error(error, session.application_state) from error
             # C1: every success is checked, observed or not, and the observer
             # hears of it before the outputs are mapped.
             completion = map_mp_completion(response)
             if on_mp_completion is not None:
                 on_mp_completion(completion)
             return map_response(method, response, result_type)
-        except grpc.RpcError as error:
-            raise map_rpc_error(error, session.application_state) from error
         finally:
             await asyncio.shield(self._exit_command(session))
 

@@ -458,8 +458,8 @@ class GdtOptions:
     use_high_points: bool
     extrapolate_axial_extent: bool
     exclude_from_auto_evaluation: bool
-    distance_between_mode: GdtDistanceBetweenMode | None
-    evaluation_method: GdtEvaluationMethod | None
+    distance_between_mode: GdtDistanceBetweenMode | None = None
+    evaluation_method: GdtEvaluationMethod | None = None
     create_actual_features: bool
     create_solved_points: bool
     cross_section_criteria: float

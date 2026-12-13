@@ -33,11 +33,19 @@ reviewed SA targets are maintained independently in this repository.
 ## Usage
 
 ```python
+import asyncio
+
 from briosa import BriosaClient
 
 
-async with BriosaClient() as briosa:
-    working_directory = await briosa.get_working_directory()
+async def main() -> None:
+    async with BriosaClient() as briosa:
+        working_directory = await briosa.get_working_directory()
+        print(working_directory)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
 ```
 
 Construction is dormant. Entering the async context, or calling `start()`,
@@ -286,7 +294,9 @@ are authoritative; this section lists what changes for Python callers.
   `PARTIAL_SUCCESS` with code 4. Anything else, including a missing code, is
   `BriosaProtocolError` (`mp-completion-invalid`). The observer runs before the
   outputs are mapped, so it hears of a success even when the outputs then fail
-  to map.
+  to map. If the observer raises, its exception reaches the caller unchanged,
+  including a `grpc.RpcError` raised by the observer. The MP operation has
+  already completed. The client never retries it and returns no mapped outputs.
 
   A failed call reports no completion. Its `BriosaOperationError.failure`
   carries `mp_execution` (an `MpExecutionDetails`), which keeps
@@ -774,6 +784,28 @@ The public relationship-reference inputs use `CollectionItemName`, including
 the item name and optional item type; they are not geometric object references.
 This corrects earlier pre-publication facade annotations that disagreed with the
 protocol. Existing callers of those methods must pass the item-name value.
+
+### Optional inputs and licensed checks
+
+Omit `optional_group_name_suffix`, `point_suffix`, `scale_image_percent`,
+`calibration_name` and `calibration_id` on the operations below, or pass
+`None`, to leave their fields unset. Explicit values, including `""`, `0`,
+`100` and `-1`, are sent unchanged.
+
+- `construct_point_groups_from_vector_groups` and
+  `construct_points_at_intersection_of_principal_object_axes_and_surfaces`
+  accept omitted suffixes.
+- `create_picture_callout` has an unverified image scale when omitted.
+  An opt-in licensed check needs a disposable callout view with a picture.
+  Compare an omitted scale with an explicit 100 percent in separate callouts.
+- Both selectors on `lr_apdis_activate_mcm_calibration` remain at risk.
+  No licensed hardware test has run. On an authorized test station with
+  a Nikon Metrology Laser Radar and a known test calibration, have the
+  operator record the active calibration. In a scratch job, exercise
+  selection by name alone and by ID alone, then omission of both selectors.
+  Check the returned name and independently inspect the active calibration
+  after each call. Stop on an uncertain result and let the operator reconcile
+  the instrument state before proceeding or restoring the original selection.
 
 Broader licensed runtime coverage and protected runtime CI remain outstanding.
 Enterprise Artifactory integration is also unverified. This package remains v0.x;

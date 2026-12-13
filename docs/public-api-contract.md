@@ -39,7 +39,9 @@ target selector.
   underscore, and normalized-name collisions require explicit review.
 - MP inputs are direct Python parameters, not generated request envelopes.
   Parameter identity and order follow the MP contract; optional and defaulted MP
-  inputs are keyword-only.
+  inputs are keyword-only. For compatibility with existing positional calls,
+  `make_new_sa_report` also accepts its optional `sa_report_template` as the
+  second positional argument. Omitting it or passing `None` leaves it unset.
 - Transport and asynchronous controls do not become MP parameters. The immutable
   `BriosaClientOptions` has a client-wide
   `command_timeout: float | None = None`; startup has its own timeout, and a
@@ -84,7 +86,10 @@ target selector.
   else, including a missing code, is `BriosaProtocolError`
   (`mp-completion-invalid`). The client then calls the observer once with that
   `MpCompletion`, before it maps the outputs, so the observer also hears of a
-  success whose outputs fail to map. A partial success (MP code 4) is a
+  success whose outputs fail to map. If the observer raises, the caller gets
+  that same exception, even for `grpc.RpcError`. The MP operation has already
+  completed. The client never retries it and returns no mapped outputs.
+  A partial success (MP code 4) is a
   success: the method returns its outputs when all of them are retrieved, and
   never retries. A failed call reports no completion; its typed failure carries
   the MP execution details instead. After code 4, a call whose output can't be
