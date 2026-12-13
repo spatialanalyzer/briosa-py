@@ -729,7 +729,16 @@ class BriosaClient(WaveBOperationsMixin, WaveAOperationsMixin):
         if entry is not None:
             # The shared start can fail before its owner's cleanup completes.
             await entry.finished.wait()
-            if entry.failure is not None:
+            if isinstance(entry.failure, asyncio.CancelledError):
+                # Cancellation belongs to the other waiter. Its own startup
+                # was closed, but an explicit start may still be in progress.
+                self._ensure_open()
+                if self._start_task is not None:
+                    await asyncio.shield(self._start_task)
+                    self._ensure_open()
+                if not self._require_session().startup_completed:
+                    raise BriosaLifecycleError("startup-partially-completed")
+            elif entry.failure is not None:
                 raise entry.failure
             return self
         entry = self._entry = _ContextEntry()
@@ -761,7 +770,7 @@ class BriosaClient(WaveBOperationsMixin, WaveAOperationsMixin):
                     )
             if failure is error:
                 raise
-            raise failure from None
+            raise failure from failure.__cause__
         finally:
             _entering.reset(token)
             self._entry = None

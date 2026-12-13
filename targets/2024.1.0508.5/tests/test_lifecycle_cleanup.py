@@ -36,8 +36,10 @@ class InertLauncher:
     def __init__(self, transport: RecordingTransport) -> None:
         self.info = transport.server_info()
         self.server: _SubprocessServer | None = None
+        self.launches = 0
 
     async def launch(self, *args: Any, **kwargs: Any) -> _SubprocessServer:
+        self.launches += 1
         version = self.info.version
         installation = BriosaInstallation(
             installation_id="example",
@@ -163,17 +165,26 @@ async def test_cancelled_entry_during_discovery_retains_ownership_until_closed(
         _server_launcher=launcher, _transport_factory=lambda _: transport
     )
     entry = asyncio.create_task(client.__aenter__())
+    joined: asyncio.Task[BriosaClient] | None = None
     try:
         await asyncio.wait_for(entered.wait(), 5)
+        joined = asyncio.create_task(client.__aenter__())
+        await asyncio.sleep(0)
         entry.cancel()
         await asyncio.sleep(0)
         release.set()
         with pytest.raises(asyncio.CancelledError):
             await entry
+        with pytest.raises(BriosaLifecycleError, match="client-finally-closed"):
+            await joined
+        assert not joined.cancelled()
+        assert launcher.launches == 1
         assert transport.closed
         assert launcher.server is not None and launcher.server.has_exited
     finally:
         release.set()
+        if joined is not None:
+            await asyncio.gather(joined, return_exceptions=True)
         await client.aclose()
         if launcher.server is not None:
             await launcher.server.close()
@@ -268,12 +279,13 @@ async def test_cancellation_during_discovery_cleanup_keeps_established_failure(
     closing = asyncio.Event()
     release = asyncio.Event()
     original = OSError("discovery unavailable")
+    cause = TimeoutError("discovery timed out")
 
     class PendingClose(FailedLaunch):
         async def list_capabilities(
             self, **kwargs: Any
         ) -> discovery_pb2.ListCapabilitiesResponse:
-            raise original
+            raise original from cause
 
         async def close(self) -> None:
             closing.set()
@@ -295,6 +307,7 @@ async def test_cancellation_during_discovery_cleanup_keeps_established_failure(
         with pytest.raises(OSError) as raised:
             await entry
         assert raised.value is original
+        assert raised.value.__cause__ is cause
         assert any("transport" in note for note in getattr(original, "__notes__", []))
         assert transport.closed
         assert launcher.server is not None and launcher.server.has_exited
@@ -460,6 +473,49 @@ async def test_entry_that_joins_explicit_start_keeps_its_failed_session() -> Non
     finally:
         release.set()
         await client.aclose()
+
+
+async def test_cancelled_entry_leaves_joiner_on_existing_explicit_start() -> None:
+    entered = asyncio.Event()
+    release = asyncio.Event()
+
+    class PendingLaunch(FailedLaunch):
+        async def launch_application(self, *args: Any, **kwargs: Any) -> Any:
+            entered.set()
+            await release.wait()
+            raise application_lifecycle_failure()
+
+    transport = PendingLaunch()
+    launcher = InertLauncher(transport)
+    client = BriosaClient(
+        _server_launcher=launcher, _transport_factory=lambda _: transport
+    )
+    explicit = asyncio.create_task(client.start())
+    try:
+        await asyncio.wait_for(entered.wait(), 5)
+        entry = asyncio.create_task(client.__aenter__())
+        joined = asyncio.create_task(client.__aenter__())
+        await asyncio.sleep(0)
+        entry.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await entry
+        await asyncio.sleep(0)
+        assert not joined.done()
+        release.set()
+        with pytest.raises(BriosaSpatialAnalyzerError) as failed:
+            await explicit
+        with pytest.raises(BriosaSpatialAnalyzerError) as observed:
+            await joined
+        assert observed.value is failed.value
+        assert launcher.launches == 1
+        assert not transport.closed
+        assert (await client.get_spatial_analyzer_sdk_state()).sdk_generation == 1
+    finally:
+        release.set()
+        await asyncio.gather(explicit, return_exceptions=True)
+        await client.aclose()
+        if launcher.server is not None:
+            await launcher.server.close()
 
 
 async def test_discovery_failure_keeps_original_error_if_transport_close_fails() -> (
