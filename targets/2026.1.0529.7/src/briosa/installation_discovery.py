@@ -94,6 +94,24 @@ def _hex(value: str, length: int) -> bool:
     return len(value) == length and all(c in "0123456789abcdef" for c in value)
 
 
+def _installer_product(product: Path) -> bool:
+    """Distinguish installers sharing a store from servers with missing files."""
+    try:
+        receipt = _json(_read(product / "receipt.json", 8 * 1024 * 1024))
+        package = receipt.get("package")
+        files = receipt.get("files")
+        return (
+            _uint(receipt, "schemaVersion") == 1
+            and isinstance(package, dict)
+            and package.get("component") == "installer"
+            and _text(package, "id").lower() == product.name.lower()
+            and isinstance(files, dict)
+            and any(name.lower() == "briosa.installer.exe" for name in files)
+        )
+    except (ValueError, OSError):
+        return False
+
+
 def read_installation(path: Path, scope: Scope) -> BriosaInstallation:
     path = Path(path)
     if not _local(path) or path.name.lower() != "briosa.server.exe":
@@ -325,7 +343,11 @@ def discover_installations(
                 diagnostic = BriosaDiscoveryDiagnostic(
                     str(path), "server-installation-unprotected"
                 )
-                if diagnostic not in diagnostics:
+                if not any(
+                    item.code == diagnostic.code
+                    and path_key(Path(item.path)) == path_key(path)
+                    for item in diagnostics
+                ):
                     diagnostics.append(diagnostic)
                 return
             if not any(
@@ -333,7 +355,14 @@ def discover_installations(
                 for c in candidates
             ):
                 candidates.append(candidate)
-        except (OSError, ValueError):
+        except (OSError, ValueError) as error:
+            if (
+                hint is None
+                and isinstance(error, FileNotFoundError)
+                and not path.is_file()
+                and _installer_product(path.parent.parent)
+            ):
+                return
             diagnostics.append(
                 BriosaDiscoveryDiagnostic(str(path), "server-installation-invalid")
             )

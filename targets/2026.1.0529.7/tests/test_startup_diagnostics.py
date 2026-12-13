@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import os
 import subprocess
 import sys
@@ -13,7 +14,7 @@ from typing import Any
 import grpc
 import pytest
 from facade_support import FakeRpcError, RecordingTransport
-from test_server_discovery import candidate
+from test_server_discovery import candidate, install
 
 import briosa as b
 from briosa import installation_discovery as discovery
@@ -151,6 +152,62 @@ def test_path_pin_refusal_explains_how_to_pin_a_store_installation(
     )
 
 
+@pytest.mark.skipif(os.name != "nt", reason="Windows installation discovery")
+def test_elevated_inventory_excludes_the_installer_and_collapses_registration_aliases(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("PROGRAMDATA", str(tmp_path))
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "user"))
+    monkeypatch.setattr(discovery, "_elevated", lambda: True)
+    monkeypatch.setattr(discovery, "_registrations", lambda *_: [])
+    monkeypatch.setattr(discovery, "_protected", lambda _: False)
+    root = tmp_path / "Briosa/Packages"
+    installer = root / "products/manager"
+    payload = installer / "payload"
+    payload.mkdir(parents=True)
+    (payload / "Briosa.Installer.exe").write_bytes(b"inert")
+    (installer / "receipt.json").write_text(
+        json.dumps(
+            {
+                "schemaVersion": 1,
+                "package": {
+                    "id": installer.name,
+                    "component": "installer",
+                    "version": "0.4.1",
+                    "runtimeIdentifier": "win-x64",
+                },
+                "files": {"Briosa.Installer.exe": "a" * 64},
+            }
+        )
+    )
+    alone = b.discover_installations()
+    assert not alone.diagnostics
+    assert alone.diagnostic_code == "server-distribution-not-found"
+
+    server = install(root)
+    mixed = b.discover_installations()
+    assert mixed.diagnostic_code == "server-installation-unprotected"
+    assert len(mixed.diagnostics) == 1
+
+    registered = discovery.read_installation(server, "machine")
+    hint = {
+        "installationId": registered.installation_id,
+        "serverVersion": registered.version,
+        "spatialAnalyzerTarget": registered.spatial_analyzer_target,
+        "runtimeIdentifier": registered.runtime_identifier,
+        "packageId": server.parent.parent.name,
+    }
+    alias = tmp_path / "BRIOSA/Packages/products" / server.parent.parent.name
+    monkeypatch.setattr(
+        discovery, "_registrations", lambda *_: [(alias, "machine", hint)]
+    )
+    report = b.discover_installations()
+    assert report.diagnostic_code == "server-installation-unprotected"
+    assert len(report.diagnostics) == 1
+    server.unlink()
+    assert b.discover_installations().diagnostic_code == "server-installation-invalid"
+
+
 def control_only(**options: Any) -> b.BriosaStartOptions:
     return b.BriosaStartOptions(
         start_spatial_analyzer_sdk=False,
@@ -198,6 +255,114 @@ async def test_owned_process_exit_is_classified_without_echoing_values(
         await client.aclose()
 
 
+@pytest.mark.parametrize("exit_code", [2, 3, None])
+async def test_silent_endpoint_does_not_mask_owned_process_exit(
+    exit_code: int | None,
+) -> None:
+    connected = asyncio.Event()
+    writers: list[asyncio.StreamWriter] = []
+
+    def accept(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+        writers.append(writer)
+        connected.set()
+
+    listener = await asyncio.start_server(accept, "127.0.0.1", 0)
+    port = listener.sockets[0].getsockname()[1]
+    child = await asyncio.create_subprocess_exec(
+        sys.executable,
+        "-c",
+        "import sys; sys.stdin.read(1); sys.exit(int(sys.argv[1]))",
+        str(exit_code or 0),
+        stdin=subprocess.PIPE,
+        creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
+    )
+    owned = _SubprocessServer(
+        child, f"127.0.0.1:{port}", candidate("private", "0.13.0", 3)
+    )
+
+    class Launcher:
+        async def launch(self, *args: Any, **kwargs: Any) -> _SubprocessServer:
+            return owned
+
+    client = b.BriosaClient(_server_launcher=Launcher())
+    try:
+        start = asyncio.create_task(
+            client.start(control_only(startup_timeout=1 if exit_code is None else 5))
+        )
+        await asyncio.wait_for(connected.wait(), 4)
+        if exit_code is not None:
+            assert child.stdin is not None
+            child.stdin.write(b"x")
+            await child.stdin.drain()
+        with pytest.raises(b.BriosaStartupError) as raised:
+            await start
+        assert (
+            raised.value.diagnostic_code
+            == {
+                2: "server-configuration-invalid",
+                3: "server-endpoint-bind-failed",
+                None: "startup-timeout",
+            }[exit_code]
+        )
+        assert owned.has_exited
+    finally:
+        await client.aclose()
+        await owned.close()
+        listener.close()
+        for writer in writers:
+            writer.close()
+        await asyncio.wait_for(listener.wait_closed(), 5)
+
+
+@pytest.mark.parametrize("success", [True, False])
+async def test_discovery_answer_after_owned_process_exit_cannot_establish_startup(
+    success: bool,
+) -> None:
+    transport = RecordingTransport()
+    info = transport.server_info()
+    child = await asyncio.create_subprocess_exec(
+        sys.executable,
+        "-c",
+        "import sys; sys.stdin.read(1); sys.exit(3)",
+        stdin=subprocess.PIPE,
+        creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
+    )
+    owned = _SubprocessServer(
+        child,
+        "in-memory",
+        replace(
+            candidate(
+                "private", info.version.briosa_version, info.compatibility.revision
+            ),
+            source_revision=info.version.source_revision,
+        ),
+    )
+
+    class Launcher:
+        async def launch(self, *args: Any, **kwargs: Any) -> _SubprocessServer:
+            return owned
+
+    class CompetingServer(RecordingTransport):
+        async def get_server_snapshot(self, timeout: float | None = None) -> Any:
+            assert child.stdin is not None
+            child.stdin.write(b"x")
+            await child.stdin.drain()
+            await child.wait()
+            if not success:
+                raise FakeRpcError(grpc.StatusCode.UNIMPLEMENTED, ())
+            return await super().get_server_snapshot(timeout)
+
+    client = b.BriosaClient(
+        _server_launcher=Launcher(), _transport_factory=lambda _: CompetingServer()
+    )
+    try:
+        with pytest.raises(b.BriosaStartupError, match="server-endpoint-bind-failed"):
+            await client.start(control_only(startup_timeout=5))
+    finally:
+        await client.aclose()
+        await owned.close()
+
+
 @pytest.mark.skipif(
     not os.environ.get("BRIOSA_TEST_SERVER_EXE"), reason="opt-in packaged server"
 )
@@ -210,7 +375,10 @@ async def test_lone_file_limit_uses_the_owned_servers_effective_total(
     monkeypatch.setenv("Briosa__Telemetry__Enabled", "false")
     executable = Path(os.environ["BRIOSA_TEST_SERVER_EXE"])
     options = control_only(
-        server_selection=b.BriosaServerSelection(executable_path=executable),
+        server_selection=b.BriosaServerSelection(
+            executable_path=executable,
+            spatial_analyzer_executable_path=tmp_path / "Spatial Analyzer64.exe",
+        ),
         logging=b.BriosaLoggingOptions(
             max_file_size_mib=500, file_directory=str(tmp_path), console_enabled=False
         ),
