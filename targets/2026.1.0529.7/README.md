@@ -15,7 +15,7 @@ The distribution is named `briosa-2026-1-0529-7`, while application code keeps
 the stable `briosa` import package. Install the distribution with:
 
 ```powershell
-python -m pip install briosa-2026-1-0529-7==0.5.1
+python -m pip install briosa-2026-1-0529-7==0.5.2
 ```
 
 To try a local build instead, build it as shown under Development and install
@@ -127,10 +127,53 @@ See the [Briosa documentation](https://briosa.dev/api/python)
 for the client API overview. The target-specific source and locked protocol define
 this package's exact API.
 
-### Relationship lists in the next patch
+## New in 0.5.2
 
-These calls require the updated client and the server changes planned for
-Server 0.13.1. Server 0.13.0 still requires all the lists described here.
+### Enum corrections
+
+Pass the enum declared for each argument. A member of a different enum
+raises `TypeError` before the client sends a request, even if both enums
+have a member named `NONE`.
+
+Version 0.5.1 could silently send a different value for the eight choices
+below. Version 0.5.2 sends each choice exactly as specified on both targets.
+If you used an affected choice, check the result before deciding whether
+to repeat an operation.
+
+| Enum | Affected choices | Sent by 0.5.1 |
+| --- | --- | --- |
+| `ExportVectorNameFormat` | `GROUP_VECTOR`, `VECTOR` | `COLLECTION_GROUP_VECTOR` |
+| `ExportTargetNameFormat` | `GROUP_TARGET`, `TARGET` | `COLLECTION_GROUP_TARGET` |
+| `ObjectType`, `ItemType` | `SURFACE` | `POLY_SURFACE` |
+| `AsciiFileFormat` | `TRANSFORMATION_MATRIX_TIMESTAMP` | `FRAME_NAME_TRANSFORMATION_MATRIX_TIMESTAMP` |
+| `SystemString` | `TIME` | `DATE_AND_TIME` |
+
+### Other corrections
+
+- `get_gdt_options()` returns the seven settings the server supplies.
+  When absent, `distance_between_mode` and `evaluation_method` are `None`.
+- You can omit the template in `make_new_sa_report`.
+- On the operations listed under
+  [Optional inputs and licensed checks](#optional-inputs-and-licensed-checks),
+  the client now leaves `optional_group_name_suffix`, `point_suffix` and
+  `scale_image_percent` unset when you omit them. On
+  `lr_apdis_activate_mcm_calibration`, this also applies to `calibration_name`
+  and `calibration_id`. Version 0.5.1 sent `""` for the suffixes and calibration
+  name, `100` for the picture scale and `-1` for the calibration ID. Pass those
+  values explicitly to keep the old behavior.
+- The client checks the types and required members of input values before
+  sending a request. Typed errors and read-only logging settings retain their
+  details across copies and Python processes.
+- A completion observer's own exception reaches the caller. The operation
+  has already completed. Check its outcome before taking further action.
+- If entering an `async with` block fails, the client cleans up the session
+  that entry started. Cancelling one caller preserves other callers' results.
+  If you call `start()` directly, call `stop()` after inspecting a failed session.
+
+### Relationship lists
+
+Omitting lists requires the server changes planned for Server 0.13.1.
+With Server 0.13.0, continue to supply all the lists described here.
 
 To change only the point groups on an existing relationship, use
 `await client.set_relationship_associated_data(relationship, point_groups=[group])`.
@@ -222,8 +265,8 @@ written for 0.5.0, and the known differences, follow the list.
   pickles and copies with the same message and code; a pickle of it loads on
   Python 3.11 and later as plain `BriosaStartupError`.
 
-**Compatibility with client 0.5.0.** Guaranteed for an application written for
-client 0.5.0:
+**Upgrading from 0.5.0 to 0.5.1.** These guarantees describe the changes
+in 0.5.1. For the 0.5.2 corrections, see [New in 0.5.2](#new-in-052).
 
 - Every public name and signature of 0.5.0 is still there; client 0.5.1 only
   adds names, and keyword-only parameters with defaults.
@@ -601,12 +644,17 @@ canonical stores, explicit search roots, and supported local layouts. It validat
 receipts and manifests, filters by exact SA target and server compatibility,
 and selects the highest compatible stable release. No internet access is needed.
 
-Clients 0.5.0 and 0.5.1 work with Server 0.10.0, 0.10.1, 0.10.2, 0.11.0,
-0.12.0, and 0.13.0 for the same exact SA release. Client 0.5.1 is built against
-protocol checkpoint `0.10.1-dev.1` (spatialanalyzer/briosa `d4057790`), which
-carries the Server 0.10.1 additions, and works with Server 0.10.0 unchanged. No
-client release accompanies Server 0.11.0, Server 0.12.0, or Server 0.13.0, and
-no client package changed. Server 0.13.0 (published 2026-12-08) leaves the
+Clients 0.5.0 through 0.5.2 work with Server 0.10.0, 0.10.1, 0.10.2, 0.11.0,
+0.12.0, and 0.13.0 for the same exact SA release. Client 0.5.2 uses the
+[shared client behavior](https://github.com/spatialanalyzer/briosa/blob/main/docs/architecture/client-library-behavioral-contract.md)
+and protocol checkpoint `0.10.1-dev.1` (spatialanalyzer/briosa `d4057790`).
+It rejects Server 0.9.x and earlier before launch. Each server validates
+the fields it supports. In particular, Server 0.13.0 still requires all
+four lists in Set Relationship Associated Data and `bounding_points` in
+Extract Geometry from Point Clouds.
+
+No client package changed when Server 0.11.0, 0.12.0 or 0.13.0
+shipped. Server 0.13.0 (published 2026-12-08) leaves the
 public protocol unchanged from Server 0.12.0. Server 0.13.0 adds
 `Briosa.Cli.exe` to the SpatialAnalyzer 2024.1.0508.5 Windows package. Tests of
 the 2024 CLI used both a fake server and the packaged Briosa Server with a fake
@@ -795,13 +843,13 @@ and [server observability guide](https://github.com/spatialanalyzer/briosa/blob/
 ## Compatibility and validation
 
 This package pins its generation artifact and tests server compatibility
-against packaged servers. Clients 0.5.0 and 0.5.1 work with Server 0.10.0,
+against packaged servers. Clients 0.5.0 through 0.5.2 work with Server 0.10.0,
 0.10.1, 0.10.2, 0.11.0, 0.12.0, and 0.13.0 and must reject the retained Server
 0.9.2 baseline (the latest 0.9.x server) before launch. CI in this repository
 runs the packed client against that baseline, against the published Server
 0.10.0, and against the server built from the pinned protocol source; the
 [Server 0.13.0 release notes](https://github.com/spatialanalyzer/briosa/releases/tag/v0.13.0)
-record the release-run tests of the published clients against Server 0.13.0.
+record the tests of clients 0.5.0 and 0.5.1 at that server release.
 Exact SA target, runtime identity, capabilities, and readiness still gate MP
 calls.
 

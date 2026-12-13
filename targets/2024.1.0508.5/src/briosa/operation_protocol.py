@@ -9,7 +9,7 @@ from functools import cache
 from typing import Any, TypeVar, cast, get_args, get_type_hints
 
 from google.protobuf import descriptor_pool, message_factory
-from google.protobuf.descriptor import FieldDescriptor, MethodDescriptor
+from google.protobuf.descriptor import EnumDescriptor, FieldDescriptor, MethodDescriptor
 from google.protobuf.message import Message
 
 from briosa import (
@@ -254,17 +254,30 @@ def _to_wire_message(full_name: str, value: object) -> Message:
     return message
 
 
+def _operation_enum(descriptor: EnumDescriptor) -> tuple[type[Enum], str]:
+    enum_class = _public_value_type(descriptor.name)
+    if enum_class is None or not issubclass(enum_class, Enum):
+        raise BriosaProtocolError(f"unsupported-domain-value:{descriptor.name}")
+
+    # The zero symbol supplies the wire spelling, including acronyms such as RGB.
+    zero = descriptor.values_by_number.get(0)
+    if (
+        zero is None
+        or not zero.name.endswith("_UNSPECIFIED")
+        or zero.name == "_UNSPECIFIED"
+    ):
+        raise BriosaProtocolError(f"invalid-enum-descriptor:{descriptor.full_name}")
+    return enum_class, zero.name.removesuffix("UNSPECIFIED")
+
+
 def _to_wire_enum(field: FieldDescriptor, value: object) -> int:
-    if not isinstance(value, Enum):
-        raise TypeError(f"{field.name} requires its handwritten Briosa enum")
-    suffix = f"_{value.name}"
-    match = next(
-        (item.number for item in field.enum_type.values if item.name.endswith(suffix)),
-        None,
-    )
-    if match is None or match == 0:
+    enum_class, prefix = _operation_enum(field.enum_type)
+    if not isinstance(value, enum_class):
+        raise TypeError(f"{field.name} requires a Briosa {enum_class.__name__}")
+    match = field.enum_type.values_by_name.get(prefix + value.name)
+    if match is None or match.number == 0:
         raise ValueError(f"{value!r} is not valid for {field.enum_type.full_name}")
-    return cast(int, match)
+    return cast(int, match.number)
 
 
 def _read_field(
@@ -290,18 +303,19 @@ def _from_wire_value(field: FieldDescriptor, value: object) -> object:
             raise BriosaProtocolError(f"invalid-message-value:{field.full_name}")
         return _from_wire_message(value)
     if field.type == FieldDescriptor.TYPE_ENUM:
-        enum_class = _public_value_type(field.enum_type.name)
-        if enum_class is None:
-            raise BriosaProtocolError(
-                f"unsupported-domain-value:{field.enum_type.name}"
-            )
+        enum_class, prefix = _operation_enum(field.enum_type)
         if not isinstance(value, int):
             raise BriosaProtocolError(f"invalid-enum-value:{field.full_name}")
         wire_value = field.enum_type.values_by_number.get(value)
-        if wire_value is None or wire_value.number == 0:
-            raise BriosaProtocolError(f"unknown-enum-value:{field.enum_type.full_name}")
-        prefix = _enum_prefix(field.enum_type.name)
-        return enum_class[wire_value.name.removeprefix(prefix)]
+        if (
+            wire_value is not None
+            and wire_value.number
+            and wire_value.name.startswith(prefix)
+        ):
+            member = enum_class.__members__.get(wire_value.name.removeprefix(prefix))
+            if member is not None:
+                return member
+        raise BriosaProtocolError(f"unknown-enum-value:{field.enum_type.full_name}")
     return value
 
 
@@ -350,16 +364,6 @@ def _public_value_type(name: str, *, required: bool = True) -> type[Any] | None:
     if value_type is None and required:
         raise BriosaProtocolError(f"unsupported-domain-value:{name}")
     return cast(type[Any] | None, value_type)
-
-
-def _enum_prefix(name: str) -> str:
-    return re_sub_pascal(name).upper() + "_"
-
-
-def re_sub_pascal(value: str) -> str:
-    import re
-
-    return re.sub(r"(?<!^)(?=[A-Z])", "_", value)
 
 
 __all__ = [
