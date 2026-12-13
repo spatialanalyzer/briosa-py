@@ -595,6 +595,10 @@ class _SubprocessServer:
     def has_exited(self) -> bool:
         return self.process.returncode is not None
 
+    @property
+    def exit_code(self) -> int | None:
+        return self.process.returncode
+
     async def close(self) -> None:
         if self.process.returncode is None:
             self.process.kill()
@@ -1206,6 +1210,11 @@ class BriosaClient(WaveBOperationsMixin, WaveAOperationsMixin):
     ) -> BriosaServerSnapshot:
         while True:
             if server.has_exited:
+                code = getattr(server, "exit_code", None)
+                if code == 2:
+                    raise BriosaStartupError("server-configuration-invalid")
+                if code == 3:
+                    raise BriosaStartupError("server-endpoint-bind-failed")
                 raise BriosaStartupError("server-process-exited")
             try:
                 snapshot = await transport.get_server_snapshot()

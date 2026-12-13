@@ -135,6 +135,12 @@ target selector.
   on that loop are supported, but the API makes no cross-thread or
   cross-event-loop guarantee and promises neither command ordering nor client-side
   serialization.
+- A server pinned by `executable_path` requires `"portable"` in
+  `allowed_scopes`. Pin a store installation with `installation_id` to keep
+  its store scope and the protection check for elevated machine discovery.
+- When an SDK error reports `APPLICATION_NOT_FOUND` or `APPLICATION_AMBIGUOUS`,
+  the application state is respectively `NOT_RUNNING` or `AMBIGUOUS`, with
+  `NONE` ownership and no generation. An earlier snapshot can be stale.
 
 The canonical shape is:
 

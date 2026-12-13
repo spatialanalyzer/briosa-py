@@ -22,6 +22,13 @@ class BriosaLogLevel(str, Enum):
 
 @dataclass(frozen=True, slots=True)
 class BriosaLoggingOptions:
+    """Overrides for the owned server.
+
+    The total log size must be at least the per-file size. When only one
+    limit is supplied, the server validates it against its configured
+    counterpart and reports invalid configuration on a conflict.
+    """
+
     minimum_level: BriosaLogLevel | None = None
     category_levels: Mapping[str, BriosaLogLevel] = field(default_factory=dict)
     console_enabled: bool | None = None

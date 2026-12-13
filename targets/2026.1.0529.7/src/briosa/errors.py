@@ -21,9 +21,23 @@ class BriosaError(Exception):
 class BriosaStartupError(BriosaError):
     """Reports failure to establish an owned local server session."""
 
+    _guidance = ""
+
     def __init__(self, diagnostic_code: str) -> None:
         super().__init__(f"Briosa startup failed ({diagnostic_code}).")
         self.diagnostic_code = diagnostic_code
+
+    @classmethod
+    def _path_scope_excluded(cls) -> BriosaStartupError:
+        error = cls("server-installation-incompatible")
+        error._guidance = (
+            " An executable_path pin requires portable in allowed_scopes."
+            " Pin a store installation by installation_id."
+        )
+        return error
+
+    def __str__(self) -> str:
+        return super().__str__() + self._guidance
 
 
 class BriosaLifecycleError(BriosaError):

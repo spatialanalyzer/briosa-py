@@ -794,7 +794,9 @@ def map_rpc_error(
                 _enum_at(
                     tuple(LifecycleRecoveryGuidance), sdk_detail.recovery_guidance
                 ),
-                application_state or _synthetic_application_state(kind),
+                # The SDK trailer establishes the current failure. A cached
+                # application generation may already have gone away.
+                _synthetic_application_state(kind),
             )
         return BriosaSpatialAnalyzerSdkError(
             kind,

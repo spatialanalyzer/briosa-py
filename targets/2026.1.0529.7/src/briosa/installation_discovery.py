@@ -322,6 +322,11 @@ def discover_installations(
             ):
                 raise ValueError("Registration mismatch")
             if elevated and not _protected(path):
+                diagnostic = BriosaDiscoveryDiagnostic(
+                    str(path), "server-installation-unprotected"
+                )
+                if diagnostic not in diagnostics:
+                    diagnostics.append(diagnostic)
                 return
             if not any(
                 path_key(c.executable_path) == path_key(candidate.executable_path)
@@ -380,7 +385,11 @@ def discover_installations(
                 BriosaDiscoveryDiagnostic(str(candidate.executable_path), rejected)
             )
     if selected is None and not candidates and diagnostics:
-        code = "server-installation-invalid"
+        code = (
+            "server-installation-unprotected"
+            if all(d.code == "server-installation-unprotected" for d in diagnostics)
+            else "server-installation-invalid"
+        )
     return BriosaDiscoveryReport(tuple(candidates), tuple(diagnostics), selected, code)
 
 
@@ -389,7 +398,13 @@ def resolve_installation(
 ) -> BriosaInstallation:
     report = discover_installations(selection)
     if report.selected is None:
-        raise BriosaStartupError(
-            report.diagnostic_code or "server-distribution-not-found"
-        )
+        code = report.diagnostic_code or "server-distribution-not-found"
+        if (
+            code == "server-installation-incompatible"
+            and selection is not None
+            and "portable" not in selection.allowed_scopes
+            and any(item.scope == "portable" for item in report.installations)
+        ):
+            raise BriosaStartupError._path_scope_excluded()
+        raise BriosaStartupError(code)
     return report.selected
