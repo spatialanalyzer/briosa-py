@@ -39,7 +39,9 @@ target selector.
   underscore, and normalized-name collisions require explicit review.
 - MP inputs are direct Python parameters, not generated request envelopes.
   Parameter identity and order follow the MP contract; optional and defaulted MP
-  inputs are keyword-only.
+  inputs are keyword-only. For compatibility with existing positional calls,
+  `make_new_sa_report` also accepts its optional `sa_report_template` as the
+  second positional argument. Omitting it or passing `None` leaves it unset.
 - Transport and asynchronous controls do not become MP parameters. The immutable
   `BriosaClientOptions` has a client-wide
   `command_timeout: float | None = None`; startup has its own timeout, and a
