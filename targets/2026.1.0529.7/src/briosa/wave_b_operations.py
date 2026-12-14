@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Sequence
 from dataclasses import fields, make_dataclass
-from typing import Any, Protocol, cast
+from typing import Any, Literal, Protocol, cast, overload
 
 from briosa.models import MpCompletionObserver
 from briosa.operation_models import *  # noqa: F403
@@ -1454,22 +1454,59 @@ class WaveBOperationsMixin(_WaveBClient):
             ),
         )
 
+    @overload
     async def get_relationship_associated_data(
         self,
         relationship_name: CollectionItemName,
         *,
+        allow_partial_results: Literal[False] | None = None,
         on_mp_completion: MpCompletionObserver | None = None,
-    ) -> RelationshipAssociatedData:
+    ) -> RelationshipAssociatedData: ...
+
+    @overload
+    async def get_relationship_associated_data(
+        self,
+        relationship_name: CollectionItemName,
+        *,
+        allow_partial_results: Literal[True],
+        on_mp_completion: MpCompletionObserver | None = None,
+    ) -> RelationshipAssociatedDataRead: ...
+
+    @overload
+    async def get_relationship_associated_data(
+        self,
+        relationship_name: CollectionItemName,
+        *,
+        allow_partial_results: bool | None,
+        on_mp_completion: MpCompletionObserver | None = None,
+    ) -> RelationshipAssociatedData | RelationshipAssociatedDataRead: ...
+
+    async def get_relationship_associated_data(
+        self,
+        relationship_name: CollectionItemName,
+        *,
+        allow_partial_results: bool | None = None,
+        on_mp_completion: MpCompletionObserver | None = None,
+    ) -> RelationshipAssociatedData | RelationshipAssociatedDataRead:
+        """Pass True to receive output details and allow unavailable lists."""
+        if (
+            allow_partial_results is not None
+            and type(allow_partial_results) is not bool
+        ):
+            raise TypeError("allow_partial_results must be a bool or None")
         return cast(
-            RelationshipAssociatedData,
+            RelationshipAssociatedData | RelationshipAssociatedDataRead,
             await self._invoke_mp_operation(
                 "briosa.RelationshipOperations",
                 "GetRelationshipAssociatedData",
                 "relationship_operations.get_relationship_associated_data",
                 {
                     "relationship_name": relationship_name,
+                    "allow_partial_results": allow_partial_results,
                 },
-                None,
+                RelationshipAssociatedDataRead
+                if allow_partial_results is True
+                else None,
                 on_mp_completion=on_mp_completion,
             ),
         )

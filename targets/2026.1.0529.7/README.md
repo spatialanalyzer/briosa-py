@@ -127,6 +127,38 @@ See the [Briosa documentation](https://briosa.dev/api/python)
 for the client API overview. The target-specific source and locked protocol define
 this package's exact API.
 
+## Reading relationship data
+
+By default, `await client.get_relationship_associated_data(relationship)` returns
+`RelationshipAssociatedData`. If the server refuses to return point groups,
+point clouds and objects, the call raises `BriosaOperationError` with
+`OperationFailureKind.OUTPUT_RETRIEVAL_FAILURE`. Passing
+`allow_partial_results=False` keeps this behavior.
+
+The [planned Server 0.14.0 contract](https://github.com/spatialanalyzer/briosa/blob/main/docs/architecture/client-library-behavioral-contract.md#opting-in-to-incomplete-relationship-data)
+lets you keep the relationship type and individual points when all three
+lists are unavailable. To opt in for one call, pass a `CollectionItemName`
+to a started client and set `allow_partial_results=True`.
+
+```python
+result = await client.get_relationship_associated_data(
+    relationship, allow_partial_results=True
+)
+for row in result.output_retrievals:
+    print(row.field_name, row.state, row.diagnostic_code)
+if result.point_groups is None:
+    print("Point groups unavailable")
+else:
+    print("Point group count", len(result.point_groups))
+```
+
+With `True`, the result is always a `RelationshipAssociatedDataRead` on success.
+For `point_groups`, `point_clouds` and `objects`, `None` means unavailable and
+`()` means the server retrieved an empty list. The incomplete result requires
+MP code 2. MP code 4 keeps its usual completion and observer behavior.
+Older servers can ignore the option and return the same typed failure as a
+strict call. The client never retries or issues a fallback read.
+
 ## New in 0.5.2
 
 ### Enum corrections
