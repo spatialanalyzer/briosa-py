@@ -173,6 +173,10 @@ and unrecognized flags map to `OperationRiskFlag.UNKNOWN`. Either caller rule
 can name the affected option in `request_option_field`. The client reads
 these details without sending a restriction header.
 
+When you load a `PolicyDenialDetails` pickle from Client 0.5.1 or 0.5.2,
+both caller fields default to `None`. The new fields appear at the end of
+`repr()` and `dataclasses.astuple()` and participate in equality and hashing.
+
 ## New in 0.5.2
 
 ### Enum corrections

@@ -17,9 +17,9 @@ from briosa.logging_options import BriosaLoggingOptions
 
 _T = TypeVar("_T")
 
-# The fields that 0.5.1 added to each 0.5.0 dataclass, filled in below. A value
-# pickled by 0.5.0 holds the 0.5.0 fields, then any subclass fields, in order.
-_FIELDS_ADDED_IN_0_5_1: dict[type[Any], tuple[str, ...]] = {}
+# Each listed class grew once. Its older pickles hold the original base
+# fields followed by any subclass fields, in declaration order.
+_ADDED_PICKLE_FIELDS: dict[type[Any], tuple[str, ...]] = {}
 
 
 def _dataclass_state(self: Any) -> list[Any]:
@@ -30,15 +30,14 @@ def _dataclass_state(self: Any) -> list[Any]:
 def _restore_dataclass_state(self: Any, state: list[Any]) -> None:
     """Restore a pickle state, giving fields it predates their defaults.
 
-    A value pickled by client 0.5.0, of the class or of a subclass, lacks the
-    fields that 0.5.1 added. Its values belong, in order, to the other fields,
-    and the added fields take their defaults.
+    Skip fields added to a base class when matching an older state. Otherwise
+    a saved subclass value could land in a new base field.
     """
     declared = fields(self)
     added = {
         name
         for owner in type(self).__mro__
-        for name in _FIELDS_ADDED_IN_0_5_1.get(owner, ())
+        for name in _ADDED_PICKLE_FIELDS.get(owner, ())
     }
     targets = declared
     if added and len(state) == len(declared) - len(added):
@@ -982,14 +981,15 @@ class BriosaCapabilityListing:
 # __getstate__ and __setstate__, so they are attached after decoration.
 setattr(BriosaStartOptions, "__getstate__", _start_options_state)  # noqa: B010
 setattr(BriosaStartOptions, "__setstate__", _restore_start_options_state)  # noqa: B010
-_FIELDS_ADDED_IN_0_5_1.update(
+_ADDED_PICKLE_FIELDS.update(
     {
+        PolicyDenialDetails: ("caller_admission_profile", "caller_denied_flag"),
         OperationFailure: ("policy_denial",),
         BriosaOperationCapability: ("policy_denial", "request_options"),
         BriosaServerSnapshot: ("lifecycle_bounds", "configured_interaction_mode"),
     }
 )
-for _grown in _FIELDS_ADDED_IN_0_5_1:
+for _grown in _ADDED_PICKLE_FIELDS:
     setattr(_grown, "__getstate__", _dataclass_state)  # noqa: B010
     setattr(_grown, "__setstate__", _restore_dataclass_state)  # noqa: B010
 del _grown
