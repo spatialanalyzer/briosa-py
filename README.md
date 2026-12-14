@@ -6,17 +6,32 @@ Independent exact-target clients for the [Briosa SpatialAnalyzer bridge](https:/
 
 | SpatialAnalyzer target | Product and development guide | Client version |
 | --- | --- | --- |
-| 2024.1.0508.5 | [SA 2024](targets/2024.1.0508.5/README.md) | 0.5.2 |
-| 2026.1.0529.7 | [SA 2026](targets/2026.1.0529.7/README.md) | 0.5.2 |
+| 2024.1.0508.5 | [SA 2024](targets/2024.1.0508.5/README.md) | 0.5.3 |
+| 2026.1.0529.7 | [SA 2026](targets/2026.1.0529.7/README.md) | 0.5.3 |
 
-**Upgrade to 0.5.2 for the enum corrections.** The earlier client could
-silently send a different choice for eight values, including
-`ObjectType.SURFACE`. Check prior results before repeating an operation.
+**Upgrade from 0.5.1 or earlier for the enum corrections.** Clients 0.5.0
+and 0.5.1 could silently send a different choice for eight values, including
+`ObjectType.SURFACE`. Versions 0.5.2 and 0.5.3 send each choice as specified.
+Check prior results before repeating an operation.
 Each product guide lists the affected values and the changes to optional
 arguments under “New in 0.5.2”. Server 0.13.0 still requires all relationship
 lists and, for the 2026 product, bounding points for geometry extraction.
 
-Choose the package for your exact SA installation. Clients 0.5.0 through 0.5.2 work
+**New in 0.5.3.** When the server that the client launched exits before it
+answers discovery, startup now reports `server-configuration-invalid` for exit code
+2 and `server-endpoint-bind-failed` for exit code 3. Versions 0.5.2 and
+earlier report `server-process-exited` for every early exit, and 0.5.3 keeps
+that code for any other exit. Server 0.13.0 uses exit code 2 for invalid
+logging or telemetry settings and does not use exit code 3, so an occupied
+port still produces `server-process-exited` with that server. Exit code 3
+and the relationship list omissions are planned for Server 0.13.1, which is
+not yet released. Version 0.5.3 also reports installations excluded by scope
+or by the protection check, skips the Installer's own product in a package
+store, and reports the current application state on SDK application errors.
+It adds no operation and changes no operation input. Each product guide
+gives the details and limits under “New in 0.5.3”.
+
+Choose the package for your exact SA installation. Clients 0.5.0 through 0.5.3 work
 with Server 0.10.0, 0.10.1, 0.10.2, 0.11.0, 0.12.0, and 0.13.0 for the same
 exact SA release and do not work with Server 0.9.x and earlier; clients 0.4.x
 and earlier do not work with Server 0.10.0 or later (published Client 0.4.0
@@ -87,7 +102,7 @@ new one. See
 [startup and lifecycle time budgets](docs/public-api-contract.md#startup-and-lifecycle-time-budgets).
 
 **Upgrading from 0.5.0 to 0.5.1.** These guarantees describe the changes
-in 0.5.1. For 0.5.2, see the upgrade notes in each product guide.
+in 0.5.1. For 0.5.2 and 0.5.3, see the upgrade notes in each product guide.
 
 - Every public name and signature of 0.5.0 is still there; client 0.5.1 only
   adds names, and keyword-only parameters with defaults.

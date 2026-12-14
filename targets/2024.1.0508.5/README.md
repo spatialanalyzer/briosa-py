@@ -15,7 +15,7 @@ The distribution is named `briosa-2024-1-0508-5`, while application code keeps
 the stable `briosa` import package. Install the distribution with:
 
 ```powershell
-python -m pip install briosa-2024-1-0508-5==0.5.2
+python -m pip install briosa-2024-1-0508-5==0.5.3
 ```
 
 To try a local build instead, build it as shown under Development and install
@@ -126,6 +126,96 @@ automatically replayed.
 See the [Briosa documentation](https://briosa.dev/api/python)
 for the client API overview. The target-specific source and locked protocol define
 this package's exact API.
+
+## New in 0.5.3
+
+Version 0.5.3 changes how the client reports startup failures of the server
+it owns, installations that discovery excludes, and application state on SDK
+application errors. It adds no operation and changes no operation input. The
+enum corrections and input changes under [New in 0.5.2](#new-in-052) still
+apply. If you are upgrading from 0.5.1 or earlier, read that section as well.
+Omitting the inputs described under [Relationship lists](#relationship-lists)
+still requires the server changes planned for Server 0.13.1, which is not yet
+released.
+
+### Startup failures of the owned server
+
+If the server that the client launched exits before it answers discovery,
+`BriosaStartupError.diagnostic_code` now follows the server's exit code.
+
+| Exit code | Meaning | Diagnostic code |
+| --- | --- | --- |
+| 2 | Invalid configuration | `server-configuration-invalid` |
+| 3 | Endpoint or port could not be bound | `server-endpoint-bind-failed` |
+| Any other | Other early exit | `server-process-exited` |
+
+Versions 0.5.2 and earlier report `server-process-exited` for every early exit.
+If your code handles that value, handle the two new codes as well.
+
+The client now watches the owned process for the whole wait. An exit ends
+startup with the code above even while another program holds the chosen
+port, and an answer that arrives after the owned process has exited cannot
+establish the session. Version 0.5.2 checked for an exit only between
+discovery attempts. While the owned process keeps running, a listener that
+never answers still ends in `startup-timeout`.
+
+These limits apply to the new codes.
+
+- Server 0.13.0 uses exit code 2 for invalid logging or telemetry settings
+  and does not use exit code 3. An occupied port therefore still produces
+  `server-process-exited` with that server.
+- Exit code 3 is planned for Server 0.13.1, which is not yet released.
+- Any early exit that a server does not classify, including every such
+  failure on older servers, produces `server-process-exited`.
+- The diagnostic names the cause only. It carries no setting, path, port or
+  server error output.
+
+For `BriosaLoggingOptions`, `max_total_size_mib` must be at least
+`max_file_size_mib`. The client checks the pair when you set both, as before.
+If you set only one limit, the server checks it against the other limit in
+its own configuration, and a conflict now produces
+`server-configuration-invalid`. Server 0.13.0 reports that conflict with exit
+code 2.
+
+### Installation scope and protection
+
+- An `executable_path` pin always has scope `portable`, even inside a store,
+  and `allowed_scopes` applies to it. This rule and its
+  `server-installation-incompatible` code are unchanged. Starting with 0.5.3,
+  the startup error also says that a path pin needs `"portable"` in
+  `allowed_scopes` and that you can pin a store installation with
+  `installation_id`. The message contains no path.
+- Path pins bypass the protection check. Only elevated automatic discovery
+  of machine installations applies it. An `installation_id` pin keeps the
+  store scope and, in elevated discovery, that check.
+- In elevated automatic discovery, each otherwise valid installation that
+  fails the protection check now gets a `server-installation-unprotected`
+  diagnostic in the discovery report. If that check alone excludes every
+  candidate, discovery and startup report the same code. Version 0.5.2
+  dropped those installations without a diagnostic and, in that case,
+  reported `server-distribution-not-found` at startup. An empty search
+  still reports
+  `server-distribution-not-found`. A damaged installation still reports
+  `server-installation-invalid`, including when every other candidate is
+  unprotected.
+- A package store can also hold the Briosa Installer's own product. Discovery
+  now recognizes that product by its receipt and skips it. Version 0.5.2
+  reported it as `server-installation-invalid`, so a store that held the
+  Installer and no server reported that code where 0.5.3 reports
+  `server-distribution-not-found`. A server product whose executable is
+  missing is still invalid.
+
+### Application state on SDK application errors
+
+When an SDK lifecycle call fails with `APPLICATION_NOT_FOUND` or
+`APPLICATION_AMBIGUOUS`, the `BriosaSpatialAnalyzerError` now carries the
+state that the failure itself reports. Its `state.application_state` is
+`NOT_RUNNING` or `AMBIGUOUS` respectively, with `NONE` ownership and no
+application generation. Version 0.5.2 attached the client's last known
+application state when it had one, which could still show a running
+application and a generation that had gone away. A state you read earlier
+can be stale, so read the application state again before acting on it.
+Server 0.13.0 does not report the ambiguous kind from Connect or Reconnect.
 
 ## New in 0.5.2
 
@@ -261,7 +351,8 @@ written for 0.5.0, and the known differences, follow the list.
   Python 3.11 and later as plain `BriosaStartupError`.
 
 **Upgrading from 0.5.0 to 0.5.1.** These guarantees describe the changes
-in 0.5.1. For the 0.5.2 corrections, see [New in 0.5.2](#new-in-052).
+in 0.5.1. For the 0.5.2 corrections, see [New in 0.5.2](#new-in-052). For
+the 0.5.3 startup and discovery reporting, see [New in 0.5.3](#new-in-053).
 
 - Every public name and signature of 0.5.0 is still there; client 0.5.1 only
   adds names, and keyword-only parameters with defaults.
@@ -640,13 +731,15 @@ canonical stores, explicit search roots, and supported local layouts. It validat
 receipts and manifests, filters by exact SA target and server compatibility,
 and selects the highest compatible stable release. No internet access is needed.
 
-Clients 0.5.0 through 0.5.2 work with Server 0.10.0, 0.10.1, 0.10.2, 0.11.0,
-0.12.0, and 0.13.0 for the same exact SA release. Client 0.5.2 uses the
+Clients 0.5.0 through 0.5.3 work with Server 0.10.0, 0.10.1, 0.10.2, 0.11.0,
+0.12.0, and 0.13.0 for the same exact SA release. Client 0.5.3 uses the
 [shared client behavior](https://github.com/spatialanalyzer/briosa/blob/main/docs/architecture/client-library-behavioral-contract.md)
 and protocol checkpoint `0.10.1-dev.1` (spatialanalyzer/briosa `d4057790`).
 It rejects Server 0.9.x and earlier before launch. Each server validates
 the fields it supports. In particular, Server 0.13.0 still requires all
 four lists in Set Relationship Associated Data.
+The server changes that let you omit them are planned for Server 0.13.1,
+which is not yet released.
 
 No client package changed when Server 0.11.0, 0.12.0 or 0.13.0
 shipped. Server 0.13.0 (published 2026-12-08) leaves the
@@ -710,21 +803,27 @@ installation. The choice is fixed for the session, including worker recovery.
 Prereleases require explicit opt-in. Conflicting manifests for the same release
 precedence produce an ambiguity error; identical copies prefer machine, user,
 then portable scope and a stable path order. Elevated automatic discovery admits
-only protected machine installations. Each otherwise valid path excluded by
-the protection check gets `server-installation-unprotected`. If that check
-alone excludes every candidate, startup reports the same code.
+only protected machine installations. Starting with 0.5.3, each otherwise
+valid path excluded by the protection check gets
+`server-installation-unprotected`. If that check alone excludes every
+candidate, startup reports the same code.
 
 An `executable_path` pin always has scope `portable`, even inside a store.
 Include `"portable"` in `allowed_scopes` to allow a path pin. To pin a
 committed store installation, use `installation_id` and its store scope.
 Path pins bypass the protection check used in elevated automatic discovery.
 
-If the owned server exits during startup, exit code 2 means
-`server-configuration-invalid` and code 3 means `server-endpoint-bind-failed`.
-Other early exits, including unclassified failures on older servers, produce
-`server-process-exited`. For `BriosaLoggingOptions`, `max_total_size_mib` must
-be at least `max_file_size_mib`. If you set only one limit, the server checks
-it against the other limit in its own configuration.
+If the owned server exits during startup, client 0.5.3 reports
+`server-configuration-invalid` for exit code 2 and
+`server-endpoint-bind-failed` for exit code 3. Other early exits, including
+unclassified failures on older servers, produce `server-process-exited`.
+Versions 0.5.2 and earlier report `server-process-exited` for every early exit.
+Server 0.13.0 uses exit code 2 for invalid logging or telemetry settings and
+does not use exit code 3. That code is planned for Server 0.13.1, which is
+not yet released. See [New in 0.5.3](#new-in-053). For
+`BriosaLoggingOptions`, `max_total_size_mib` must be at least
+`max_file_size_mib`. If you set only one limit, the server checks it against
+the other limit in its own configuration.
 
 The optional selection settings include an executable path or installation ID,
 an exact version, minimum version (inclusive), maximum version (exclusive),
@@ -838,7 +937,7 @@ and [server observability guide](https://github.com/spatialanalyzer/briosa/blob/
 ## Compatibility and validation
 
 This package pins its generation artifact and tests server compatibility
-against packaged servers. Clients 0.5.0 through 0.5.2 work with Server 0.10.0,
+against packaged servers. Clients 0.5.0 through 0.5.3 work with Server 0.10.0,
 0.10.1, 0.10.2, 0.11.0, 0.12.0, and 0.13.0 and must reject the retained Server
 0.9.2 baseline (the latest 0.9.x server) before launch. CI in this repository
 runs the packed client against that baseline, against the published Server
@@ -860,6 +959,15 @@ check every changed default, omission and requiredness rule on the built
 request, and map a fully populated response for every operation. Its harness disables Control Center auto-launch and
 restores the prior setting afterward. These checks use a fake SDK, without a
 SpatialAnalyzer installation or license.
+
+For the 0.5.3 changes, unit tests check each exit code with a controlled
+child process, a listener that never answers and an answer that arrives
+after the owned process has exited. They also check the discovery
+diagnostics and the application state on SDK application errors. The opt-in
+check described under Development starts a Server 0.13.0 package with a lone
+file-size override against a conflicting and a compatible total limit. No
+released server uses exit code 3, so the tests cover that code with a
+controlled child process only.
 
 The public relationship-reference inputs use `CollectionItemName`, including
 the item name and optional item type; they are not geometric object references.
