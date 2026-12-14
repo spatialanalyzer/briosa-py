@@ -1,18 +1,18 @@
 {
   "schema_version": 2,
   "artifact": {
-    "name": "briosa-protocol-0.10.1-dev.1-sa-2024.1.0508.5",
-    "file_name": "briosa-protocol-0.10.1-dev.1-sa-2024.1.0508.5.zip",
-    "sha256": "39a13f82544f2b62486df1357bc3104f7cab710f59704b26c640627fce1baecf",
-    "briosa_version": "0.10.1-dev.1",
-    "source_revision": "d405779027085b3dc26dc09c62a669820db5c164",
+    "name": "briosa-protocol-0.14.0-dev.1-sa-2024.1.0508.5",
+    "file_name": "briosa-protocol-0.14.0-dev.1-sa-2024.1.0508.5.zip",
+    "sha256": "2e5fb041910d01e362cc06c79ecbf1f99f13cc034de787fb666b1c051eefae6d",
+    "briosa_version": "0.14.0-dev.1",
+    "source_revision": "795f3dee39e8114e10e50e61f4aaf2b71e794f04",
     "source_repository": "https://github.com/spatialanalyzer/briosa",
     "source_channel": "source_commit_bootstrap"
   },
   "protocol": {
     "generation_contract": "standard-protobuf-grpc",
-    "schema_sha256": "1c7151ff2d35b5420fe2cf366cc07ecbb7968701dc56e44cbce3b2512437e168",
-    "descriptor_sha256": "bd78901c3d3e07708f318824895dd63249d948c3d902629af0778c7be4bd0961",
+    "schema_sha256": "98f074a32b60e1ece4bffd15de318f735cfff8aeaf5b4c984e991b7cbf37277f",
+    "descriptor_sha256": "524bfe94e70b8d7a6cf88059638160aa0b7ff463421f2710e032e1f09e1bae82",
     "package": "briosa"
   },
   "target": {
@@ -72,11 +72,11 @@
       },
       {
         "path": "discovery_pb2.py",
-        "sha256": "280ec952c2e92ef0ffb39c292e84dcf832a752e20b8ae9a82f7c6d8d8664a57f"
+        "sha256": "5a4aee2f3aadedb1c7fff33c12b3ae3f63c05ee2d309472b5ff78258823d68b8"
       },
       {
         "path": "discovery_pb2.pyi",
-        "sha256": "fcac51f0bf3f43abe2a932936430a0d546445ac0d1d62cefa133a6addd141d42"
+        "sha256": "1ae8598b1ed8af0b858a1abe144e15f6ddd98f6abc4ce0450e9a2c01e0e3614d"
       },
       {
         "path": "discovery_pb2_grpc.py",
@@ -168,11 +168,11 @@
       },
       {
         "path": "operation_outcomes_pb2.py",
-        "sha256": "723275638ee77fdf0d318f8dd0f0e1972f0494806256eddef0745bb9d3683f77"
+        "sha256": "f5f0068d4f6652df808c4794929a1791efd77f805ed77e39d9d2df8c1736ae20"
       },
       {
         "path": "operation_outcomes_pb2.pyi",
-        "sha256": "ad973feb58312caee7beeb9d9ddd077effffa10587bf44449b829039fdb95bb8"
+        "sha256": "cff76607e1569af817bff10f500fbebb06ca9e6462a7245aec1bbcff664bdbf8"
       },
       {
         "path": "operation_outcomes_pb2_grpc.py",
@@ -192,15 +192,15 @@
       },
       {
         "path": "protocol_identity.py",
-        "sha256": "b096b0eeaa836b507f4a97052b58872057b9644c5405aa48ed26d71671728ef7"
+        "sha256": "122f0e0912c4ad1cfd03625754f95ab507911437d7200f9b31e89344bd80b717"
       },
       {
         "path": "relationship_operations_pb2.py",
-        "sha256": "d438960625ff562ae36a06e4132e074f8dd7749f66d420952ceda7cc1e12156f"
+        "sha256": "1305308ea165b54c26cef15cc205a9172bc33a70b15151eb45b0c204f2514d2e"
       },
       {
         "path": "relationship_operations_pb2.pyi",
-        "sha256": "2e1687b5118de3cb66f6b1ef3d99075e909c0c7ff3b57e2dee83da258f1d36e7"
+        "sha256": "76bc59c9f95b1bbc678b055be4c16757d1d9e23f0484d59de6098732df3280ac"
       },
       {
         "path": "relationship_operations_pb2_grpc.py",

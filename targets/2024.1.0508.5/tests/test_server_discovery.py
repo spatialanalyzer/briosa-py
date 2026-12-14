@@ -221,7 +221,7 @@ def candidate(identifier: str, version: str, revision: int) -> BriosaInstallatio
 def test_selection_accepts_server_0_10_0_and_0_10_1(
     version: str, revision: int
 ) -> None:
-    # The pinned protocol declares revision 1, but the client's minimum is 0.
+    # The pinned protocol declares revision 3, but the client's minimum is 0.
     only = candidate("only", version, revision)
     assert select_installation((only,), BriosaServerSelection()) == (only, None)
 

@@ -347,7 +347,7 @@ class ListCapabilitiesResponse(_message.Message):
     def __init__(self, spatial_analyzer_target: _Optional[str] = ..., protocol_package: _Optional[str] = ..., operations: _Optional[_Iterable[_Union[OperationCapability, _Mapping]]] = ..., admission_profile: _Optional[str] = ..., policy_fingerprint: _Optional[str] = ...) -> None: ...
 
 class OperationCapability(_message.Message):
-    __slots__ = ("operation_id", "grpc_service", "rpc", "fully_qualified_method", "effect", "replay_safety", "execution_scope", "risk_flags", "duration_class", "validation_status", "admission", "policy_denial", "request_options")
+    __slots__ = ("operation_id", "grpc_service", "rpc", "fully_qualified_method", "effect", "replay_safety", "execution_scope", "risk_flags", "duration_class", "validation_status", "admission", "policy_denial", "request_options", "mp_step")
     OPERATION_ID_FIELD_NUMBER: _ClassVar[int]
     GRPC_SERVICE_FIELD_NUMBER: _ClassVar[int]
     RPC_FIELD_NUMBER: _ClassVar[int]
@@ -361,6 +361,7 @@ class OperationCapability(_message.Message):
     ADMISSION_FIELD_NUMBER: _ClassVar[int]
     POLICY_DENIAL_FIELD_NUMBER: _ClassVar[int]
     REQUEST_OPTIONS_FIELD_NUMBER: _ClassVar[int]
+    MP_STEP_FIELD_NUMBER: _ClassVar[int]
     operation_id: str
     grpc_service: str
     rpc: str
@@ -374,7 +375,8 @@ class OperationCapability(_message.Message):
     admission: OperationAdmission
     policy_denial: _operation_outcomes_pb2.PolicyDenialDetails
     request_options: OperationRequestOptions
-    def __init__(self, operation_id: _Optional[str] = ..., grpc_service: _Optional[str] = ..., rpc: _Optional[str] = ..., fully_qualified_method: _Optional[str] = ..., effect: _Optional[_Union[OperationEffect, str]] = ..., replay_safety: _Optional[_Union[_operation_outcomes_pb2.ReplaySafety, str]] = ..., execution_scope: _Optional[_Union[OperationExecutionScope, str]] = ..., risk_flags: _Optional[_Iterable[_Union[OperationRiskFlag, str]]] = ..., duration_class: _Optional[_Union[OperationDurationClass, str]] = ..., validation_status: _Optional[_Union[OperationValidationStatus, str]] = ..., admission: _Optional[_Union[OperationAdmission, str]] = ..., policy_denial: _Optional[_Union[_operation_outcomes_pb2.PolicyDenialDetails, _Mapping]] = ..., request_options: _Optional[_Union[OperationRequestOptions, _Mapping]] = ...) -> None: ...
+    mp_step: str
+    def __init__(self, operation_id: _Optional[str] = ..., grpc_service: _Optional[str] = ..., rpc: _Optional[str] = ..., fully_qualified_method: _Optional[str] = ..., effect: _Optional[_Union[OperationEffect, str]] = ..., replay_safety: _Optional[_Union[_operation_outcomes_pb2.ReplaySafety, str]] = ..., execution_scope: _Optional[_Union[OperationExecutionScope, str]] = ..., risk_flags: _Optional[_Iterable[_Union[OperationRiskFlag, str]]] = ..., duration_class: _Optional[_Union[OperationDurationClass, str]] = ..., validation_status: _Optional[_Union[OperationValidationStatus, str]] = ..., admission: _Optional[_Union[OperationAdmission, str]] = ..., policy_denial: _Optional[_Union[_operation_outcomes_pb2.PolicyDenialDetails, _Mapping]] = ..., request_options: _Optional[_Union[OperationRequestOptions, _Mapping]] = ..., mp_step: _Optional[str] = ...) -> None: ...
 
 class OperationRequestOptions(_message.Message):
     __slots__ = ("options",)

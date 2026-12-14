@@ -803,11 +803,11 @@ ignores it.
 
 ```powershell
 ./.venv/Scripts/python eng/import_protocol_artifact.py `
-  C:\path\to\briosa-protocol-0.10.1-dev.1-sa-2024.1.0508.5.zip `
+  C:\path\to\briosa-protocol-0.14.0-dev.1-sa-2024.1.0508.5.zip `
   --update --source-channel source_commit_bootstrap
 
 ./.venv/Scripts/python eng/import_protocol_artifact.py `
-  C:\path\to\briosa-protocol-0.10.1-dev.1-sa-2024.1.0508.5.zip
+  C:\path\to\briosa-protocol-0.14.0-dev.1-sa-2024.1.0508.5.zip
 ```
 
 Never edit generated `*_pb2.py`, `*_pb2.pyi`, `*_pb2_grpc.py`,

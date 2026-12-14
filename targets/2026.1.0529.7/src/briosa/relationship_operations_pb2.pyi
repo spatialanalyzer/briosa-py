@@ -1553,10 +1553,12 @@ class GetPointToPointRelationshipStatisticsResult(_message.Message):
     def __init__(self, delta_x: _Optional[float] = ..., delta_y: _Optional[float] = ..., delta_z: _Optional[float] = ..., delta_magnitude: _Optional[float] = ..., reference_frame: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class GetRelationshipAssociatedDataRequest(_message.Message):
-    __slots__ = ("relationship_name",)
+    __slots__ = ("relationship_name", "allow_partial_results")
     RELATIONSHIP_NAME_FIELD_NUMBER: _ClassVar[int]
+    ALLOW_PARTIAL_RESULTS_FIELD_NUMBER: _ClassVar[int]
     relationship_name: _spatial_analyzer_values_pb2.CollectionItemName
-    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
+    allow_partial_results: bool
+    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ..., allow_partial_results: bool = ...) -> None: ...
 
 class GetRelationshipAssociatedDataResult(_message.Message):
     __slots__ = ("associated_data", "execution")
