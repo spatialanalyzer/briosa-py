@@ -7,7 +7,7 @@ gRPC types private.
 
 The package does not include SpatialAnalyzer, the SA SDK, or a license. It
 targets SpatialAnalyzer `2024.1.0508.5` exactly and Python 3.10 or later. The
-complete protocol identity is pinned in [`protocol.lock.json`](protocol.lock.json).
+complete protocol identity is pinned in [`protocol.lock.json`](https://github.com/spatialanalyzer/briosa-py/blob/95b29f1d64b737dccceee6a92f890d8c3dd5147c/targets/2024.1.0508.5/protocol.lock.json).
 
 ## Package Identity
 
@@ -71,7 +71,7 @@ Against Server 0.10.0, which publishes no allowance, the budget stays at 120
 seconds: if you raise that server's `Briosa:Worker:StartupTimeout`,
 `Briosa:Worker:ReadinessProbeTimeout`, or
 `Briosa:SpatialAnalyzer:ApplicationStartupTimeout`, raise the client budget too;
-the [public API contract](docs/public-api-contract.md#startup-and-lifecycle-time-budgets)
+the [public API contract](https://github.com/spatialanalyzer/briosa-py/blob/95b29f1d64b737dccceee6a92f890d8c3dd5147c/targets/2024.1.0508.5/docs/public-api-contract.md#startup-and-lifecycle-time-budgets)
 shows how to size it. An explicit `startup_timeout`, even `120.0`, is always
 used as given.
 
