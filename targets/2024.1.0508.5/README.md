@@ -139,7 +139,8 @@ Server 0.13.1 candidate.
 
 ### Startup failures of the owned server
 
-If the server that the client launched exits before it answers discovery,
+After launching the server, the client calls `GetServerInfo` and
+`ListCapabilities`. If it detects an exit before accepting both replies,
 `BriosaStartupError.diagnostic_code` now follows the server's exit code.
 
 | Exit code | Meaning | Diagnostic code |
@@ -179,13 +180,14 @@ code 2.
 
 ### Installation scope and protection
 
-- An `executable_path` pin always has scope `portable`, even inside a store,
-  and `allowed_scopes` applies to it. This rule and its
-  `server-installation-incompatible` code are unchanged. Starting with 0.5.3,
-  the startup error also says that a path pin needs `"portable"` in
-  `allowed_scopes` and that you can pin a store installation with
-  `installation_id`. The message contains no path. Automatic discovery
-  silently skips installations outside `allowed_scopes`.
+- An `executable_path` pin always has scope `portable`, even inside a store.
+  The client checks the executable first. A missing executable gives
+  `server-installation-invalid` without scope guidance. If `allowed_scopes`
+  excludes `portable`, an otherwise valid pin still gives
+  `server-installation-incompatible`. Starting with 0.5.3, that error
+  explains the scope requirement and suggests `installation_id` for a
+  store installation. The message contains no path. Excluding a scope
+  alone produces no diagnostic during automatic installation discovery.
 - Path pins bypass the protection check. Only elevated automatic discovery
   of machine installations applies it. An `installation_id` pin keeps the
   store scope and, in elevated discovery, that check.
@@ -816,16 +818,18 @@ Include `"portable"` in `allowed_scopes` to allow a path pin. To pin a
 committed store installation, use `installation_id` and its store scope.
 Path pins bypass the protection check used in elevated automatic discovery.
 
-If the owned server exits before it answers discovery, client 0.5.3 reports
-`server-configuration-invalid` for exit code 2 and
-`server-endpoint-bind-failed` for exit code 3. Other early exits, including
-unclassified failures on older servers, produce `server-process-exited`.
+While checking the launched server with `GetServerInfo` and
+`ListCapabilities`, client 0.5.3 reports `server-configuration-invalid`
+for exit code 2 and `server-endpoint-bind-failed` for exit code 3.
+Other early exits, including unclassified failures on older servers,
+produce `server-process-exited`.
 Python 0.5.2 could report `startup-timeout` when a different listener
 kept discovery waiting after the owned server exited.
 Server 0.13.0 uses exit code 2 for invalid logging or telemetry settings and
 does not use exit code 3. The Server 0.13.1 candidate uses code 3 for bind
-failures. Exit-code mapping ends when discovery succeeds. A transport
-failure in a later startup phase can raise `BriosaTransportError`.
+failures. Exit-code mapping ends when the client accepts both replies.
+A transport failure during a later step, such as starting the SDK, can
+raise `BriosaTransportError`.
 See [New in 0.5.3](#new-in-053). For
 `BriosaLoggingOptions`, `max_total_size_mib` must be at least
 `max_file_size_mib`. If you set only one limit, the server checks it against

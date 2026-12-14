@@ -17,8 +17,9 @@ Each product guide lists the affected values and the changes to optional
 arguments under “New in 0.5.2”. Server 0.13.0 still requires all relationship
 lists and, for the 2026 product, bounding points for geometry extraction.
 
-**New in 0.5.3.** The client now watches the server it launches throughout
-discovery. If the server exits, the client reports
+**New in 0.5.3.** The client now watches the server it launches until it
+accepts the replies to `GetServerInfo` and `ListCapabilities`. If it detects
+an exit during these startup checks, the client reports
 `server-configuration-invalid` for exit code 2,
 `server-endpoint-bind-failed` for exit code 3 and `server-process-exited`
 for other early exits. Python 0.5.2 could miss an exit while waiting for
@@ -27,14 +28,16 @@ another listener on the same port and report `startup-timeout` instead.
 Server 0.13.0 uses exit code 2 for invalid logging or telemetry settings.
 The Server 0.13.1 candidate uses exit code 3 for an endpoint bind failure
 and accepts single-list relationship updates. With Server 0.13.0, Python
-0.5.3 reports `server-process-exited` when it detects that the owned
-server exited before answering discovery because the port was busy.
+0.5.3 reports `server-process-exited` if it detects an exit caused by a
+busy port during the startup checks.
 
-When `allowed_scopes` excludes `portable`, the error for an `executable_path`
-pin explains how to use `installation_id` for a store installation.
-Automatic discovery skips scopes outside `allowed_scopes` without a
-diagnostic. Elevated discovery now reports machine installations that
-fail the protection check. The client skips the Installer's own product
+The client checks an `executable_path` pin before applying `allowed_scopes`.
+A missing executable gives `server-installation-invalid`. If an otherwise
+valid pin is rejected because `allowed_scopes` excludes `portable`, the
+error suggests `installation_id` for a store installation. Excluding a
+scope alone produces no diagnostic during automatic installation discovery.
+Elevated discovery now reports machine installations that fail the
+protection check. The client skips the Installer's own product
 when scanning a package store and derives application state from the SDK
 lookup failure. See “New in 0.5.3” in each product guide for details.
 The operations and their inputs are unchanged.
