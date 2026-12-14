@@ -1,12 +1,12 @@
 # Releasing PyPI clients
 
 Each release publishes two independent exact-SA products. The current package
-version is `0.5.2`, which works with Server 0.10.0, 0.10.1, 0.10.2, 0.11.0,
+version is `0.5.3`, which works with Server 0.10.0, 0.10.1, 0.10.2, 0.11.0,
 0.12.0, and 0.13.0 (see the
 [Briosa versioning guide](https://github.com/spatialanalyzer/briosa/blob/main/docs/versioning.md)).
-The package version is independent of the Briosa Server version. Client
-0.5.2 used the Server 0.10.1 protocol checkpoint. This development branch
-pins `0.14.0-dev.1` and keeps Server 0.10.0 as the minimum.
+The package version is independent of the Briosa Server version. Clients
+0.5.2 and 0.5.3 use the Server 0.10.1 protocol checkpoint. This development
+branch pins `0.14.0-dev.1` and keeps Server 0.10.0 as the minimum.
 This procedure does not establish licensed runtime or enterprise Artifactory
 validation, which remain outstanding before v1.0 promotion.
 
