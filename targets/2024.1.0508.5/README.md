@@ -149,15 +149,17 @@ If the server that the client launched exits before it answers discovery,
 | 3 | Endpoint or port could not be bound | `server-endpoint-bind-failed` |
 | Any other | Other early exit | `server-process-exited` |
 
-Versions 0.5.2 and earlier report `server-process-exited` for every early exit.
-If your code handles that value, handle the two new codes as well.
+Python 0.5.0 through 0.5.2 report `server-process-exited` when they
+detect an early exit. If your code handles that value, handle the two
+new codes as well.
 
-The client now watches the owned process for the whole wait. An exit ends
-startup with the code above even while another program holds the chosen
-port, and an answer that arrives after the owned process has exited cannot
-establish the session. Version 0.5.2 checked for an exit only between
-discovery attempts. While the owned process keeps running, a listener that
-never answers still ends in `startup-timeout`.
+Version 0.5.2 checked for an exit only between discovery attempts. If
+another program held the chosen port and never answered, the client
+could report `startup-timeout` even after its server had exited. Version
+0.5.3 watches the owned process throughout discovery. An answer that
+arrives after that process exits cannot establish a session. If the
+process keeps running and the listener never answers, the client still
+reports `startup-timeout` when the budget expires.
 
 These limits apply to the new codes.
 
@@ -165,8 +167,7 @@ These limits apply to the new codes.
   and does not use exit code 3. An occupied port therefore still produces
   `server-process-exited` with that server.
 - Exit code 3 is planned for Server 0.13.1, which is not yet released.
-- Any early exit that a server does not classify, including every such
-  failure on older servers, produces `server-process-exited`.
+- If the exit code is unavailable, the client reports `server-process-exited`.
 - The diagnostic names the cause only. It carries no setting, path, port or
   server error output.
 
@@ -817,7 +818,8 @@ If the owned server exits during startup, client 0.5.3 reports
 `server-configuration-invalid` for exit code 2 and
 `server-endpoint-bind-failed` for exit code 3. Other early exits, including
 unclassified failures on older servers, produce `server-process-exited`.
-Versions 0.5.2 and earlier report `server-process-exited` for every early exit.
+Python 0.5.2 could report `startup-timeout` when a different listener
+kept discovery waiting after the owned server exited.
 Server 0.13.0 uses exit code 2 for invalid logging or telemetry settings and
 does not use exit code 3. That code is planned for Server 0.13.1, which is
 not yet released. See [New in 0.5.3](#new-in-053). For
@@ -965,9 +967,11 @@ child process, a listener that never answers and an answer that arrives
 after the owned process has exited. They also check the discovery
 diagnostics and the application state on SDK application errors. The opt-in
 check described under Development starts a Server 0.13.0 package with a lone
-file-size override against a conflicting and a compatible total limit. No
-released server uses exit code 3, so the tests cover that code with a
-controlled child process only.
+file-size override against a conflicting and a compatible total limit.
+The unit tests use a controlled child process for exit code 3. A separate
+check with the Server 0.13.1 candidate on this target confirmed the bind
+failure diagnostic when another listener held the port without answering.
+These startup checks leave the SDK and SpatialAnalyzer stopped.
 
 The public relationship-reference inputs use `CollectionItemName`, including
 the item name and optional item type; they are not geometric object references.

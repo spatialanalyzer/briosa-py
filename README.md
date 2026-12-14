@@ -17,15 +17,19 @@ Each product guide lists the affected values and the changes to optional
 arguments under “New in 0.5.2”. Server 0.13.0 still requires all relationship
 lists and, for the 2026 product, bounding points for geometry extraction.
 
-**New in 0.5.3.** When the server that the client launched exits before it
-answers discovery, startup now reports `server-configuration-invalid` for exit code
-2 and `server-endpoint-bind-failed` for exit code 3. Versions 0.5.2 and
-earlier report `server-process-exited` for every early exit, and 0.5.3 keeps
-that code for any other exit. Server 0.13.0 uses exit code 2 for invalid
-logging or telemetry settings and does not use exit code 3, so an occupied
-port still produces `server-process-exited` with that server. Exit code 3
-and the relationship list omissions are planned for Server 0.13.1, which is
-not yet released. Version 0.5.3 also reports installations excluded by scope
+**New in 0.5.3.** The client now watches the server it launches throughout
+discovery. If the server exits, the client reports
+`server-configuration-invalid` for exit code 2,
+`server-endpoint-bind-failed` for exit code 3 and `server-process-exited`
+for other early exits. Python 0.5.2 could miss an exit while waiting for
+another listener on the same port and report `startup-timeout` instead.
+
+Server 0.13.0 uses exit code 2 for invalid logging or telemetry settings.
+Exit code 3 and the relationship list omissions are planned for Server
+0.13.1. With Server 0.13.0, Python 0.5.3 reports `server-process-exited`
+when an occupied port causes the owned server to exit.
+
+Version 0.5.3 also reports installations excluded by scope
 or by the protection check, skips the Installer's own product in a package
 store, and reports the current application state on SDK application errors.
 It adds no operation and changes no operation input. Each product guide
