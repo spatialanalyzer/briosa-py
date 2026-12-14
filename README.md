@@ -25,15 +25,19 @@ for other early exits. Python 0.5.2 could miss an exit while waiting for
 another listener on the same port and report `startup-timeout` instead.
 
 Server 0.13.0 uses exit code 2 for invalid logging or telemetry settings.
-Exit code 3 and the relationship list omissions are planned for Server
-0.13.1. With Server 0.13.0, Python 0.5.3 reports `server-process-exited`
-when an occupied port causes the owned server to exit.
+The Server 0.13.1 candidate uses exit code 3 for an endpoint bind failure
+and accepts single-list relationship updates. With Server 0.13.0, Python
+0.5.3 reports `server-process-exited` when it detects that the owned
+server exited before answering discovery because the port was busy.
 
-Version 0.5.3 also reports installations excluded by scope
-or by the protection check, skips the Installer's own product in a package
-store, and reports the current application state on SDK application errors.
-It adds no operation and changes no operation input. Each product guide
-gives the details and limits under “New in 0.5.3”.
+When `allowed_scopes` excludes `portable`, the error for an `executable_path`
+pin explains how to use `installation_id` for a store installation.
+Automatic discovery skips scopes outside `allowed_scopes` without a
+diagnostic. Elevated discovery now reports machine installations that
+fail the protection check. The client skips the Installer's own product
+when scanning a package store and derives application state from the SDK
+lookup failure. See “New in 0.5.3” in each product guide for details.
+The operations and their inputs are unchanged.
 
 Choose the package for your exact SA installation. Clients 0.5.0 through 0.5.3 work
 with Server 0.10.0, 0.10.1, 0.10.2, 0.11.0, 0.12.0, and 0.13.0 for the same

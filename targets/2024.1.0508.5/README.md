@@ -129,14 +129,13 @@ this package's exact API.
 
 ## New in 0.5.3
 
-Version 0.5.3 changes how the client reports startup failures of the server
-it owns, installations that discovery excludes, and application state on SDK
-application errors. It adds no operation and changes no operation input. The
-enum corrections and input changes under [New in 0.5.2](#new-in-052) still
-apply. If you are upgrading from 0.5.1 or earlier, read that section as well.
-Omitting the inputs described under [Relationship lists](#relationship-lists)
-still requires the server changes planned for Server 0.13.1, which is not yet
-released.
+Version 0.5.3 improves diagnostics for early server exits, path pins,
+installation protection and SDK application lookup failures. The operations
+and their inputs are unchanged. The enum corrections and input changes
+under [New in 0.5.2](#new-in-052) still apply. If you are upgrading from
+0.5.1 or earlier, read that section as well. The omissions described under
+[Relationship lists](#relationship-lists) require the changes in the
+Server 0.13.1 candidate.
 
 ### Startup failures of the owned server
 
@@ -166,7 +165,7 @@ These limits apply to the new codes.
 - Server 0.13.0 uses exit code 2 for invalid logging or telemetry settings
   and does not use exit code 3. An occupied port therefore still produces
   `server-process-exited` with that server.
-- Exit code 3 is planned for Server 0.13.1, which is not yet released.
+- The Server 0.13.1 candidate uses exit code 3 for endpoint bind failures.
 - If the exit code is unavailable, the client reports `server-process-exited`.
 - The diagnostic names the cause only. It carries no setting, path, port or
   server error output.
@@ -185,7 +184,8 @@ code 2.
   `server-installation-incompatible` code are unchanged. Starting with 0.5.3,
   the startup error also says that a path pin needs `"portable"` in
   `allowed_scopes` and that you can pin a store installation with
-  `installation_id`. The message contains no path.
+  `installation_id`. The message contains no path. Automatic discovery
+  silently skips installations outside `allowed_scopes`.
 - Path pins bypass the protection check. Only elevated automatic discovery
   of machine installations applies it. An `installation_id` pin keeps the
   store scope and, in elevated discovery, that check.
@@ -209,10 +209,13 @@ code 2.
 ### Application state on SDK application errors
 
 When an SDK lifecycle call fails with `APPLICATION_NOT_FOUND` or
-`APPLICATION_AMBIGUOUS`, the `BriosaSpatialAnalyzerError` now carries the
-state that the failure itself reports. Its `state.application_state` is
-`NOT_RUNNING` or `AMBIGUOUS` respectively, with `NONE` ownership and no
-application generation. Version 0.5.2 attached the client's last known
+`APPLICATION_AMBIGUOUS`, the client derives `BriosaSpatialAnalyzerError.state`
+from the failure kind. Its `application_state` is `NOT_RUNNING` or
+`AMBIGUOUS` respectively, with `NONE` ownership and no application generation.
+The client sets `state.state_revision` to `0` and `state.diagnostic_code`
+to `None`. Read the diagnostic from the exception's `diagnostic_code`.
+
+Version 0.5.2 attached the client's last known
 application state when it had one, which could still show a running
 application and a generation that had gone away. A state you read earlier
 can be stale, so read the application state again before acting on it.
@@ -263,7 +266,7 @@ to repeat an operation.
 
 ### Relationship lists
 
-Omitting lists requires the server changes planned for Server 0.13.1.
+Omitting lists requires the changes in the Server 0.13.1 candidate.
 With Server 0.13.0, continue to supply all the lists described here.
 
 To change only the point groups on an existing relationship, use
@@ -739,8 +742,7 @@ and protocol checkpoint `0.10.1-dev.1` (spatialanalyzer/briosa `d4057790`).
 It rejects Server 0.9.x and earlier before launch. Each server validates
 the fields it supports. In particular, Server 0.13.0 still requires all
 four lists in Set Relationship Associated Data.
-The server changes that let you omit them are planned for Server 0.13.1,
-which is not yet released.
+The Server 0.13.1 candidate supports the omissions described above.
 
 No client package changed when Server 0.11.0, 0.12.0 or 0.13.0
 shipped. Server 0.13.0 (published 2026-12-08) leaves the
@@ -814,15 +816,17 @@ Include `"portable"` in `allowed_scopes` to allow a path pin. To pin a
 committed store installation, use `installation_id` and its store scope.
 Path pins bypass the protection check used in elevated automatic discovery.
 
-If the owned server exits during startup, client 0.5.3 reports
+If the owned server exits before it answers discovery, client 0.5.3 reports
 `server-configuration-invalid` for exit code 2 and
 `server-endpoint-bind-failed` for exit code 3. Other early exits, including
 unclassified failures on older servers, produce `server-process-exited`.
 Python 0.5.2 could report `startup-timeout` when a different listener
 kept discovery waiting after the owned server exited.
 Server 0.13.0 uses exit code 2 for invalid logging or telemetry settings and
-does not use exit code 3. That code is planned for Server 0.13.1, which is
-not yet released. See [New in 0.5.3](#new-in-053). For
+does not use exit code 3. The Server 0.13.1 candidate uses code 3 for bind
+failures. Exit-code mapping ends when discovery succeeds. A transport
+failure in a later startup phase can raise `BriosaTransportError`.
+See [New in 0.5.3](#new-in-053). For
 `BriosaLoggingOptions`, `max_total_size_mib` must be at least
 `max_file_size_mib`. If you set only one limit, the server checks it against
 the other limit in its own configuration.
