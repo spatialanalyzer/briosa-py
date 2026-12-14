@@ -6,17 +6,43 @@ Independent exact-target clients for the [Briosa SpatialAnalyzer bridge](https:/
 
 | SpatialAnalyzer target | Product and development guide | Client version |
 | --- | --- | --- |
-| 2024.1.0508.5 | [SA 2024](targets/2024.1.0508.5/README.md) | 0.5.2 |
-| 2026.1.0529.7 | [SA 2026](targets/2026.1.0529.7/README.md) | 0.5.2 |
+| 2024.1.0508.5 | [SA 2024](targets/2024.1.0508.5/README.md) | 0.5.3 |
+| 2026.1.0529.7 | [SA 2026](targets/2026.1.0529.7/README.md) | 0.5.3 |
 
-**Upgrade to 0.5.2 for the enum corrections.** The earlier client could
-silently send a different choice for eight values, including
-`ObjectType.SURFACE`. Check prior results before repeating an operation.
+**Upgrade from 0.5.1 or earlier for the enum corrections.** Clients 0.5.0
+and 0.5.1 could silently send a different choice for eight values, including
+`ObjectType.SURFACE`. Versions 0.5.2 and 0.5.3 send each choice as specified.
+Check prior results before repeating an operation.
 Each product guide lists the affected values and the changes to optional
 arguments under “New in 0.5.2”. Server 0.13.0 still requires all relationship
 lists and, for the 2026 product, bounding points for geometry extraction.
 
-Choose the package for your exact SA installation. Clients 0.5.0 through 0.5.2 work
+**New in 0.5.3.** The client now watches the server it launches until it
+accepts the replies to `GetServerInfo` and `ListCapabilities`. If it detects
+an exit during these startup checks, the client reports
+`server-configuration-invalid` for exit code 2,
+`server-endpoint-bind-failed` for exit code 3 and `server-process-exited`
+for other early exits. Python 0.5.2 could miss an exit while waiting for
+another listener on the same port and report `startup-timeout` instead.
+
+Server 0.13.0 uses exit code 2 for invalid logging or telemetry settings.
+The Server 0.13.1 candidate uses exit code 3 for an endpoint bind failure
+and accepts single-list relationship updates. With Server 0.13.0, Python
+0.5.3 reports `server-process-exited` if it detects an exit caused by a
+busy port during the startup checks.
+
+The client checks an `executable_path` pin before applying `allowed_scopes`.
+A missing executable gives `server-installation-invalid`. If an otherwise
+valid pin is rejected because `allowed_scopes` excludes `portable`, the
+error suggests `installation_id` for a store installation. Excluding a
+scope alone produces no diagnostic during automatic installation discovery.
+Elevated discovery now reports machine installations that fail the
+protection check. The client skips the Installer's own product
+when scanning a package store and derives application state from the SDK
+lookup failure. See “New in 0.5.3” in each product guide for details.
+The operations and their inputs are unchanged.
+
+Choose the package for your exact SA installation. Clients 0.5.0 through 0.5.3 work
 with Server 0.10.0, 0.10.1, 0.10.2, 0.11.0, 0.12.0, and 0.13.0 for the same
 exact SA release and do not work with Server 0.9.x and earlier; clients 0.4.x
 and earlier do not work with Server 0.10.0 or later (published Client 0.4.0
@@ -87,7 +113,7 @@ new one. See
 [startup and lifecycle time budgets](docs/public-api-contract.md#startup-and-lifecycle-time-budgets).
 
 **Upgrading from 0.5.0 to 0.5.1.** These guarantees describe the changes
-in 0.5.1. For 0.5.2, see the upgrade notes in each product guide.
+in 0.5.1. For 0.5.2 and 0.5.3, see the upgrade notes in each product guide.
 
 - Every public name and signature of 0.5.0 is still there; client 0.5.1 only
   adds names, and keyword-only parameters with defaults.
