@@ -176,10 +176,11 @@ these details without sending a restriction header.
 When you load a `PolicyDenialDetails` pickle from Client 0.5.1 or 0.5.2,
 both caller fields default to `None`. The new fields appear at the end of
 `repr()` and `dataclasses.astuple()` and participate in equality and hashing.
-This applies to Briosa's own type. If you added fields in a
-`@dataclass(slots=True)` subclass, an older pickle can put a subclass
-value in a caller field and leave your field unset. Load those pickles
-with the client version that wrote them before migrating the values.
+This guarantee covers Briosa's own type. For a subclass decorated with
+`@dataclass(frozen=True, slots=True)`, load older pickles with the client
+version that wrote them before migrating the values. Loading them directly
+in this build can leave fields unset even if the subclass adds no fields.
+If it adds fields, their values can end up in the caller fields.
 
 ## New in 0.5.2
 
