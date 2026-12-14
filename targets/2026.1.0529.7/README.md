@@ -162,6 +162,17 @@ MP code 2. MP code 4 keeps its usual completion and observer behavior.
 Older servers can ignore the option and return the same typed failure as a
 strict call. The client never retries or issues a fallback read.
 
+## Caller restrictions
+
+With Server 0.10.2 or later, the development client can identify a caller
+restriction in `BriosaOperationError.failure.policy_denial`. For
+`PolicyDenialRule.CALLER_PROFILE`, read `caller_admission_profile`. For
+`PolicyDenialRule.CALLER_FLAG`, read `caller_denied_flag`. The server’s own
+settings use `admission_profile` and `denied_flag`. Absent fields are `None`,
+and unrecognized flags map to `OperationRiskFlag.UNKNOWN`. Either caller rule
+can name the affected option in `request_option_field`. The client reads
+these details without sending a restriction header.
+
 ## New in 0.5.2
 
 ### Enum corrections

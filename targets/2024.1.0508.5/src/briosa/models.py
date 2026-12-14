@@ -333,8 +333,8 @@ class OperationAdmission(_StrEnum):
 class PolicyDenialRule(_StrEnum):
     """The policy step that denied a call, a capability, or a request option.
 
-    Each rule names the same step as the denied ``OperationAdmission`` value of
-    the same name, for example ``FLAG`` and ``DENIED_FLAG``.
+    Server rules correspond to denied ``OperationAdmission`` values, for example
+    ``FLAG`` and ``DENIED_FLAG``. Caller restrictions apply only to individual calls.
     """
 
     UNSPECIFIED = "unspecified"
@@ -351,6 +351,10 @@ class PolicyDenialRule(_StrEnum):
     UNREVIEWED = "unreviewed"
     """The operation's classification is not reviewed, or the request couldn't be
     read against its reviewed request options."""
+    CALLER_PROFILE = "caller_profile"
+    """The caller's admission profile excludes the call."""
+    CALLER_FLAG = "caller_flag"
+    """The caller denied a risk flag required by the call."""
     UNKNOWN = "unknown"
     """A value from a later compatible server release that this client doesn't
     recognize. It is metadata only and never admits anything."""
@@ -490,6 +494,9 @@ class PolicyDenialDetails:
     ``denied_flag`` is present for a ``FLAG`` denial and is
     ``OperationRiskFlag.UNKNOWN`` for a flag this client doesn't know.
     ``admission_profile`` is present for a ``PROFILE`` denial.
+    Server 0.10.2 and later report caller restrictions separately in
+    ``caller_admission_profile`` for ``CALLER_PROFILE`` and ``caller_denied_flag``
+    for ``CALLER_FLAG``. Both flag fields use the same mapping.
     ``request_option_field`` is the protobuf field name of the request option the
     server attributed the denial to, never a request value. The client reports
     the detail as the server sent it: it never changes the failure or the
@@ -500,6 +507,8 @@ class PolicyDenialDetails:
     denied_flag: OperationRiskFlag | None = None
     admission_profile: str | None = None
     request_option_field: str | None = None
+    caller_admission_profile: str | None = None
+    caller_denied_flag: OperationRiskFlag | None = None
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
