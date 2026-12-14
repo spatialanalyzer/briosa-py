@@ -175,6 +175,12 @@ _REFUSED_LISTS = _RETRIEVED[:2] + tuple(
 )
 
 
+def _nonblank(value: str) -> bool:
+    # Match the server's Unicode White_Space rule. Python also treats the
+    # four ASCII information separators as whitespace.
+    return any(not char.isspace() or "\x1c" <= char <= "\x1f" for char in value)
+
+
 def _relationship_read(
     data: RelationshipAssociatedData,
     response: relationship_operations_pb2.GetRelationshipAssociatedDataResult,
@@ -183,15 +189,14 @@ def _relationship_read(
 ) -> RelationshipAssociatedData | RelationshipAssociatedDataRead:
     execution = map_mp_execution(response.execution)
     rows = execution.output_retrievals
-    if any(not point.target_name.strip() for point in data.individual_points):
-        raise BriosaProtocolError("relationship-outputs-invalid")
     complete = rows == _RETRIEVED
     if not complete and not (
         allow_partial_results
         and rows == _REFUSED_LISTS
         and execution.mp_result_code == 2
-        and data.relationship_type.strip()
+        and _nonblank(data.relationship_type)
         and data.individual_points
+        and all(_nonblank(point.target_name) for point in data.individual_points)
         and not data.point_groups
         and not data.point_clouds
         and not data.objects

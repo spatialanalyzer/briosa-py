@@ -18,7 +18,7 @@ def test_contract_major_three_is_required_for_runtime_selection() -> None:
     assert not compatible(0, 0, LEGACY_VERSION, LEGACY_REVISION)
 
 
-def test_the_pinned_protocol_is_revision_three_but_revision_zero_stays_accepted() -> None:
+def test_protocol_revision_three_still_accepts_revision_zero() -> None:
     # The importer records the pinned protocol's own revision (Server 0.14.0 candidate).
     # The client's minimum stays 0 so that it keeps working with Server 0.10.0.
     assert COMPATIBILITY_REVISION == 3

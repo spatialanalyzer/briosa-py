@@ -142,6 +142,45 @@ async def test_opt_in_is_local_and_distinguishes_unavailable_from_empty(
     )
 
 
+@pytest.mark.parametrize("code", [2, 4])
+@pytest.mark.parametrize("value", ["", " "])
+@pytest.mark.parametrize("opt_in", [False, True])
+async def test_all_retrieved_preserves_blank_values(
+    session: tuple[BriosaClient, RecordingTransport],
+    code: int,
+    value: str,
+    opt_in: bool,
+) -> None:
+    client, transport = session
+    response = reply(code=code)
+    response.associated_data.relationship_type = value
+    response.associated_data.individual_points[0].target_name = value
+    queue(transport, response)
+    result = await client.get_relationship_associated_data(
+        NAME, allow_partial_results=opt_in
+    )
+    assert result.relationship_type == value
+    assert result.individual_points[0].target_name == value
+
+
+@pytest.mark.parametrize("value", ["\x1c", "\ufeff"])
+async def test_nonblank_values_follow_server_whitespace_rules(
+    session: tuple[BriosaClient, RecordingTransport],
+    value: str,
+) -> None:
+    client, transport = session
+    response = reply(refused=True)
+    response.associated_data.relationship_type = value
+    response.associated_data.individual_points[1].target_name = value
+    queue(transport, response)
+    result = await client.get_relationship_associated_data(
+        NAME, allow_partial_results=True
+    )
+    assert result.relationship_type == value
+    assert result.individual_points[1].target_name == value
+    assert result.objects is None
+
+
 @pytest.mark.parametrize("opt_in", [False, True])
 async def test_complete_mp4_keeps_values_and_observer(
     session: tuple[BriosaClient, RecordingTransport],
@@ -248,7 +287,7 @@ async def test_only_explicit_boolean_true_can_enable_partial_results(
     "case",
     [
         "refused",
-        "blank-target",
+        "absent-target",
         "no-rows",
         "missing",
         "extra",
@@ -273,8 +312,8 @@ async def test_reject_inconsistent_success(
         if option:
             rows[3].state = outcomes.OUTPUT_RETRIEVAL_STATE_RETRIEVED
             rows[3].ClearField("diagnostic_code")
-    elif case == "blank-target":
-        response.associated_data.individual_points[0].target_name = ""
+    elif case == "absent-target":
+        response.associated_data.individual_points[0].ClearField("target_name")
     elif case == "no-rows":
         response.execution.ClearField("output_retrievals")
     elif case == "missing":
@@ -342,7 +381,7 @@ async def test_reject_unreviewed_refusals(
     elif case == "missing-code":
         response.execution.ClearField("mp_result_code")
     elif case == "blank-type":
-        data.relationship_type = "  "
+        data.relationship_type = " \u0085 "
     elif case == "no-points":
         data.ClearField("individual_points")
     elif case == "blank-target":

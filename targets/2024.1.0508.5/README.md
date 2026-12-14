@@ -129,13 +129,16 @@ this package's exact API.
 
 ## Reading relationship data
 
+This example uses the development client. Client 0.5.2 supports only the
+strict read and does not accept the new keyword argument.
+
 By default, `await client.get_relationship_associated_data(relationship)` returns
 `RelationshipAssociatedData`. If the server refuses to return point groups,
 point clouds and objects, the call raises `BriosaOperationError` with
 `OperationFailureKind.OUTPUT_RETRIEVAL_FAILURE`. Passing
 `allow_partial_results=False` keeps this behavior.
 
-The [planned Server 0.14.0 contract](https://github.com/spatialanalyzer/briosa/blob/main/docs/architecture/client-library-behavioral-contract.md#opting-in-to-incomplete-relationship-data)
+The [planned Server 0.14.0 contract](https://github.com/spatialanalyzer/briosa/blob/795f3dee39e8114e10e50e61f4aaf2b71e794f04/docs/architecture/client-library-behavioral-contract.md#opting-in-to-incomplete-relationship-data)
 lets you keep the relationship type and individual points when all three
 lists are unavailable. To opt in for one call, pass a `CollectionItemName`
 to a started client and set `allow_partial_results=True`.
