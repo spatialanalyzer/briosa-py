@@ -163,6 +163,11 @@ this package's exact API.
 This example uses the development client. Clients 0.5.2 and 0.5.3 support
 only the strict read and do not accept the new keyword argument.
 
+Server 0.14.0 reports `fixture_pending` in `validation_status` for this operation
+while the opt-in case awaits licensed validation. A filter that keeps only
+operations with no recorded gap omits the strict read too. The status does
+not change admission.
+
 By default, `await client.get_relationship_associated_data(relationship)` returns
 `RelationshipAssociatedData`. If the server refuses to return point groups,
 point clouds and objects, the call raises `BriosaOperationError` with
