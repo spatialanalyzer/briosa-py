@@ -9,13 +9,13 @@ The package does not include SpatialAnalyzer, the SA SDK, or a license. It
 targets SpatialAnalyzer `2024.1.0508.5` exactly and Python 3.10 or later. The
 complete protocol identity is pinned in [`protocol.lock.json`](https://github.com/spatialanalyzer/briosa-py/blob/c3d37870a567e088a97ee085ca6c355a53b824bf/targets/2024.1.0508.5/protocol.lock.json).
 
-## Development Client 0.6.0 and Server 0.14.0
+## Client 0.6.0 and Server 0.14.0
 
 Upgrade both ends of the connection for the same SpatialAnalyzer release.
-This checkout builds Client 0.6.0. At installation selection and live
-discovery it requires compatibility major 4, revision 0 or later. It
+Client 0.6.0 requires Server 0.14.0 and checks compatibility major 4,
+revision 0 or later, at installation selection and live discovery. It
 rejects Server 0.13.1 and earlier. For Servers 0.10.0 through 0.13.1,
-use the published Client 0.5.3. Each release still needs Python 3.10 or later.
+use Client 0.5.3. Both clients require Python 3.10 or later.
 
 To test `0.14.0-dev.2` locally, pass
 `BriosaServerSelection(allow_prerelease=True)` as the `server_selection`
@@ -54,23 +54,16 @@ you specify a version or an executable path.
 ## Package Identity
 
 The distribution is named `briosa-2024-1-0508-5`, while application code keeps
-the stable `briosa` import package. For Server 0.13.1, install the published release.
+the stable `briosa` import package. For Server 0.14.0, install Client
+0.6.0 from PyPI in a fresh virtual environment.
 
 ```powershell
-python -m pip install briosa-2024-1-0508-5==0.5.3
+python -m pip install briosa-2024-1-0508-5==0.6.0
 ```
 
-For Server 0.14.0, build Client 0.6.0 as shown under Development and install
-the wheel from its `dist` folder into a fresh virtual environment. pip skips a
-wheel whose version is already installed, so to replace the installed package
-in an environment that already has its dependencies, run
-`python -m pip install --force-reinstall --no-deps <path-to-wheel>`.
-
-Each exact SpatialAnalyzer target will have a separate distribution name. Two
-target distributions intentionally provide the same `briosa` import package,
-so applications targeting different SA releases should use separate virtual
-environments or processes. There is no universal runtime target selector. Both
-reviewed SA targets are maintained independently in this repository.
+For Server 0.13.1, use `==0.5.3` instead. The two SpatialAnalyzer
+distributions share the `briosa` import name. Use a separate virtual
+environment for each target. There is no runtime target selector.
 
 ## Usage
 
@@ -167,7 +160,7 @@ this package's exact API.
 
 ## Reading relationship data
 
-This example uses the development client. Clients 0.5.2 and 0.5.3 support
+This example uses Client 0.6.0. Clients 0.5.2 and 0.5.3 support
 only the strict read and do not accept the new keyword argument.
 
 Server 0.14.0 reports `fixture_pending` in `validation_status` for this operation
@@ -872,8 +865,10 @@ canonical stores, explicit search roots, and supported local layouts. It validat
 receipts and manifests, filters by exact SA target and server compatibility,
 and selects the highest compatible stable release. No internet access is needed.
 
-Client 0.6.0 selects Server 0.14.0 for this exact SA target. A path or
-version pin must meet the same compatibility checks as automatic selection.
+Client 0.6.0 uses the `0.14.0-dev.2` protocol checkpoint and requires
+Server 0.14.0 for this exact SA target. It checks compatibility major 4,
+revision 0 or later, at selection and at live discovery. Server 0.13.1 and
+earlier are rejected before launch, even with a path or version pin.
 For a prerelease, opt in and use the full version including its suffix.
 Client 0.5.3 uses the earlier `0.10.1-dev.1` protocol checkpoint and
 selects Servers 0.10.0 through 0.13.1. It rejects Server 0.14.0.
