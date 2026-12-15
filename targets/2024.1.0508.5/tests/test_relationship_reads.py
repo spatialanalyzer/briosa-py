@@ -620,3 +620,40 @@ def test_direct_construction_keeps_the_supplied_collections() -> None:
         assert getattr(supplied, name) is tuples[name]
     assert hash(supplied) == hash(untyped(relationship_type="Plane Fit", **tuples))
     assert supplied != listed
+
+
+@pytest.mark.parametrize("populated", [False, True])
+async def test_point_pair_collections_are_lists(
+    session: tuple[BriosaClient, RecordingTransport], populated: bool
+) -> None:
+    client, transport = session
+    path = "/briosa.RelationshipOperations/GetPointsToPointsRelationshipAssociatedData"
+    response = wire.GetPointsToPointsRelationshipAssociatedDataResult(
+        execution=succeeded()
+    )
+    data = response.associated_data
+    data.SetInParent()
+    for name, points in (
+        ("nominal_points", data.nominal_points),
+        ("actual_points", data.actual_points),
+    ):
+        response.execution.output_retrievals.add(
+            field_name=name, state=outcomes.OUTPUT_RETRIEVAL_STATE_RETRIEVED
+        )
+        if populated:
+            for target in (
+                ("B", "A", "B") if name == "nominal_points" else ("A", "B", "B")
+            ):
+                points.add(collection_name="C", group_name="G", target_name=target)
+    transport.queue(path, type(response).FromString(response.SerializeToString()))
+    result = await client.get_points_to_points_relationship_associated_data(NAME)
+    assert [req[0] for req in transport.requests] == [path]
+    nominal: list[PointName] = result.nominal_points
+    actual: list[PointName] = result.actual_points
+    assert nominal == (POINTS if populated else [])
+    assert actual == ([POINTS[1], POINTS[0], POINTS[2]] if populated else [])
+    assert actual is not nominal
+    assert get_type_hints(type(result)) == {
+        "nominal_points": list[PointName],
+        "actual_points": list[PointName],
+    }

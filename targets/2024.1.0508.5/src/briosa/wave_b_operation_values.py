@@ -593,8 +593,8 @@ class PerimeterLists:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class PointsToPointsRelationshipAssociatedData:
-    nominal_points: tuple[PointName, ...]
-    actual_points: tuple[PointName, ...]
+    nominal_points: list[PointName]
+    actual_points: list[PointName]
 
 
 @dataclass(frozen=True)

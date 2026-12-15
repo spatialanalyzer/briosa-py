@@ -34,6 +34,9 @@ you specify a version or an executable path.
   `allow_partial_results=True` only when your application can use the type
   and individual points without the other three lists. Check the retrieval
   rows. `None` marks an unavailable list and `()` a retrieved empty one.
+- `RelationshipAssociatedData` and `PointsToPointsRelationshipAssociatedData`
+  now declare the lists they already return. If you annotated these collections
+  as tuples, use `list` or a read-only `Sequence` instead.
 - Check `failure.policy_denial` on `BriosaOperationError` for caller
   restrictions. The caller's profile and risk flag are separate from
   the server's own admission decisions.

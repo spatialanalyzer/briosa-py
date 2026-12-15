@@ -34,9 +34,10 @@ you specify a version or an executable path.
   `allow_partial_results=True` only when your application can use the type
   and individual points without the other three lists. Check the retrieval
   rows. `None` marks an unavailable list and `()` a retrieved empty one.
-- `RelationshipAssociatedData` now declares lists instead of tuples, matching
-  what strict reads already returned. Type checkers can report code that assumed
-  tuples. See [Strict relationship collections are lists](#strict-relationship-collections-are-lists).
+- `RelationshipAssociatedData` and `PointsToPointsRelationshipAssociatedData`
+  now declare the lists they already return. If you annotated these collections
+  as tuples, use `list` or a read-only `Sequence` instead.
+  See [Strict relationship collections are lists](#strict-relationship-collections-are-lists).
 - Check `failure.policy_denial` on `BriosaOperationError` for caller
   restrictions. The caller's profile and risk flag are separate from
   the server's own admission decisions.
@@ -213,11 +214,16 @@ the other three. The returned values do not change, but a type checker can
 report code written against the old declarations. Libraries that read the
 annotations at runtime also see the new types.
 
+The `nominal_points` and `actual_points` fields returned by
+`get_points_to_points_relationship_associated_data` also use `list[PointName]`
+in Client 0.6.0. Client 0.5.3 also returned separate lists.
+
 - If you annotated a strict collection as a tuple, change the annotation to a
   list, or to `Sequence` if you only read it. If you need a tuple, convert it,
   for example with `tuple(result.objects)`.
-- If you construct `RelationshipAssociatedData` yourself, such as in a test,
-  pass lists. The constructor still stores whatever collection it is given, so
+- If you construct `RelationshipAssociatedData` or
+  `PointsToPointsRelationshipAssociatedData` yourself, pass lists.
+  Both constructors store the supplied collections without converting them, so
   existing code that passes tuples runs as before. A result holding tuples
   does not compare equal to one holding lists.
 - The result is frozen, so you cannot assign its fields, but you can change the
