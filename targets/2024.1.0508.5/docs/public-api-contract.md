@@ -59,9 +59,13 @@ target selector.
   protocol-contract failure.
 - Collection inputs accept finite `Iterable[T]` values. The client consumes an
   iterable once and materializes it before starting the RPC. Collection outputs
-  are fresh detached `list[T]` values; a present empty collection is `[]`, not
-  `None`. A frozen result containing a list is intentionally only shallowly
-  immutable.
+  normally use fresh detached `list[T]` values. A retrieved empty collection
+  is `[]`. A frozen result containing a list is only shallowly immutable.
+- `get_relationship_associated_data` keeps that list behavior by default and
+  with `allow_partial_results=False`. With `allow_partial_results=True`,
+  `RelationshipAssociatedDataRead` uses tuples for retrieved collections.
+  A retrieved empty collection is `()`. A refused point group, point cloud
+  or object list is `None`. Check `output_retrievals` for the five outcomes.
 - Reviewed scalar defaults appear directly in keyword-only signatures and are
   sent explicitly. Structured defaults are named, deeply immutable domain
   constants; callers derive modified dataclass values with
