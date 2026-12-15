@@ -82,12 +82,6 @@ class FailedLaunch(RecordingTransport):
         info = super().server_info()
         if self.published:
             info.lifecycle_bounds.CopyFrom(SERVER_0_10_1_DEFAULTS)
-            info.version.briosa_version = "0.13.0"
-            info.version.source_revision = "68c989637d67d1380ccfd9dfb9f2f20db96216d6"
-            info.compatibility.revision = 3
-        else:
-            info.version.briosa_version = "0.10.0"
-            info.version.source_revision = "ee16784d9fdaf67ce7d7bb0b68609a98fe403e1c"
         return info
 
     async def launch_application(self, *args: Any, **kwargs: Any) -> Any:

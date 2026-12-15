@@ -13,7 +13,7 @@ param(
 
     [switch]$ExpectIncompatible,
 
-    [ValidateRange(1, 1000)][int]$RequiredContractMajor = 3,
+    [ValidateRange(1, 1000)][int]$RequiredContractMajor = 4,
 
     # Longer than the 180 s an omitted startup budget can reach against a
     # conformance server, which sets a 30 s worker start bound.
@@ -24,6 +24,11 @@ param(
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
+
+# A retained package can require a different major from this source tree.
+if ($PSBoundParameters.ContainsKey('ClientPackage') -and -not $PSBoundParameters.ContainsKey('RequiredContractMajor')) {
+    throw 'Specify RequiredContractMajor for the package under test.'
+}
 
 if (-not $IsWindows -or -not [Environment]::Is64BitProcess) {
     throw "The shared client conformance suite requires 64-bit Windows."

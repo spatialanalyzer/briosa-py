@@ -113,8 +113,7 @@ jobs:
       - name: Download pinned client conformance artifacts
         shell: pwsh
         run: |
-          # The retained Server 0.9.2 rejection baseline, and the published
-          # Server 0.10.0 that this client must keep working with unchanged.
+          # The package must reject both 0.9.2 and 0.10.0 before launch.
           foreach ($download in @(
             @{ folder = 'artifacts/conformance'; version = '${{ steps.protocol.outputs.conformance_version }}'; fileName = '${{ steps.protocol.outputs.conformance_file_name }}' },
             @{ folder = 'artifacts/published-conformance'; version = '${{ steps.protocol.outputs.published_version }}'; fileName = '${{ steps.protocol.outputs.published_file_name }}' }
@@ -139,18 +138,13 @@ jobs:
       - name: Test
         run: python -m pytest
 
-      # Conformance diagnostics: each conformance step names its own folder for
-      # the runner's failure diagnostics (scenario folder, server log digest and
-      # server logs), uploaded below when the job fails. Heap dumps on timeout
-      # (BRIOSA_CONFORMANCE_DUMP_ON_TIMEOUT) stay off: they hold process memory,
-      # and the upload would publish them. Briosa__Worker__StartupTimeout gives
-      # the fake worker the 30 s start the 0.10.1 runner sets itself; the 0.10.0
-      # runner doesn't. The legacy Server 0.9.2 legs (this step and the legacy
-      # half of the package step) are exempt from diagnostics: the 0.9.2 runner
-      # ignores the directory, and those legs run only control-plane-only, which
-      # must reject the server before it launches, so there is no server log to
-      # keep. The runner prints the fixture's stderr in full on a failure.
-      - name: Run shared client conformance suite
+      # Keep failure diagnostics separate for each runner. Heap dumps stay
+      # disabled because the upload would include process memory. Only the
+      # matching server starts its fake worker. Source and wheel checks reject
+      # 0.9.2 and 0.13.1 before launch. The wheel also rejects 0.10.0.
+      # The 0.9.2 runner ignores the diagnostics directory and reports fixture
+      # errors on stderr.
+      - name: Reject Server 0.9.2 before launch
         shell: pwsh
         env:
           BRIOSA_CONFORMANCE_DIAGNOSTICS_DIRECTORY: ${{ runner.temp }}/conformance-diagnostics/shared-suite
@@ -161,6 +155,24 @@ jobs:
           -EvidencePath artifacts/legacy-conformance-evidence.json
           -ExpectIncompatible
           -PythonExecutable python
+
+      - name: Reject Server 0.13.1 before launch
+        shell: pwsh
+        env:
+          BRIOSA_CONFORMANCE_DIAGNOSTICS_DIRECTORY: ${{ runner.temp }}/conformance-diagnostics/previous-server
+        run: |
+          $lock = Get-Content previous-conformance.lock.json -Raw | ConvertFrom-Json
+          if ($lock.target.spatial_analyzer -ne '${{ steps.protocol.outputs.spatial_analyzer_target }}') {
+            throw 'The previous server must target the exact SA release under test.'
+          }
+          $base = "https://github.com/spatialanalyzer/briosa/releases/download/v$($lock.artifact.briosa_version)"
+          $name = $lock.artifact.file_name
+          $zip = Join-Path $PWD "artifacts/conformance/$name"
+          Invoke-WebRequest "$base/$name" -OutFile $zip
+          Invoke-WebRequest "$base/$name.sha256" -OutFile "$zip.sha256"
+          ./eng/Test-Conformance.ps1 `
+            -ArtifactPath $zip -LockPath previous-conformance.lock.json `
+            -EvidencePath artifacts/previous-conformance-evidence.json -ExpectIncompatible
 
       - name: Test the contract-aware server from pinned source
         shell: pwsh
@@ -177,6 +189,7 @@ jobs:
           name: compatibility-${{ matrix.sa-target }}
           path: |
             targets/${{ matrix.sa-target }}/artifacts/legacy-conformance-evidence.json
+            targets/${{ matrix.sa-target }}/artifacts/previous-conformance-evidence.json
             targets/${{ matrix.sa-target }}/artifacts/current-conformance/evidence.json
           if-no-files-found: error
           retention-days: 90

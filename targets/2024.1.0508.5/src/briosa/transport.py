@@ -417,6 +417,10 @@ _POLICY_DENIAL_RULES = {
     operation_outcomes_pb2.POLICY_DENIAL_RULE_OVERRIDE: PolicyDenialRule.OVERRIDE,
     operation_outcomes_pb2.POLICY_DENIAL_RULE_EXCLUSIVE: PolicyDenialRule.EXCLUSIVE,
     operation_outcomes_pb2.POLICY_DENIAL_RULE_UNREVIEWED: PolicyDenialRule.UNREVIEWED,
+    operation_outcomes_pb2.POLICY_DENIAL_RULE_CALLER_PROFILE: (
+        PolicyDenialRule.CALLER_PROFILE
+    ),
+    operation_outcomes_pb2.POLICY_DENIAL_RULE_CALLER_FLAG: PolicyDenialRule.CALLER_FLAG,
 }
 _REQUEST_OPTION_EFFECTS = {
     discovery_pb2.OPERATION_REQUEST_OPTION_EFFECT_UNSPECIFIED: (
@@ -497,6 +501,16 @@ def map_policy_denial(
         request_option_field=(
             detail.request_option_field
             if detail.HasField("request_option_field")
+            else None
+        ),
+        caller_admission_profile=(
+            detail.caller_admission_profile
+            if detail.HasField("caller_admission_profile")
+            else None
+        ),
+        caller_denied_flag=(
+            risk_flag_from_name(detail.caller_denied_flag)
+            if detail.HasField("caller_denied_flag")
             else None
         ),
     )

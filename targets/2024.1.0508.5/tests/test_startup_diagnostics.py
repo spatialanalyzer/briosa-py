@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import asyncio
+import gc
 import json
 import os
 import subprocess
 import sys
+from collections.abc import AsyncIterator
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
@@ -98,7 +100,7 @@ def test_elevated_machine_discovery_accounts_for_each_exclusion(
         if policies[path] == "invalid":
             raise ValueError("broken receipt")
         return replace(
-            candidate(path.parent.parent.name, "0.13.0", 3),
+            candidate(path.parent.parent.name, "0.14.0", 0),
             executable_path=path,
             scope=scope,
         )
@@ -135,7 +137,7 @@ def test_path_pin_refusal_explains_how_to_pin_a_store_installation(
     def read(executable: Path, scope: Scope) -> b.BriosaInstallation:
         assert scope == "portable"
         return replace(
-            candidate("example", "0.13.0", 3), executable_path=executable, scope=scope
+            candidate("example", "0.14.0", 0), executable_path=executable, scope=scope
         )
 
     monkeypatch.setattr(discovery, "read_installation", read)
@@ -239,7 +241,7 @@ async def test_owned_process_exit_is_classified_without_echoing_values(
             )
             await child.wait()
             return _SubprocessServer(
-                child, "in-memory", candidate("private", "0.13.0", 3)
+                child, "in-memory", candidate("private", "0.14.0", 0)
             )
 
     client = b.BriosaClient(
@@ -255,6 +257,15 @@ async def test_owned_process_exit_is_classified_without_echoing_values(
         await client.aclose()
 
 
+@pytest.fixture
+async def release_closed_channels() -> AsyncIterator[None]:
+    yield
+    # A failed startup can retain the closed channel via an exception traceback.
+    # Release it while its own event loop can still receive gRPC callbacks.
+    gc.collect()
+
+
+@pytest.mark.usefixtures("release_closed_channels")
 @pytest.mark.parametrize("exit_code", [2, 3, None])
 async def test_silent_endpoint_does_not_mask_owned_process_exit(
     exit_code: int | None,
@@ -277,7 +288,7 @@ async def test_silent_endpoint_does_not_mask_owned_process_exit(
         creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
     )
     owned = _SubprocessServer(
-        child, f"127.0.0.1:{port}", candidate("private", "0.13.0", 3)
+        child, f"127.0.0.1:{port}", candidate("private", "0.14.0", 0)
     )
 
     class Launcher:
@@ -366,6 +377,7 @@ async def test_discovery_answer_after_owned_process_exit_cannot_establish_startu
 @pytest.mark.skipif(
     not os.environ.get("BRIOSA_TEST_SERVER_EXE"), reason="opt-in packaged server"
 )
+@pytest.mark.usefixtures("release_closed_channels")
 @pytest.mark.parametrize(("total", "accepted"), [(200, False), (1000, True)])
 async def test_lone_file_limit_uses_the_owned_servers_effective_total(
     total: int, accepted: bool, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
@@ -377,6 +389,7 @@ async def test_lone_file_limit_uses_the_owned_servers_effective_total(
     options = control_only(
         server_selection=b.BriosaServerSelection(
             executable_path=executable,
+            allow_prerelease=True,
             spatial_analyzer_executable_path=tmp_path / "Spatial Analyzer64.exe",
         ),
         logging=b.BriosaLoggingOptions(

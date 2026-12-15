@@ -17,9 +17,9 @@ from briosa.logging_options import BriosaLoggingOptions
 
 _T = TypeVar("_T")
 
-# The fields that 0.5.1 added to each 0.5.0 dataclass, filled in below. A value
-# pickled by 0.5.0 holds the 0.5.0 fields, then any subclass fields, in order.
-_FIELDS_ADDED_IN_0_5_1: dict[type[Any], tuple[str, ...]] = {}
+# Each listed class grew once. Its older pickles hold the original base
+# fields followed by any subclass fields, in declaration order.
+_ADDED_PICKLE_FIELDS: dict[type[Any], tuple[str, ...]] = {}
 
 
 def _dataclass_state(self: Any) -> list[Any]:
@@ -30,15 +30,14 @@ def _dataclass_state(self: Any) -> list[Any]:
 def _restore_dataclass_state(self: Any, state: list[Any]) -> None:
     """Restore a pickle state, giving fields it predates their defaults.
 
-    A value pickled by client 0.5.0, of the class or of a subclass, lacks the
-    fields that 0.5.1 added. Its values belong, in order, to the other fields,
-    and the added fields take their defaults.
+    Skip fields added to a base class when matching an older state. Otherwise
+    a saved subclass value could land in a new base field.
     """
     declared = fields(self)
     added = {
         name
         for owner in type(self).__mro__
-        for name in _FIELDS_ADDED_IN_0_5_1.get(owner, ())
+        for name in _ADDED_PICKLE_FIELDS.get(owner, ())
     }
     targets = declared
     if added and len(state) == len(declared) - len(added):
@@ -333,8 +332,8 @@ class OperationAdmission(_StrEnum):
 class PolicyDenialRule(_StrEnum):
     """The policy step that denied a call, a capability, or a request option.
 
-    Each rule names the same step as the denied ``OperationAdmission`` value of
-    the same name, for example ``FLAG`` and ``DENIED_FLAG``.
+    Server rules correspond to denied ``OperationAdmission`` values, for example
+    ``FLAG`` and ``DENIED_FLAG``. Caller restrictions apply only to individual calls.
     """
 
     UNSPECIFIED = "unspecified"
@@ -351,6 +350,10 @@ class PolicyDenialRule(_StrEnum):
     UNREVIEWED = "unreviewed"
     """The operation's classification is not reviewed, or the request couldn't be
     read against its reviewed request options."""
+    CALLER_PROFILE = "caller_profile"
+    """The caller's admission profile excludes the call."""
+    CALLER_FLAG = "caller_flag"
+    """The caller denied a risk flag required by the call."""
     UNKNOWN = "unknown"
     """A value from a later compatible server release that this client doesn't
     recognize. It is metadata only and never admits anything."""
@@ -415,8 +418,7 @@ class ConfiguredSpatialAnalyzerInteractionMode(_StrEnum):
     """
 
     UNKNOWN = "unknown"
-    """Not reported, as with Server 0.10.0, or a value from a later compatible
-    server release that this client doesn't recognize."""
+    """The server omitted the mode or sent one that this client does not recognize."""
     UNCHANGED = "unchanged"
     """The server never sets the mode and leaves SpatialAnalyzer's mode as it is."""
     SILENT = "silent"
@@ -459,9 +461,9 @@ class GracefulShutdownBound:
 class BriosaLifecycleBounds:
     """The lifecycle wait allowances the server computes from its own settings.
 
-    Server 0.10.1 and later publish them; ``BriosaServerSnapshot.lifecycle_bounds``
-    is ``None`` against Server 0.10.0. Each allowance is ``None`` when the server
-    reported it absent or zero, which means unavailable, never unbounded. Each
+    ``BriosaServerSnapshot.lifecycle_bounds`` is ``None`` if the server omits
+    the bounds. An absent or zero allowance maps to ``None``. This means
+    the allowance is unavailable. It never implies an unlimited wait. Each
     covers only the server's own work for that request, without transport time;
     none promises that a response arrives or a process exits within it.
     ``startup_with_launch`` and ``startup_without_launch`` size a startup of
@@ -486,10 +488,12 @@ class BriosaLifecycleBounds:
 class PolicyDenialDetails:
     """Which policy step denied a call, a capability, or a request option.
 
-    Server 0.10.1 and later send it; against Server 0.10.0 it is absent.
     ``denied_flag`` is present for a ``FLAG`` denial and is
     ``OperationRiskFlag.UNKNOWN`` for a flag this client doesn't know.
     ``admission_profile`` is present for a ``PROFILE`` denial.
+    The server reports caller restrictions separately in
+    ``caller_admission_profile`` for ``CALLER_PROFILE`` and ``caller_denied_flag``
+    for ``CALLER_FLAG``. Both flag fields use the same mapping.
     ``request_option_field`` is the protobuf field name of the request option the
     server attributed the denial to, never a request value. The client reports
     the detail as the server sent it: it never changes the failure or the
@@ -500,6 +504,8 @@ class PolicyDenialDetails:
     denied_flag: OperationRiskFlag | None = None
     admission_profile: str | None = None
     request_option_field: str | None = None
+    caller_admission_profile: str | None = None
+    caller_denied_flag: OperationRiskFlag | None = None
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -635,13 +641,12 @@ class BriosaStartOptions:
     which covers the server's default worst case of 100 seconds (SDK start 10 s,
     SpatialAnalyzer launch 30 s, Connect with readiness probe and application
     association 60 s) plus 20 seconds for server host startup, process
-    observation, and round trips. With Server 0.10.1 and later, an omitted budget
-    follows the server's own settings: once the client has verified the server,
-    the budget becomes the server's published startup allowance for the selected
-    phases plus 20 seconds, counted from the start of ``start()``, and never less
-    than two minutes. Against Server 0.10.0, which publishes no allowance, it stays
-    at two minutes, so raise it when you raise that server's lifecycle bounds. An
-    explicit value, including ``120.0``, is always used as given.
+    observation, and round trips. An omitted budget starts at two minutes.
+    Once the client has verified the server, it uses the published startup
+    allowance for the selected phases plus 20 seconds, counted from the start
+    of ``start()``, with a minimum of two minutes. If the server omits a needed
+    allowance, the budget stays at two minutes. An explicit value, including
+    ``120.0``, is always used as given.
 
     Only constructing ``BriosaStartOptions`` itself without passing
     ``startup_timeout`` omits it; the client records that from the constructor's
@@ -791,10 +796,9 @@ outputs, so it hears of a success even when the outputs then fail to map.
 class OperationFailure:
     """A typed operation failure as the server reported it.
 
-    ``policy_denial`` is the denial detail of a ``POLICY_DENIED`` failure, sent
-    by Server 0.10.1 and later. It is present only on policy denials: ``None``
-    for every other failure kind and against Server 0.10.0. It never changes the
-    other fields.
+    ``policy_denial`` contains the detail the server sent for a ``POLICY_DENIED``
+    failure. It is ``None`` on every other kind of failure and when the server
+    omits the detail. It never changes the other fields.
 
     Like 0.5.0, ``repr()``, equality, hashing and positional construction and
     ``match`` cover only the fields that 0.5.0 had: the 0.5.1 fields are
@@ -859,11 +863,10 @@ class BriosaOperationCapability:
     request option can still open operator UI or leave work running, and the
     server can deny that request; the client doesn't pre-validate it.
 
-    With Server 0.10.1 and later, ``policy_denial`` says which policy step denied
-    a denied operation, and ``request_options`` describes the operation's
-    reviewed request options; an empty tuple means none apply. Against Server
-    0.10.0 both are ``None``: the server doesn't describe them. Neither changes
-    ``admission``.
+    ``policy_denial`` identifies the policy step that denied an operation.
+    ``request_options`` describes the operation's reviewed request options.
+    An empty tuple means none apply. An omitted description maps to ``None``.
+    Neither field changes ``admission``.
 
     Like 0.5.0, ``repr()``, equality, hashing and positional construction and
     ``match`` cover only the fields that 0.5.0 had: the 0.5.1 fields are
@@ -901,8 +904,8 @@ class BriosaServerSnapshot:
     ``lifecycle_bounds`` holds the server's published lifecycle wait allowances,
     and ``configured_interaction_mode`` the SpatialAnalyzer interaction mode the
     server is configured to set after each Connect, never SpatialAnalyzer's live
-    mode. Server 0.10.1 and later report both; against Server 0.10.0
-    ``lifecycle_bounds`` is ``None`` and the mode is ``UNKNOWN``.
+    mode. If the server omits these fields, ``lifecycle_bounds`` is ``None``
+    and the mode is ``UNKNOWN``.
 
     Like 0.5.0, ``repr()``, equality, hashing and positional construction and
     ``match`` cover only the fields that 0.5.0 had: the 0.5.1 fields are
@@ -943,8 +946,8 @@ class BriosaServerSnapshot:
 class BriosaCapabilityListing:
     """A diagnostic capability listing, optionally with denied operations.
 
-    Denied entries carry their denial reason in ``admission``, and with Server
-    0.10.1 and later the denial detail in ``policy_denial``. They never enter the
+    Denied entries carry their denial reason in ``admission`` and the reported
+    detail in ``policy_denial``. They never enter the
     generation's admitted set and never make an operation callable.
     """
 
@@ -973,14 +976,15 @@ class BriosaCapabilityListing:
 # __getstate__ and __setstate__, so they are attached after decoration.
 setattr(BriosaStartOptions, "__getstate__", _start_options_state)  # noqa: B010
 setattr(BriosaStartOptions, "__setstate__", _restore_start_options_state)  # noqa: B010
-_FIELDS_ADDED_IN_0_5_1.update(
+_ADDED_PICKLE_FIELDS.update(
     {
+        PolicyDenialDetails: ("caller_admission_profile", "caller_denied_flag"),
         OperationFailure: ("policy_denial",),
         BriosaOperationCapability: ("policy_denial", "request_options"),
         BriosaServerSnapshot: ("lifecycle_bounds", "configured_interaction_mode"),
     }
 )
-for _grown in _FIELDS_ADDED_IN_0_5_1:
+for _grown in _ADDED_PICKLE_FIELDS:
     setattr(_grown, "__getstate__", _dataclass_state)  # noqa: B010
     setattr(_grown, "__setstate__", _restore_dataclass_state)  # noqa: B010
 del _grown

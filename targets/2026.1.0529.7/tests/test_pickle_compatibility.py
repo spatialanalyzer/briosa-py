@@ -1,4 +1,4 @@
-"""Values from client 0.5.0 keep working in 0.5.1.
+"""Saved values keep working as the client adds fields.
 
 ``fixtures/pickled-0.5.0.json`` was written by the published 0.5.0 wheel of this
 target (see its ``generated_by``): each value pickled with protocol 4, and its
@@ -187,3 +187,42 @@ def test_a_0_5_1_pickle_keeps_the_0_5_1_fields() -> None:
         restored.configured_interaction_mode
         is ConfiguredSpatialAnalyzerInteractionMode.MANUAL
     )
+
+
+def test_a_saved_server_denial_predating_caller_restrictions() -> None:
+    # Protocol 4, identical for the 0.5.1 sources and the 0.5.2 wheel.
+    saved = base64.b64decode(
+        "gASVlwAAAAAAAACMDWJyaW9zYS5tb2RlbHOUjBNQb2xpY3lEZW5pYWxEZXRhaWxzlJOU"
+        "KYGUXZQoaACMEFBvbGljeURlbmlhbFJ1bGWUk5SMBGZsYWeUhZRSlGgAjBFPcGVyYXRp"
+        "b25SaXNrRmxhZ5STlIwOaW50ZXJhY3RpdmVfdWmUhZRSlE6ME3Nob3dfcmVzdWx0c19k"
+        "aWFsb2eUZWIu"
+    )
+    restored = pickle.loads(saved)
+    expected = PolicyDenialDetails(
+        rule=PolicyDenialRule.FLAG,
+        denied_flag=OperationRiskFlag.INTERACTIVE_UI,
+        request_option_field="show_results_dialog",
+    )
+    assert restored.caller_admission_profile is None
+    assert restored.caller_denied_flag is None
+    assert restored == expected
+    assert repr(restored) == repr(expected)
+    assert hash(restored) == hash(expected)
+
+
+@pytest.mark.parametrize(
+    "denial",
+    [
+        PolicyDenialDetails(
+            rule=PolicyDenialRule.CALLER_PROFILE, caller_admission_profile="read-only"
+        ),
+        PolicyDenialDetails(
+            rule=PolicyDenialRule.CALLER_FLAG,
+            caller_denied_flag=OperationRiskFlag.INTERACTIVE_UI,
+            request_option_field="show_results_dialog",
+        ),
+    ],
+)
+def test_pickle_preserves_caller_denial_fields(denial: PolicyDenialDetails) -> None:
+    failure = dataclasses.replace(FRESH["failure"], policy_denial=denial)
+    assert pickle.loads(pickle.dumps(failure)).policy_denial == denial

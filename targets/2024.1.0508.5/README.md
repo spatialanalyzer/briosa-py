@@ -7,18 +7,53 @@ gRPC types private.
 
 The package does not include SpatialAnalyzer, the SA SDK, or a license. It
 targets SpatialAnalyzer `2024.1.0508.5` exactly and Python 3.10 or later. The
-complete protocol identity is pinned in [`protocol.lock.json`](https://github.com/spatialanalyzer/briosa-py/blob/95b29f1d64b737dccceee6a92f890d8c3dd5147c/targets/2024.1.0508.5/protocol.lock.json).
+complete protocol identity is pinned in [`protocol.lock.json`](https://github.com/spatialanalyzer/briosa-py/blob/c3d37870a567e088a97ee085ca6c355a53b824bf/targets/2024.1.0508.5/protocol.lock.json).
+
+## Development Client 0.6.0 and Server 0.14.0
+
+Upgrade both ends of the connection for the same SpatialAnalyzer release.
+This checkout builds Client 0.6.0. At installation selection and live
+discovery it requires compatibility major 4, revision 0 or later. It
+rejects Server 0.13.1 and earlier. For Servers 0.10.0 through 0.13.1,
+use the published Client 0.5.3. Each release still needs Python 3.10 or later.
+
+To test `0.14.0-dev.2` locally, pass
+`BriosaServerSelection(allow_prerelease=True)` as the `server_selection`
+argument to `BriosaStartOptions`. Prereleases need this opt-in even when
+you specify a version or an executable path.
+
+- Supply all coordinates in `Vector`, both the collection name and numeric ID
+  in `CollectionMachineId` and `CollectionInstrumentId`, all eleven fields in
+  `FilterProximitySettings` and the scale in `WorldTransform`. Keep intended
+  zeros and `False` explicit. Supply `scale_factor=1.0` for unit scale.
+  Instrument and machine collection names must be nonblank. If the server
+  rejects a name, check `failure.diagnostic_code` for
+  `request-validation-failed`. Python's `OperationFailure` does not expose
+  the field path or constraint from the raw gRPC response.
+- `get_relationship_associated_data` stays strict by default. Use
+  `allow_partial_results=True` only when your application can use the type
+  and individual points without the other three lists. Check the retrieval
+  rows. `None` marks an unavailable list and `()` a retrieved empty one.
+- Check `failure.policy_denial` on `BriosaOperationError` for caller
+  restrictions. The caller's profile and risk flag are separate from
+  the server's own admission decisions.
+- A refused call marked `NOT_STARTED` with `sdk-recovery-required` can carry
+  `WORKER_REPLACEMENT` and `MAY_REPLAY`. Check the SDK lifecycle state and
+  respect `OPERATOR_INTERVENTION_REQUIRED`. The lifecycle owner can request
+  generation-checked recovery with `SpatialAnalyzerSdkRecoveryMode.REPLACE_WITHOUT_REPLAY`.
+  Reconcile any earlier `STARTED_OUTCOME_UNKNOWN` separately. Recovery
+  never retries the interrupted call.
 
 ## Package Identity
 
 The distribution is named `briosa-2024-1-0508-5`, while application code keeps
-the stable `briosa` import package. Install the distribution with:
+the stable `briosa` import package. For Server 0.13.1, install the published release.
 
 ```powershell
 python -m pip install briosa-2024-1-0508-5==0.5.3
 ```
 
-To try a local build instead, build it as shown under Development and install
+For Server 0.14.0, build Client 0.6.0 as shown under Development and install
 the wheel from its `dist` folder into a fresh virtual environment. pip skips a
 wheel whose version is already installed, so to replace the installed package
 in an environment that already has its dependencies, run
@@ -62,17 +97,14 @@ context exit stop the owned server and SDK but never close SpatialAnalyzer.
 `120.0` seconds, which covers the server's default worst case of about 100
 seconds for a start that launches SpatialAnalyzer, with a 20-second margin.
 
-With Server 0.10.1 and later, an omitted budget follows the server's own
+With Server 0.14.0, an omitted budget follows the server's own
 lifecycle settings. Once the client has verified the server, the budget becomes
 the server's published startup allowance for the phases you selected plus 20
 seconds, counted from the start of `start()` and never less than 120 seconds. A
 server whose bounds are raised therefore raises the client budget with them.
-Against Server 0.10.0, which publishes no allowance, the budget stays at 120
-seconds: if you raise that server's `Briosa:Worker:StartupTimeout`,
-`Briosa:Worker:ReadinessProbeTimeout`, or
-`Briosa:SpatialAnalyzer:ApplicationStartupTimeout`, raise the client budget too;
-the [public API contract](https://github.com/spatialanalyzer/briosa-py/blob/95b29f1d64b737dccceee6a92f890d8c3dd5147c/targets/2024.1.0508.5/docs/public-api-contract.md#startup-and-lifecycle-time-budgets)
-shows how to size it. An explicit `startup_timeout`, even `120.0`, is always
+For guidance on sizing an explicit budget, see
+the [public API contract](https://github.com/spatialanalyzer/briosa-py/blob/c744b523393952f008cdb0c58e1142f24b679956/targets/2024.1.0508.5/docs/public-api-contract.md#startup-and-lifecycle-time-budgets)
+for this client. An explicit `startup_timeout`, even `120.0`, is always
 used as given.
 
 Only constructing `BriosaStartOptions` without passing `startup_timeout`
@@ -110,8 +142,7 @@ before `start()` returns.
 The client schedules a ten-second timeout for each close. Cleanup can
 take longer than twenty seconds if the event loop is blocked.
 If a close is still pending when its timeout fires, the client cancels it and
-adds a note that it was abandoned. Against Server 0.10.0 each step runs as
-with client 0.5.0.
+adds a note that it was abandoned.
 
 Lifecycle methods send no deadline unless you pass `timeout`. If the budget
 expires while the server is starting or connecting the SDK, read the SDK state
@@ -127,6 +158,68 @@ See the [Briosa documentation](https://briosa.dev/api/python)
 for the client API overview. The target-specific source and locked protocol define
 this package's exact API.
 
+## Reading relationship data
+
+This example uses the development client. Clients 0.5.2 and 0.5.3 support
+only the strict read and do not accept the new keyword argument.
+
+Server 0.14.0 reports `fixture_pending` in `validation_status` for this operation
+while the opt-in case awaits licensed validation. A filter that keeps only
+operations with no recorded gap omits the strict read too. The status does
+not change admission.
+
+By default, `await client.get_relationship_associated_data(relationship)` returns
+`RelationshipAssociatedData`. If the server refuses to return point groups,
+point clouds and objects, the call raises `BriosaOperationError` with
+`OperationFailureKind.OUTPUT_RETRIEVAL_FAILURE`. Passing
+`allow_partial_results=False` keeps this behavior.
+
+The [planned Server 0.14.0 contract](https://github.com/spatialanalyzer/briosa/blob/52fa80ae90d438445c5a9d9b1d7e988d4055ec97/docs/architecture/client-library-behavioral-contract.md#opting-in-to-incomplete-relationship-data)
+lets you keep the relationship type and individual points when all three
+lists are unavailable. To opt in for one call, pass a `CollectionItemName`
+to a started client and set `allow_partial_results=True`.
+
+```python
+result = await client.get_relationship_associated_data(
+    relationship, allow_partial_results=True
+)
+for row in result.output_retrievals:
+    print(row.field_name, row.state, row.diagnostic_code)
+if result.point_groups is None:
+    print("Point groups unavailable")
+else:
+    print("Point group count", len(result.point_groups))
+```
+
+With `True`, the result is always a `RelationshipAssociatedDataRead` on success.
+For `point_groups`, `point_clouds` and `objects`, `None` means unavailable and
+`()` means the server retrieved an empty list. The incomplete result requires
+MP code 2, a nonblank relationship type, at least one point, a nonblank
+target name on every point and refusals from all three other list getters.
+A getter fault still fails the call. MP code 4 requires complete outputs and
+keeps its usual completion and observer behavior. The client never retries
+or issues a fallback read.
+
+## Caller restrictions
+
+With Server 0.14.0, Client 0.6.0 can identify a caller
+restriction in `BriosaOperationError.failure.policy_denial`. For
+`PolicyDenialRule.CALLER_PROFILE`, read `caller_admission_profile`. For
+`PolicyDenialRule.CALLER_FLAG`, read `caller_denied_flag`. The server’s own
+settings use `admission_profile` and `denied_flag`. Absent fields are `None`,
+and unrecognized flags map to `OperationRiskFlag.UNKNOWN`. Either caller rule
+can name the affected option in `request_option_field`. The client reads
+these details without sending a restriction header.
+
+When you load a `PolicyDenialDetails` pickle from Client 0.5.1, 0.5.2 or
+0.5.3, both caller fields default to `None`. The new fields appear at the end of
+`repr()` and `dataclasses.astuple()` and participate in equality and hashing.
+This guarantee covers Briosa's own type. For a subclass decorated with
+`@dataclass(frozen=True, slots=True)`, load older pickles with the client
+version that wrote them before migrating the values. Loading them directly
+in this build can leave fields unset even if the subclass adds no fields.
+If it adds fields, their values can end up in the caller fields.
+
 ## New in 0.5.3
 
 Version 0.5.3 improves diagnostics for early server exits, path pins,
@@ -134,8 +227,7 @@ installation protection and SDK application lookup failures. The operations
 and their inputs are unchanged. The enum corrections and input changes
 under [New in 0.5.2](#new-in-052) still apply. If you are upgrading from
 0.5.1 or earlier, read that section as well. The omissions described under
-[Relationship lists](#relationship-lists) require the changes in the
-Server 0.13.1 candidate.
+[Relationship lists](#relationship-lists) require Server 0.13.1 or later.
 
 ### Startup failures of the owned server
 
@@ -166,7 +258,7 @@ These limits apply to the new codes.
 - Server 0.13.0 uses exit code 2 for invalid logging or telemetry settings
   and does not use exit code 3. An occupied port therefore still produces
   `server-process-exited` with that server.
-- The Server 0.13.1 candidate uses exit code 3 for endpoint bind failures.
+- Server 0.13.1 uses exit code 3 for endpoint bind failures.
 - If the exit code is unavailable, the client reports `server-process-exited`.
 - The diagnostic names the cause only. It carries no setting, path, port or
   server error output.
@@ -268,7 +360,7 @@ to repeat an operation.
 
 ### Relationship lists
 
-Omitting lists requires the changes in the Server 0.13.1 candidate.
+Server 0.13.1 first supported omitting these lists.
 With Server 0.13.0, continue to supply all the lists described here.
 
 To change only the point groups on an existing relationship, use
@@ -737,14 +829,11 @@ canonical stores, explicit search roots, and supported local layouts. It validat
 receipts and manifests, filters by exact SA target and server compatibility,
 and selects the highest compatible stable release. No internet access is needed.
 
-Clients 0.5.0 through 0.5.3 work with Server 0.10.0, 0.10.1, 0.10.2, 0.11.0,
-0.12.0, and 0.13.0 for the same exact SA release. Client 0.5.3 uses the
-[shared client behavior](https://github.com/spatialanalyzer/briosa/blob/main/docs/architecture/client-library-behavioral-contract.md)
-and protocol checkpoint `0.10.1-dev.1` (spatialanalyzer/briosa `d4057790`).
-It rejects Server 0.9.x and earlier before launch. Each server validates
-the fields it supports. In particular, Server 0.13.0 still requires all
-four lists in Set Relationship Associated Data.
-The Server 0.13.1 candidate supports the omissions described above.
+Client 0.6.0 selects Server 0.14.0 for this exact SA target. A path or
+version pin must meet the same compatibility checks as automatic selection.
+For a prerelease, opt in and use the full version including its suffix.
+Client 0.5.3 uses the earlier `0.10.1-dev.1` protocol checkpoint and
+selects Servers 0.10.0 through 0.13.1. It rejects Server 0.14.0.
 
 No client package changed when Server 0.11.0, 0.12.0 or 0.13.0
 shipped. Server 0.13.0 (published 2026-12-08) leaves the
@@ -770,17 +859,9 @@ an independently verified matching version and an evidence reference. Server
 0.10.x and 0.11.x require that connected-version evidence before reporting
 ready.
 
-On a fresh start with automatic selection, a 0.5.x client chooses Server 0.13.0
-when it is the newest eligible installation for its target. An explicit version
-or executable path takes precedence.
-A version pin requires an exact version match. A path pin considers only
-the installation at that path. Both must satisfy the selection criteria.
-Before launch, it checks that the installation matches the exact SA target and
-declares support for this client. It rejects installations with missing
-compatibility information as well as Server 0.9.x and earlier (including every
-released 0.9, 0.8, 0.7, and 0.6 server); clients 0.4.x and earlier do not work
-with Server 0.10.0 or later (published Client 0.4.0 rejects Server 0.13.0 before
-launch and keeps using Server 0.9.x).
+With automatic selection a published 0.5.x client chooses Server 0.13.1
+when it is the newest eligible installation for its target. Clients 0.4.x
+work with Server 0.9.x.
 
 Starting with Server 0.10.1, a server patch release changes the third number
 and keeps working with clients that supported the preceding release on that
@@ -826,7 +907,7 @@ produce `server-process-exited`.
 Python 0.5.2 could report `startup-timeout` when a different listener
 kept discovery waiting after the owned server exited.
 Server 0.13.0 uses exit code 2 for invalid logging or telemetry settings and
-does not use exit code 3. The Server 0.13.1 candidate uses code 3 for bind
+does not use exit code 3. Server 0.13.1 uses code 3 for bind
 failures. Exit-code mapping ends when the client accepts both replies.
 A transport failure during a later step, such as starting the SDK, can
 raise `BriosaTransportError`.
@@ -861,7 +942,7 @@ distinguishes tested pairs from declared forward compatibility.
 ```python
 from briosa import BriosaServerSelection, BriosaStartOptions, discover_installations
 
-selection = BriosaServerSelection(version="0.10.0")
+selection = BriosaServerSelection(version="0.14.0-dev.2", allow_prerelease=True)
 report = discover_installations(selection)  # no process launch
 await briosa.start(BriosaStartOptions(server_selection=selection))
 
@@ -890,15 +971,20 @@ python -m venv .venv
   -PythonExecutable ./.venv/Scripts/python.exe
 ./eng/Test-Conformance.ps1 `
   -ArtifactPath C:\path\to\briosa-client-conformance-0.10.0-sa-2024.1.0508.5-win-x64.zip `
-  -LockPath published-server-conformance.lock.json `
+  -LockPath published-server-conformance.lock.json -ExpectIncompatible `
   -PythonExecutable ./.venv/Scripts/python.exe
+./eng/Test-Conformance.ps1 `
+  -ArtifactPath C:\path\to\briosa-client-conformance-0.13.1-sa-2024.1.0508.5-win-x64.zip `
+  -LockPath previous-conformance.lock.json -ExpectIncompatible `
+  -PythonExecutable ./.venv/Scripts/python.exe
+./eng/Test-CurrentServerConformance.ps1 -SourceTarget C:\path\to\briosa\targets\2024.1.0508.5
 ./.venv/Scripts/python -m build
 ./.venv/Scripts/python eng/test_package_identity.py
 ./.venv/Scripts/python eng/test_package_consumer.py
 ```
 
 Unit tests normally use fake server and transport boundaries. To include the
-logging override tests against a trusted Server 0.13.0 package for this target,
+logging override tests against a trusted Server 0.14.0 build for this target,
 set `BRIOSA_TEST_SERVER_EXE` to its absolute server executable path before
 running the tests. These checks start only the local control plane.
 The shared conformance suite
@@ -912,11 +998,11 @@ ignores it.
 
 ```powershell
 ./.venv/Scripts/python eng/import_protocol_artifact.py `
-  C:\path\to\briosa-protocol-0.10.1-dev.1-sa-2024.1.0508.5.zip `
+  C:\path\to\briosa-protocol-0.14.0-dev.2-sa-2024.1.0508.5.zip `
   --update --source-channel source_commit_bootstrap
 
 ./.venv/Scripts/python eng/import_protocol_artifact.py `
-  C:\path\to\briosa-protocol-0.10.1-dev.1-sa-2024.1.0508.5.zip
+  C:\path\to\briosa-protocol-0.14.0-dev.2-sa-2024.1.0508.5.zip
 ```
 
 Never edit generated `*_pb2.py`, `*_pb2.pyi`, `*_pb2_grpc.py`,
@@ -946,14 +1032,9 @@ and [server observability guide](https://github.com/spatialanalyzer/briosa/blob/
 
 ## Compatibility and validation
 
-This package pins its generation artifact and tests server compatibility
-against packaged servers. Clients 0.5.0 through 0.5.3 work with Server 0.10.0,
-0.10.1, 0.10.2, 0.11.0, 0.12.0, and 0.13.0 and must reject the retained Server
-0.9.2 baseline (the latest 0.9.x server) before launch. CI in this repository
-runs the packed client against that baseline, against the published Server
-0.10.0, and against the server built from the pinned protocol source; the
-[Server 0.13.0 release notes](https://github.com/spatialanalyzer/briosa/releases/tag/v0.13.0)
-record the tests of clients 0.5.0 and 0.5.1 at that server release.
+The 0.6.0 conformance checks reject the published Server 0.9.2, 0.10.0
+and 0.13.1 packages before launch. The matching server is built from the
+source revision in `protocol.lock.json`. The same checks exercise the wheel.
 Exact SA target, runtime identity, capabilities, and readiness still gate MP
 calls.
 
@@ -961,12 +1042,13 @@ Portable conformance covers lifecycle, identity mismatch, denied capabilities
 with the admission profile and denial reasons, typed MP and output failure, SDK
 call faults, partial success, deadlines, cancellation, an abandoned lifecycle
 Connect, watchdog recovery, SDK loss, and owned-process cleanup. With Server
-0.10.1 and later it also covers the typed denial detail, request options,
+0.14.0 it also covers the typed denial detail, request options,
 published lifecycle bounds, and a result at the server's 1 MiB worker response
 budget, which the fixture checks by the UTF-8 length and SHA-256 of the text it
 received. Unit tests also
 check every changed default, omission and requiredness rule on the built
-request, and map a fully populated response for every operation. Its harness disables Control Center auto-launch and
+request, and map a fully populated response for every operation. The harness
+disables Control Center auto-launch and
 restores the prior setting afterward. These checks use a fake SDK, without a
 SpatialAnalyzer installation or license.
 
@@ -974,7 +1056,7 @@ For the 0.5.3 changes, unit tests check each exit code with a controlled
 child process, a listener that never answers and an answer that arrives
 after the owned process has exited. They also check the discovery
 diagnostics and the application state on SDK application errors. The opt-in
-check described under Development starts a Server 0.13.0 package with a lone
+check described under Development starts a compatible server with a lone
 file-size override against a conflicting and a compatible total limit.
 The unit tests use a controlled child process for exit code 3. A separate
 check with the Server 0.13.1 candidate on this target confirmed the bind

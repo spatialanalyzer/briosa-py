@@ -25,6 +25,7 @@ from briosa import (
     discovery_pb2,
     lifecycle_pb2,
     operation_outcomes_pb2,
+    relationship_operations_pb2,
 )
 from briosa.client import OwnedServer
 from briosa.protocol_identity import (
@@ -179,7 +180,7 @@ class RecordingTransport:
             ),
             ready_for_mp=True,
             target_isolation_mode=discovery_pb2.TARGET_ISOLATION_MODE_SINGLE_TENANT,
-            compatibility=discovery_pb2.CompatibilityContract(major=3),
+            compatibility=discovery_pb2.CompatibilityContract(major=4),
         )
 
     async def get_application_state(
@@ -364,6 +365,14 @@ def populated(message_type: type[Message], depth: int = 0) -> Message:
             getattr(message, field.name).extend([value] * count)
         else:
             setattr(message, field.name, value)
+    if isinstance(
+        message, relationship_operations_pb2.GetRelationshipAssociatedDataResult
+    ):
+        for output in message.associated_data.DESCRIPTOR.fields:
+            message.execution.output_retrievals.add(
+                field_name=output.name,
+                state=operation_outcomes_pb2.OUTPUT_RETRIEVAL_STATE_RETRIEVED,
+            )
     return message
 
 

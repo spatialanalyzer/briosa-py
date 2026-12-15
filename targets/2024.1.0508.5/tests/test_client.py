@@ -399,7 +399,7 @@ def matching_snapshot(
         ),
         ready_for_mp=ready,
         target_isolation_mode=discovery_pb2.TARGET_ISOLATION_MODE_SINGLE_TENANT,
-        compatibility=discovery_pb2.CompatibilityContract(major=3),
+        compatibility=discovery_pb2.CompatibilityContract(major=4),
     )
     capabilities = discovery_pb2.ListCapabilitiesResponse(
         protocol_package=PROTOCOL_PACKAGE,
@@ -432,8 +432,8 @@ def application_lifecycle_failure() -> FakeRpcError:
 
 
 def test_protocol_identity_matches_reviewed_compatibility_artifact() -> None:
-    assert ARTIFACT_NAME == "briosa-protocol-0.10.1-dev.1-sa-2024.1.0508.5"
-    assert SOURCE_REVISION == "d405779027085b3dc26dc09c62a669820db5c164"
+    assert ARTIFACT_NAME == "briosa-protocol-0.14.0-dev.2-sa-2024.1.0508.5"
+    assert SOURCE_REVISION == "52fa80ae90d438445c5a9d9b1d7e988d4055ec97"
     assert PROTOCOL_PACKAGE == "briosa"
     assert CLIENT_GENERATION_CONTRACT == "standard-protobuf-grpc"
     assert SPATIAL_ANALYZER_TARGET == "2024.1.0508.5"

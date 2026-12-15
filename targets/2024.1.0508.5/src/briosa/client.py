@@ -289,9 +289,8 @@ class _StartupBudget:
     building each request and handing it to the generated stub, it passes a
     cancellation checkpoint and then reads the clock and the startup's
     cancellation. A startup whose budget ran out or that was cancelled stops
-    there, even if its timer or cancellation has not been delivered yet. With a
-    server that publishes none, such as Server 0.10.0, the startup proceeds
-    exactly as client 0.5.0's did.
+    there, even if its timer or cancellation has not been delivered yet.
+    This additional guard applies only when the server publishes lifecycle bounds.
     """
 
     def __init__(
@@ -837,7 +836,7 @@ class BriosaClient(WaveBOperationsMixin, WaveAOperationsMixin):
 
         With ``include_denied``, the listing also reports every registered
         operation the active policy denies, each with its denial reason in
-        ``admission`` and, with Server 0.10.1 and later, its denial detail in
+        ``admission`` and its reported denial detail in
         ``policy_denial``. The listing never changes the generation's admitted set.
         """
 
@@ -1180,9 +1179,8 @@ class BriosaClient(WaveBOperationsMixin, WaveAOperationsMixin):
                 )
                 held.transport = self._transport_factory(held.server.target)
                 snapshot = await self._wait_for_server(held.server, held.transport)
-                # A server that publishes lifecycle bounds (Server 0.10.1 and
-                # later) guards the rest of the startup. The first validated
-                # snapshot is the only adoption point, and an explicit
+                # Published lifecycle bounds guard the rest of startup.
+                # Adopt the first validated snapshot once. An explicit
                 # startup_timeout always wins.
                 if snapshot.lifecycle_bounds is not None:
                     budget.guard()

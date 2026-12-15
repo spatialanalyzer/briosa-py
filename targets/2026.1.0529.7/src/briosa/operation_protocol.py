@@ -37,7 +37,17 @@ from briosa import (
 from briosa import operation_values as public_values
 from briosa import wave_b_operation_values as wave_b_public_values
 from briosa.errors import BriosaProtocolError
-from briosa.models import MpCompletion, MpExecutionState
+from briosa.models import (
+    MpCompletion,
+    MpExecutionState,
+    OutputRetrievalDetails,
+    OutputRetrievalState,
+)
+from briosa.transport import map_mp_execution
+from briosa.wave_b_operation_values import (
+    RelationshipAssociatedData,
+    RelationshipAssociatedDataRead,
+)
 
 # Imports above intentionally register every Wave A descriptor in the default pool.
 _REGISTERED_MODULES = (
@@ -121,6 +131,17 @@ def map_response(
         )
     if not mapped:
         return None
+    if isinstance(
+        response, relationship_operations_pb2.GetRelationshipAssociatedDataResult
+    ):
+        data = mapped["associated_data"]
+        if not isinstance(data, RelationshipAssociatedData):
+            raise BriosaProtocolError("relationship-outputs-invalid")
+        return _relationship_read(
+            data,
+            response,
+            allow_partial_results=result_type is RelationshipAssociatedDataRead,
+        )
     if len(mapped) == 1:
         return next(iter(mapped.values()))
     if result_type is None:
@@ -131,6 +152,66 @@ def map_response(
         return result_type(**mapped)
     except (TypeError, ValueError) as error:
         raise BriosaProtocolError("operation-result-invalid") from error
+
+
+_RELATIONSHIP_OUTPUTS = (
+    "relationship_type",
+    "individual_points",
+    "point_groups",
+    "point_clouds",
+    "objects",
+)
+_RETRIEVED = tuple(
+    OutputRetrievalDetails(field_name=name, state=OutputRetrievalState.RETRIEVED)
+    for name in _RELATIONSHIP_OUTPUTS
+)
+_REFUSED_LISTS = _RETRIEVED[:2] + tuple(
+    OutputRetrievalDetails(
+        field_name=name,
+        state=OutputRetrievalState.FAILED,
+        diagnostic_code="sdk-output-getter-refused",
+    )
+    for name in _RELATIONSHIP_OUTPUTS[2:]
+)
+
+
+def _nonblank(value: str) -> bool:
+    # Match the server's Unicode White_Space rule. Python also treats the
+    # four ASCII information separators as whitespace.
+    return any(not char.isspace() or "\x1c" <= char <= "\x1f" for char in value)
+
+
+def _relationship_read(
+    data: RelationshipAssociatedData,
+    response: relationship_operations_pb2.GetRelationshipAssociatedDataResult,
+    *,
+    allow_partial_results: bool,
+) -> RelationshipAssociatedData | RelationshipAssociatedDataRead:
+    execution = map_mp_execution(response.execution)
+    rows = execution.output_retrievals
+    complete = rows == _RETRIEVED
+    if not complete and not (
+        allow_partial_results
+        and rows == _REFUSED_LISTS
+        and execution.mp_result_code == 2
+        and _nonblank(data.relationship_type)
+        and data.individual_points
+        and all(_nonblank(point.target_name) for point in data.individual_points)
+        and not data.point_groups
+        and not data.point_clouds
+        and not data.objects
+    ):
+        raise BriosaProtocolError("relationship-outputs-invalid")
+    if not allow_partial_results:
+        return data
+    return RelationshipAssociatedDataRead(
+        relationship_type=data.relationship_type,
+        individual_points=tuple(data.individual_points),
+        point_groups=tuple(data.point_groups) if complete else None,
+        point_clouds=tuple(data.point_clouds) if complete else None,
+        objects=tuple(data.objects) if complete else None,
+        output_retrievals=rows,
+    )
 
 
 # The states a successful MP result may carry, by wire number, with the only MP

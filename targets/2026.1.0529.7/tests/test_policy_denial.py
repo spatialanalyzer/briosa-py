@@ -127,7 +127,7 @@ def test_a_flag_name_the_client_does_not_know_is_unknown(name: str) -> None:
     assert risk_flag_from_name(name) is OperationRiskFlag.UNKNOWN
 
 
-def test_server_0_10_0_failure_has_no_denial_detail() -> None:
+def test_failure_without_denial_detail() -> None:
     mapped = operation_error(grpc.StatusCode.PERMISSION_DENIED, denied_call())
     assert mapped.status_code is RpcStatusCode.PERMISSION_DENIED
     assert mapped.failure.kind is OperationFailureKind.POLICY_DENIED
@@ -177,15 +177,55 @@ def test_server_0_10_0_failure_has_no_denial_detail() -> None:
             detail(operation_outcomes_pb2.POLICY_DENIAL_RULE_UNREVIEWED),
             PolicyDenialDetails(rule=PolicyDenialRule.UNREVIEWED),
         ),
+        (
+            operation_outcomes_pb2.PolicyDenialDetails(
+                rule=operation_outcomes_pb2.POLICY_DENIAL_RULE_CALLER_PROFILE,
+                caller_admission_profile="read-only",
+                request_option_field="show_results_dialog",
+            ),
+            PolicyDenialDetails(
+                rule=PolicyDenialRule.CALLER_PROFILE,
+                caller_admission_profile="read-only",
+                request_option_field="show_results_dialog",
+            ),
+        ),
+        (
+            operation_outcomes_pb2.PolicyDenialDetails(
+                rule=operation_outcomes_pb2.POLICY_DENIAL_RULE_CALLER_FLAG,
+                caller_denied_flag="interactive_ui",
+                request_option_field="show_results_dialog",
+            ),
+            PolicyDenialDetails(
+                rule=PolicyDenialRule.CALLER_FLAG,
+                caller_denied_flag=OperationRiskFlag.INTERACTIVE_UI,
+                request_option_field="show_results_dialog",
+            ),
+        ),
     ],
-    ids=["flag", "profile", "override", "exclusive", "unreviewed"],
+    ids=[
+        "flag",
+        "profile",
+        "override",
+        "exclusive",
+        "unreviewed",
+        "caller-profile",
+        "caller-flag",
+    ],
 )
 def test_a_denied_call_exposes_its_typed_detail_and_nothing_else_changes(
     wire: operation_outcomes_pb2.PolicyDenialDetails, expected: PolicyDenialDetails
 ) -> None:
-    without = operation_error(grpc.StatusCode.PERMISSION_DENIED, denied_call())
-    mapped = operation_error(grpc.StatusCode.PERMISSION_DENIED, denied_call(wire))
+    raw = denied_call()
+    if expected.rule in (PolicyDenialRule.CALLER_PROFILE, PolicyDenialRule.CALLER_FLAG):
+        # The caller restriction denies this query's show_results_dialog option.
+        raw.operation_id = "analysis_operations.query_points_to_objects"
+        raw.diagnostic_code = "caller-restriction-option-denied"
+    without = operation_error(grpc.StatusCode.PERMISSION_DENIED, raw)
+    raw.policy_denial.CopyFrom(wire)
+    mapped = operation_error(grpc.StatusCode.PERMISSION_DENIED, raw)
 
+    assert mapped.failure.operation_id == raw.operation_id
+    assert mapped.failure.diagnostic_code == raw.diagnostic_code
     assert mapped.failure.policy_denial == expected
     assert mapped.status_code is without.status_code
     assert mapped.failure == _with_detail(without.failure, expected)
@@ -233,6 +273,36 @@ def test_a_denied_call_exposes_its_typed_detail_and_nothing_else_changes(
                 rule=PolicyDenialRule.FLAG, denied_flag=OperationRiskFlag.UNKNOWN
             ),
         ),
+        (
+            operation_outcomes_pb2.PolicyDenialDetails(
+                rule=operation_outcomes_pb2.POLICY_DENIAL_RULE_CALLER_FLAG,
+                caller_denied_flag="radio",
+            ),
+            PolicyDenialDetails(
+                rule=PolicyDenialRule.CALLER_FLAG,
+                caller_denied_flag=OperationRiskFlag.UNKNOWN,
+            ),
+        ),
+        (
+            detail(operation_outcomes_pb2.POLICY_DENIAL_RULE_CALLER_FLAG),
+            PolicyDenialDetails(rule=PolicyDenialRule.CALLER_FLAG),
+        ),
+        (
+            operation_outcomes_pb2.PolicyDenialDetails(
+                rule=operation_outcomes_pb2.POLICY_DENIAL_RULE_CALLER_PROFILE,
+                admission_profile="standard",
+                denied_flag="destructive",
+                caller_admission_profile="",
+                caller_denied_flag="",
+            ),
+            PolicyDenialDetails(
+                rule=PolicyDenialRule.CALLER_PROFILE,
+                admission_profile="standard",
+                denied_flag=OperationRiskFlag.DESTRUCTIVE,
+                caller_admission_profile="",
+                caller_denied_flag=OperationRiskFlag.UNKNOWN,
+            ),
+        ),
     ],
     ids=[
         "unknown-rule",
@@ -241,6 +311,9 @@ def test_a_denied_call_exposes_its_typed_detail_and_nothing_else_changes(
         "profile-with-flag",
         "unspecified",
         "empty-flag",
+        "unknown-caller-flag",
+        "missing-caller-flag",
+        "empty-caller-fields-with-server-fields",
     ],
 )
 def test_unknown_or_inconsistent_detail_never_changes_the_failure(
@@ -248,6 +321,8 @@ def test_unknown_or_inconsistent_detail_never_changes_the_failure(
 ) -> None:
     without = operation_error(grpc.StatusCode.PERMISSION_DENIED, denied_call())
     mapped = operation_error(grpc.StatusCode.PERMISSION_DENIED, denied_call(wire))
+    assert mapped.status_code is RpcStatusCode.PERMISSION_DENIED
+    assert mapped.failure.kind is OperationFailureKind.POLICY_DENIED
     assert mapped.failure == _with_detail(without.failure, expected)
 
 
@@ -350,7 +425,7 @@ def mapped_capability(
     return mapped
 
 
-def test_server_0_10_0_does_not_describe_request_options_or_denials() -> None:
+def test_absent_request_options_and_denials_stay_absent() -> None:
     mapped = mapped_capability(capability())
     assert mapped.request_options is None
     assert mapped.policy_denial is None

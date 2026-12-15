@@ -7,6 +7,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import Enum
 
+from briosa.models import OutputRetrievalDetails
 from briosa.operation_values import *  # noqa: F403
 
 
@@ -618,6 +619,18 @@ class RelationshipAssociatedData:
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
+class RelationshipAssociatedDataRead:
+    """An opted-in read. None marks an unavailable list, () an empty one."""
+
+    relationship_type: str
+    individual_points: tuple[PointName, ...]
+    point_groups: tuple[CollectionObjectName, ...] | None
+    point_clouds: tuple[CollectionObjectName, ...] | None
+    objects: tuple[CollectionObjectName, ...] | None
+    output_retrievals: tuple[OutputRetrievalDetails, ...]
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
 class RelationshipStatusFlags:
     dormant: bool
     success: bool
@@ -841,6 +854,7 @@ __all__ = [
     "RGBColorChannel",
     "RGBFilterOperation",
     "RelationshipAssociatedData",
+    "RelationshipAssociatedDataRead",
     "RelationshipStatusFlags",
     "RelationshipWatchWindowTemplateOptions",
     "RelationshipWatchWindowUdpSettings",

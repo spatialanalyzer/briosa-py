@@ -98,7 +98,7 @@ class Stub:
                 },
                 worker_state=discovery_pb2.WORKER_RUNTIME_STATE_READY,
                 target_isolation_mode=discovery_pb2.TARGET_ISOLATION_MODE_SINGLE_TENANT,
-                compatibility=discovery_pb2.CompatibilityContract(major=3, revision=1),
+                compatibility=discovery_pb2.CompatibilityContract(major=4, revision=1),
             )
             # Published bounds guard the startup.
             server.lifecycle_bounds.SetInParent()

@@ -4,10 +4,47 @@
 
 Independent exact-target clients for the [Briosa SpatialAnalyzer bridge](https://github.com/spatialanalyzer/briosa).
 
-| SpatialAnalyzer target | Product and development guide | Client version |
+| SpatialAnalyzer target | Product and development guide | Development version |
 | --- | --- | --- |
-| 2024.1.0508.5 | [SA 2024](targets/2024.1.0508.5/README.md) | 0.5.3 |
-| 2026.1.0529.7 | [SA 2026](targets/2026.1.0529.7/README.md) | 0.5.3 |
+| 2024.1.0508.5 | [SA 2024](targets/2024.1.0508.5/README.md) | 0.6.0 |
+| 2026.1.0529.7 | [SA 2026](targets/2026.1.0529.7/README.md) | 0.6.0 |
+
+## Development Client 0.6.0 and Server 0.14.0
+
+Upgrade both ends of the connection for the same SpatialAnalyzer release.
+This checkout builds Client 0.6.0. At installation selection and live
+discovery it requires compatibility major 4, revision 0 or later. It
+rejects Server 0.13.1 and earlier. For Servers 0.10.0 through 0.13.1,
+use the published Client 0.5.3. Each release still needs Python 3.10 or later.
+
+To test `0.14.0-dev.2` locally, pass
+`BriosaServerSelection(allow_prerelease=True)` as the `server_selection`
+argument to `BriosaStartOptions`. Prereleases need this opt-in even when
+you specify a version or an executable path.
+
+- Supply all coordinates in `Vector`, both the collection name and numeric ID
+  in `CollectionMachineId` and `CollectionInstrumentId`, all eleven fields in
+  `FilterProximitySettings` and the scale in `WorldTransform`. Keep intended
+  zeros and `False` explicit. Supply `scale_factor=1.0` for unit scale.
+  Instrument and machine collection names must be nonblank. If the server
+  rejects a name, check `failure.diagnostic_code` for
+  `request-validation-failed`. Python's `OperationFailure` does not expose
+  the field path or constraint from the raw gRPC response.
+- `get_relationship_associated_data` stays strict by default. Use
+  `allow_partial_results=True` only when your application can use the type
+  and individual points without the other three lists. Check the retrieval
+  rows. `None` marks an unavailable list and `()` a retrieved empty one.
+- Check `failure.policy_denial` on `BriosaOperationError` for caller
+  restrictions. The caller's profile and risk flag are separate from
+  the server's own admission decisions.
+- A refused call marked `NOT_STARTED` with `sdk-recovery-required` can carry
+  `WORKER_REPLACEMENT` and `MAY_REPLAY`. Check the SDK lifecycle state and
+  respect `OPERATOR_INTERVENTION_REQUIRED`. The lifecycle owner can request
+  generation-checked recovery with `SpatialAnalyzerSdkRecoveryMode.REPLACE_WITHOUT_REPLAY`.
+  Reconcile any earlier `STARTED_OUTCOME_UNKNOWN` separately. Recovery
+  never retries the interrupted call.
+
+## Published clients
 
 **Upgrade from 0.5.1 or earlier for the enum corrections.** Clients 0.5.0
 and 0.5.1 could silently send a different choice for eight values, including
@@ -26,7 +63,7 @@ for other early exits. Python 0.5.2 could miss an exit while waiting for
 another listener on the same port and report `startup-timeout` instead.
 
 Server 0.13.0 uses exit code 2 for invalid logging or telemetry settings.
-The Server 0.13.1 candidate uses exit code 3 for an endpoint bind failure
+Server 0.13.1 uses exit code 3 for an endpoint bind failure
 and accepts single-list relationship updates. With Server 0.13.0, Python
 0.5.3 reports `server-process-exited` if it detects an exit caused by a
 busy port during the startup checks.
@@ -43,7 +80,7 @@ lookup failure. See “New in 0.5.3” in each product guide for details.
 The operations and their inputs are unchanged.
 
 Choose the package for your exact SA installation. Clients 0.5.0 through 0.5.3 work
-with Server 0.10.0, 0.10.1, 0.10.2, 0.11.0, 0.12.0, and 0.13.0 for the same
+with Server 0.10.0, 0.10.1, 0.10.2, 0.11.0, 0.12.0, 0.13.0, and 0.13.1 for the same
 exact SA release and do not work with Server 0.9.x and earlier; clients 0.4.x
 and earlier do not work with Server 0.10.0 or later (published Client 0.4.0
 rejects Server 0.13.0 before launch; use Client 0.4.0 with Server 0.9.x).
@@ -83,8 +120,11 @@ Server 0.13.0 do, or it can require a client upgrade. Each release's notes
 state which client versions work with it; see the
 [Briosa versioning guide](https://github.com/spatialanalyzer/briosa/blob/main/docs/versioning.md).
 
-Each product pins its own generation artifact and retains Server 0.9.2, the
-latest 0.9.x server, as the rejection baseline. Each product guide lists the
+On each target, CI checks that the source client and the installed wheel
+reject Server 0.9.2 and 0.13.1 before launch. The wheel check also covers
+Server 0.10.0. Both use the matching server built from the pinned source
+for the full conformance suite.
+Each product guide lists the
 additions that arrive with Server 0.10.1 under "New in 0.5.1 (Server 0.10.1)"
 and the 0.5.0 breaking changes under "Upgrading to 0.5.0 (Server 0.10.x)".
 Client package versions are independent of the Briosa server version. See

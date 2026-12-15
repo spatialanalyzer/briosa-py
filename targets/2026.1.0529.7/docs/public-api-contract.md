@@ -59,9 +59,13 @@ target selector.
   protocol-contract failure.
 - Collection inputs accept finite `Iterable[T]` values. The client consumes an
   iterable once and materializes it before starting the RPC. Collection outputs
-  are fresh detached `list[T]` values; a present empty collection is `[]`, not
-  `None`. A frozen result containing a list is intentionally only shallowly
-  immutable.
+  normally use fresh detached `list[T]` values. A retrieved empty collection
+  is `[]`. A frozen result containing a list is only shallowly immutable.
+- `get_relationship_associated_data` keeps that list behavior by default and
+  with `allow_partial_results=False`. With `allow_partial_results=True`,
+  `RelationshipAssociatedDataRead` uses tuples for retrieved collections.
+  A retrieved empty collection is `()`. A refused point group, point cloud
+  or object list is `None`. Check `output_retrievals` for the five outcomes.
 - Reviewed scalar defaults appear directly in keyword-only signatures and are
   sent explicitly. Structured defaults are named, deeply immutable domain
   constants; callers derive modified dataclass values with
@@ -196,10 +200,10 @@ a plain `float`, so a value passed back, however obtained, is explicit, and
 `dataclasses.replace()` passes the budget explicitly. Copies and pickles keep
 the omission, and equality and hashing compare values as in 0.5.0. Subclasses
 of `BriosaStartOptions` keep the 0.5.0 behaviour and do not take the server's
-published startup allowance. Against Server 0.10.0, which publishes no bounds,
-an omitted budget stays at two minutes
-and every startup step runs as in client 0.5.0. With a server that publishes
-bounds, the client reads the clock and the startup's cancellation before it
+published startup allowance. Client 0.6.0 requires Server 0.14.0 or later
+with a compatible contract. Earlier clients running against Server 0.10.0
+received no bounds and kept the two-minute default.
+With published bounds the client reads the clock and the startup's cancellation before it
 takes ownership of the session, before it reports success, and for each startup
 request after the request is built and immediately before it is sent. A startup
 whose budget ran out, or that was cancelled, therefore sends no further request
@@ -240,8 +244,7 @@ observation further until
 [spatialanalyzer/briosa#317](https://github.com/spatialanalyzer/briosa/issues/317)
 lands.
 
-When the lifecycle bounds of a server that publishes none, such as Server
-0.10.0, are raised, or when you pass an explicit budget, size the client budget
+When you pass an explicit budget, size the client budget
 to at least three times `StartupTimeout`, plus `ReadinessProbeTimeout`, plus
 `ApplicationStartupTimeout` when launching, plus 10 s, plus a margin. For
 example, a server `StartupTimeout` of 30 s and `ReadinessProbeTimeout` of 60 s
