@@ -53,6 +53,7 @@ include = [
   "/protocol.lock.json",
   "/conformance.lock.json",
   "/published-server-conformance.lock.json",
+  "/previous-conformance.lock.json",
   "/pyproject.toml",
 ]
 

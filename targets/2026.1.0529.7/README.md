@@ -17,11 +17,19 @@ discovery it requires compatibility major 4, revision 0 or later. It
 rejects Server 0.13.1 and earlier. For Servers 0.10.0 through 0.13.1,
 use the published Client 0.5.3. Each release still needs Python 3.10 or later.
 
+To test `0.14.0-dev.2` locally, pass
+`BriosaServerSelection(allow_prerelease=True)` as the `server_selection`
+argument to `BriosaStartOptions`. Prereleases need this opt-in even when
+you specify a version or an executable path.
+
 - Supply all coordinates in `Vector`, both the collection name and numeric ID
   in `CollectionMachineId` and `CollectionInstrumentId`, all eleven fields in
   `FilterProximitySettings` and the scale in `WorldTransform`. Keep intended
   zeros and `False` explicit. Supply `scale_factor=1.0` for unit scale.
-  Instrument and machine collection names must be nonblank.
+  Instrument and machine collection names must be nonblank. If the server
+  rejects a name, check `failure.diagnostic_code` for
+  `request-validation-failed`. Python's `OperationFailure` does not expose
+  the field path or constraint from the raw gRPC response.
 - `get_relationship_associated_data` stays strict by default. Use
   `allow_partial_results=True` only when your application can use the type
   and individual points without the other three lists. Check the retrieval
@@ -95,7 +103,7 @@ the server's published startup allowance for the phases you selected plus 20
 seconds, counted from the start of `start()` and never less than 120 seconds. A
 server whose bounds are raised therefore raises the client budget with them.
 For guidance on sizing an explicit budget, see
-the [public API contract](https://github.com/spatialanalyzer/briosa-py/blob/f98f04dcbb4ea0e4a56b8e1e06fc9e86cde66df5/targets/2026.1.0529.7/docs/public-api-contract.md#startup-and-lifecycle-time-budgets)
+the [public API contract](https://github.com/spatialanalyzer/briosa-py/blob/c744b523393952f008cdb0c58e1142f24b679956/targets/2026.1.0529.7/docs/public-api-contract.md#startup-and-lifecycle-time-budgets)
 for this client. An explicit `startup_timeout`, even `120.0`, is always
 used as given.
 

@@ -106,7 +106,25 @@ def main() -> None:
             "Source distribution filename does not contain the exact-target identity."
         )
     with tarfile.open(source_distributions[0], mode="r:gz") as archive:
-        if not any("/src/briosa/" in member.name for member in archive.getmembers()):
+        members = archive.getmembers()
+        for lock in (
+            "conformance.lock.json",
+            "published-server-conformance.lock.json",
+            "previous-conformance.lock.json",
+        ):
+            path = f"{expected_sdist_prefix}/{lock}"
+            matches = [member for member in members if member.name == path]
+            if len(matches) != 1 or not matches[0].isfile():
+                raise RuntimeError(
+                    f"Source distribution must include one file at {path}."
+                )
+            content = archive.extractfile(matches[0])
+            if content is None:
+                raise RuntimeError(f"Cannot read {path} from the source distribution.")
+            with content:
+                if content.read() != (REPOSITORY_ROOT / lock).read_bytes():
+                    raise RuntimeError(f"Source distribution has a different {lock}.")
+        if not any("/src/briosa/" in member.name for member in members):
             raise RuntimeError(
                 "Source distribution must retain the stable briosa import package."
             )

@@ -138,18 +138,13 @@ jobs:
       - name: Test
         run: python -m pytest
 
-      # Conformance diagnostics: each conformance step names its own folder for
-      # the runner's failure diagnostics (scenario folder, server log digest and
-      # server logs), uploaded below when the job fails. Heap dumps on timeout
-      # (BRIOSA_CONFORMANCE_DUMP_ON_TIMEOUT) stay off: they hold process memory,
-      # and the upload would publish them. Briosa__Worker__StartupTimeout gives
-      # the fake worker the 30 s start the 0.10.1 runner sets itself; the 0.10.0
-      # runner doesn't. The legacy Server 0.9.2 legs (this step and the legacy
-      # half of the package step) are exempt from diagnostics: the 0.9.2 runner
-      # ignores the directory, and those legs run only control-plane-only, which
-      # must reject the server before it launches, so there is no server log to
-      # keep. The runner prints the fixture's stderr in full on a failure.
-      - name: Run shared client conformance suite
+      # Keep failure diagnostics separate for each runner. Heap dumps stay
+      # disabled because the upload would include process memory. Only the
+      # matching server starts its fake worker. Source and wheel checks reject
+      # 0.9.2 and 0.13.1 before launch. The wheel also rejects 0.10.0.
+      # The 0.9.2 runner ignores the diagnostics directory and reports fixture
+      # errors on stderr.
+      - name: Reject Server 0.9.2 before launch
         shell: pwsh
         env:
           BRIOSA_CONFORMANCE_DIAGNOSTICS_DIRECTORY: ${{ runner.temp }}/conformance-diagnostics/shared-suite

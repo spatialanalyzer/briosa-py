@@ -17,11 +17,19 @@ discovery it requires compatibility major 4, revision 0 or later. It
 rejects Server 0.13.1 and earlier. For Servers 0.10.0 through 0.13.1,
 use the published Client 0.5.3. Each release still needs Python 3.10 or later.
 
+To test `0.14.0-dev.2` locally, pass
+`BriosaServerSelection(allow_prerelease=True)` as the `server_selection`
+argument to `BriosaStartOptions`. Prereleases need this opt-in even when
+you specify a version or an executable path.
+
 - Supply all coordinates in `Vector`, both the collection name and numeric ID
   in `CollectionMachineId` and `CollectionInstrumentId`, all eleven fields in
   `FilterProximitySettings` and the scale in `WorldTransform`. Keep intended
   zeros and `False` explicit. Supply `scale_factor=1.0` for unit scale.
-  Instrument and machine collection names must be nonblank.
+  Instrument and machine collection names must be nonblank. If the server
+  rejects a name, check `failure.diagnostic_code` for
+  `request-validation-failed`. Python's `OperationFailure` does not expose
+  the field path or constraint from the raw gRPC response.
 - `get_relationship_associated_data` stays strict by default. Use
   `allow_partial_results=True` only when your application can use the type
   and individual points without the other three lists. Check the retrieval
@@ -112,8 +120,10 @@ Server 0.13.0 do, or it can require a client upgrade. Each release's notes
 state which client versions work with it; see the
 [Briosa versioning guide](https://github.com/spatialanalyzer/briosa/blob/main/docs/versioning.md).
 
-Each development product checks Server 0.9.2, 0.10.0 and 0.13.1 for
-rejection and builds the exact pinned source for the matching server.
+On each target, CI checks that the source client and the installed wheel
+reject Server 0.9.2 and 0.13.1 before launch. The wheel check also covers
+Server 0.10.0. Both use the matching server built from the pinned source
+for the full conformance suite.
 Each product guide lists the
 additions that arrive with Server 0.10.1 under "New in 0.5.1 (Server 0.10.1)"
 and the 0.5.0 breaking changes under "Upgrading to 0.5.0 (Server 0.10.x)".
