@@ -145,10 +145,11 @@ def failed(detail: operation_outcomes_pb2.OperationError) -> FakeRpcError:
 def refusal(
     diagnostic_code: str,
     guidance: operation_outcomes_pb2.RecoveryGuidance,
-    generation: int | None,
+    generation: int,
 ) -> operation_outcomes_pb2.OperationError:
     """Build the detail of a call the server refused before dispatch."""
-    detail = operation_outcomes_pb2.OperationError(
+    return operation_outcomes_pb2.OperationError(
+        worker_generation=generation,
         operation_id="file_operations.get_working_directory",
         kind=operation_outcomes_pb2.OPERATION_FAILURE_KIND_WORKER_UNAVAILABLE,
         diagnostic_code=diagnostic_code,
@@ -157,9 +158,6 @@ def refusal(
         replay_guidance=operation_outcomes_pb2.REPLAY_GUIDANCE_MAY_REPLAY,
         replay_safety=operation_outcomes_pb2.REPLAY_SAFETY_SAFE,
     )
-    if generation is not None:
-        detail.worker_generation = generation
-    return detail
 
 
 async def lose_a_call_then_send_another(
@@ -186,7 +184,7 @@ async def lose_a_call_then_send_another(
                 replay_guidance=(
                     operation_outcomes_pb2.REPLAY_GUIDANCE_RECONCILE_BEFORE_REPLAY
                 ),
-                replay_safety=operation_outcomes_pb2.REPLAY_SAFETY_UNKNOWN,
+                replay_safety=operation_outcomes_pb2.REPLAY_SAFETY_UNSAFE,
             )
         ),
     )
@@ -266,7 +264,7 @@ async def test_a_later_call_on_a_retired_worker_is_refused_as_its_own_outcome(
         execution_disposition=ExecutionDisposition.STARTED_OUTCOME_UNKNOWN,
         recovery_guidance=RecoveryGuidance.WORKER_REPLACEMENT,
         replay_guidance=ReplayGuidance.RECONCILE_BEFORE_REPLAY,
-        replay_safety=ReplaySafety.UNKNOWN,
+        replay_safety=ReplaySafety.UNSAFE,
         mp_execution=None,
         worker_generation=RETIRED,
     )
@@ -328,7 +326,7 @@ async def test_an_operator_hold_without_a_connection_is_not_offered_as_recovery(
                 refusal(
                     "sdk-operator-action-required",
                     operation_outcomes_pb2.RECOVERY_GUIDANCE_OPERATOR_INTERVENTION_REQUIRED,
-                    None,
+                    RETIRED,
                 )
             ),
         )
@@ -349,7 +347,7 @@ async def test_an_operator_hold_without_a_connection_is_not_offered_as_recovery(
         replay_guidance=ReplayGuidance.MAY_REPLAY,
         replay_safety=ReplaySafety.SAFE,
         mp_execution=None,
-        worker_generation=None,
+        worker_generation=RETIRED,
     )
     assert held.value.completion_unknown is False
     assert held.value.reconciliation_required is False

@@ -215,9 +215,17 @@ def test_failure_without_denial_detail() -> None:
 def test_a_denied_call_exposes_its_typed_detail_and_nothing_else_changes(
     wire: operation_outcomes_pb2.PolicyDenialDetails, expected: PolicyDenialDetails
 ) -> None:
-    without = operation_error(grpc.StatusCode.PERMISSION_DENIED, denied_call())
-    mapped = operation_error(grpc.StatusCode.PERMISSION_DENIED, denied_call(wire))
+    raw = denied_call()
+    if expected.rule in (PolicyDenialRule.CALLER_PROFILE, PolicyDenialRule.CALLER_FLAG):
+        # The caller restriction denies this query's show_results_dialog option.
+        raw.operation_id = "analysis_operations.query_points_to_objects"
+        raw.diagnostic_code = "caller-restriction-option-denied"
+    without = operation_error(grpc.StatusCode.PERMISSION_DENIED, raw)
+    raw.policy_denial.CopyFrom(wire)
+    mapped = operation_error(grpc.StatusCode.PERMISSION_DENIED, raw)
 
+    assert mapped.failure.operation_id == raw.operation_id
+    assert mapped.failure.diagnostic_code == raw.diagnostic_code
     assert mapped.failure.policy_denial == expected
     assert mapped.status_code is without.status_code
     assert mapped.failure == _with_detail(without.failure, expected)
