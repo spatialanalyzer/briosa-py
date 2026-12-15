@@ -68,7 +68,7 @@ def reply(
     if code == 4:
         result.execution.state = outcomes.MP_EXECUTION_STATE_PARTIAL_SUCCESS
     result.associated_data.relationship_type = "Plane Fit"
-    for target in ("B", "A", "B"):
+    for target in ("B", "A", "B", "C"):
         result.associated_data.individual_points.add(
             collection_name="C", group_name="G", target_name=target
         )
@@ -133,7 +133,7 @@ async def test_opt_in_is_local_and_distinguishes_unavailable_from_empty(
     assert isinstance(partial, RelationshipAssociatedDataRead)
     assert partial.relationship_type == complete.relationship_type == "Plane Fit"
     assert partial.individual_points == complete.individual_points
-    assert [p.target_name for p in partial.individual_points] == ["B", "A", "B"]
+    assert [p.target_name for p in partial.individual_points] == ["B", "A", "B", "C"]
     assert partial.point_groups is partial.point_clouds is partial.objects is None
     assert complete.point_groups == complete.point_clouds == complete.objects == ()
     assert complete.output_retrievals == tuple(
@@ -202,7 +202,7 @@ async def test_complete_mp4_keeps_values_and_observer(
     data.point_clouds.add(
         collection_name="C", object_name="Cloud", object_type=values.OBJECT_TYPE_CLOUD
     )
-    for name in ("Z", "X", "Z"):
+    for name in ("Z", "X", "Z", "Y"):
         data.objects.add(
             collection_name="C", object_name=name, object_type=values.OBJECT_TYPE_PLANE
         )
@@ -217,7 +217,12 @@ async def test_complete_mp4_keeps_values_and_observer(
     assert not result.individual_points
     assert result.point_groups and result.point_groups[0].object_name == "G"
     assert result.point_clouds and result.point_clouds[0].object_name == "Cloud"
-    assert result.objects and [o.object_name for o in result.objects] == ["Z", "X", "Z"]
+    assert result.objects and [o.object_name for o in result.objects] == [
+        "Z",
+        "X",
+        "Z",
+        "Y",
+    ]
     assert observed == [
         MpCompletion(state=MpExecutionState.PARTIAL_SUCCESS, mp_result_code=4)
     ]
@@ -423,25 +428,25 @@ async def test_reject_unreviewed_refusals(
 
 POINTS = [
     PointName(collection_name="C", group_name="G", target_name=target)
-    for target in ("B", "A", "B")
+    for target in ("B", "A", "B", "C")
 ]
 GROUPS = [
     CollectionObjectName(
         collection_name="C", object_name=name, object_type=ObjectType.POINT_GROUP
     )
-    for name in ("G", "B", "G")
+    for name in ("G", "B", "G", "D")
 ]
 CLOUDS = [
     CollectionObjectName(
         collection_name="C", object_name=name, object_type=ObjectType.CLOUD
     )
-    for name in ("Cloud", "A", "Cloud")
+    for name in ("Cloud", "A", "Cloud", "B")
 ]
 OBJECTS = [
     CollectionObjectName(
         collection_name="C", object_name=name, object_type=ObjectType.PLANE
     )
-    for name in ("Z", "X", "Z")
+    for name in ("Z", "X", "Z", "Y")
 ]
 COLLECTIONS = FIELDS[1:]
 EXPECTED: dict[str, list[Any]] = dict(
@@ -456,21 +461,21 @@ def reply_with(*names: str) -> wire.GetRelationshipAssociatedDataResult:
     if "individual_points" not in names:
         data.ClearField("individual_points")
     if "point_groups" in names:
-        for name in ("G", "B", "G"):
+        for name in ("G", "B", "G", "D"):
             data.point_groups.add(
                 collection_name="C",
                 object_name=name,
                 object_type=values.OBJECT_TYPE_POINT_GROUP,
             )
     if "point_clouds" in names:
-        for name in ("Cloud", "A", "Cloud"):
+        for name in ("Cloud", "A", "Cloud", "B"):
             data.point_clouds.add(
                 collection_name="C",
                 object_name=name,
                 object_type=values.OBJECT_TYPE_CLOUD,
             )
     if "objects" in names:
-        for name in ("Z", "X", "Z"):
+        for name in ("Z", "X", "Z", "Y"):
             data.objects.add(
                 collection_name="C",
                 object_name=name,
@@ -564,7 +569,12 @@ async def test_typed_callers_use_strict_collections_as_lists(
     groups.extend(clouds)
     clouds.clear()
     objects.append(GROUPS[0])
-    assert [point.target_name for point in result.individual_points] == ["A", "B", "B"]
+    assert [point.target_name for point in result.individual_points] == [
+        "A",
+        "B",
+        "B",
+        "C",
+    ]
     assert result.point_groups == GROUPS + CLOUDS
     assert result.point_clouds == []
     assert result.objects == [*OBJECTS, GROUPS[0]]
@@ -623,7 +633,7 @@ def test_direct_construction_keeps_the_supplied_collections() -> None:
     supplied = untyped(relationship_type="Plane Fit", **tuples)
     for name in COLLECTIONS:
         assert getattr(supplied, name) is tuples[name]
-    assert hash(supplied) == hash(untyped(relationship_type="Plane Fit", **tuples))
+    assert hash(supplied) == hash(("Plane Fit", *tuples.values()))
     assert supplied != listed
 
 
@@ -641,11 +651,14 @@ def test_direct_point_pair_construction_preserves_identity_and_hash_behavior() -
     # Code written against the older annotations can supply tuples.
     build = cast(Any, PointsToPointsRelationshipAssociatedData)
     original = tuple(nominal)
-    legacy = build(nominal_points=original, actual_points=())
+    measured = tuple(reversed(nominal))
+    legacy = build(nominal_points=original, actual_points=measured)
     assert legacy.nominal_points is original
-    assert legacy.actual_points == ()
+    assert legacy.actual_points is measured
     assert legacy != listed
-    assert hash(legacy) == hash(build(nominal_points=original, actual_points=()))
+    assert hash(legacy) == hash((original, measured))
+    with pytest.raises(TypeError, match="unhashable"):
+        hash(build(nominal_points=original, actual_points=actual))
 
 
 @pytest.mark.parametrize("populated", [False, True])
@@ -668,7 +681,9 @@ async def test_point_pair_collections_are_lists(
         )
         if populated:
             for target in (
-                ("B", "A", "B") if name == "nominal_points" else ("A", "B", "B")
+                ("B", "A", "B", "C")
+                if name == "nominal_points"
+                else ("A", "B", "C", "B")
             ):
                 points.add(collection_name="C", group_name="G", target_name=target)
     transport.queue(path, type(response).FromString(response.SerializeToString()))
@@ -677,7 +692,7 @@ async def test_point_pair_collections_are_lists(
     nominal: list[PointName] = result.nominal_points
     actual: list[PointName] = result.actual_points
     assert nominal == (POINTS if populated else [])
-    assert actual == ([POINTS[1], POINTS[0], POINTS[2]] if populated else [])
+    assert actual == ([POINTS[1], POINTS[0], POINTS[3], POINTS[2]] if populated else [])
     assert actual is not nominal
     assert get_type_hints(type(result)) == {
         "nominal_points": list[PointName],

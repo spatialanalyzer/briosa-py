@@ -19,8 +19,14 @@ from briosa import (
     MpCompletion,
     MpExecutionState,
     ObjectType,
+    OperationFailureKind,
+    OutputRetrievalDetails,
+    OutputRetrievalState,
     PointName,
+    RecoveryGuidance,
     ReplayGuidance,
+    ReplaySafety,
+    RpcStatusCode,
 )
 from briosa import cloud_and_mesh_operations_pb2 as clouds
 from briosa import operation_outcomes_pb2 as outcomes
@@ -35,6 +41,11 @@ PATHS = {
     MAPPED: "/briosa.RelationshipOperations/GetObjectsFromPointsToObjectsMapPointList",
     RESOLVED: "/briosa.CloudAndMeshOperations/FilterCloudsToVectorGroupsResolveClouds",
 }
+OUTPUTS = {
+    CRITERIA: ("relationship_operations", "criteria_name_list"),
+    MAPPED: ("relationship_operations", "objects"),
+    RESOLVED: ("cloud_and_mesh_operations", "filtered_clouds"),
+}
 HINTS: dict[str, object] = {
     CRITERIA: list[str],
     MAPPED: list[CollectionObjectName],
@@ -45,9 +56,9 @@ RELATIONSHIP = CollectionItemName(
 )
 POINTS = [
     PointName(collection_name="C", group_name="G", target_name=target)
-    for target in ("B", "A", "B")
+    for target in ("B", "A", "B", "D")
 ]
-NAMES = ("Z", "A", "Z")
+NAMES = ("Z", "A", "Z", "B")
 SUCCESS = MpCompletion(state=MpExecutionState.SUCCEEDED, mp_result_code=2)
 
 
@@ -78,7 +89,7 @@ REQUESTS: dict[str, Message] = {
         points_to_objects_map_name="M",
         points=[
             values.PointName(collection_name="C", group_name="G", target_name=target)
-            for target in ("B", "A", "B")
+            for target in ("B", "A", "B", "D")
         ],
     ),
     RESOLVED: clouds.FilterCloudsToVectorGroupsResolveCloudsRequest(
@@ -218,17 +229,33 @@ async def test_cloud_cutoffs_are_sent(
 
 
 @pytest.mark.parametrize("method", PATHS)
-async def test_failed_direct_reads_are_not_replayed(
+async def test_failed_direct_results_are_not_replayed(
     session: tuple[BriosaClient, RecordingTransport], method: str
 ) -> None:
     client, transport = session
+    service, field = OUTPUTS[method]
+    operation_id = f"{service}.{method}"
+    diagnostic = "sdk-output-retrieval-failed"
+    execution = succeeded()
+    execution.output_retrievals.add(
+        field_name=field,
+        state=outcomes.OUTPUT_RETRIEVAL_STATE_FAILED,
+        diagnostic_code=diagnostic,
+    )
     error = outcomes.OperationError(
-        operation_id=method,
+        operation_id=operation_id,
         kind=outcomes.OPERATION_FAILURE_KIND_OUTPUT_RETRIEVAL_FAILURE,
-        diagnostic_code="sdk-output-retrieval-failed",
+        diagnostic_code=diagnostic,
+        worker_generation=1,
+        recovery_guidance=outcomes.RECOVERY_GUIDANCE_NONE,
+        replay_safety=(
+            outcomes.REPLAY_SAFETY_UNSAFE
+            if method == RESOLVED
+            else outcomes.REPLAY_SAFETY_SAFE
+        ),
         execution_disposition=outcomes.EXECUTION_DISPOSITION_COMPLETED,
         replay_guidance=outcomes.REPLAY_GUIDANCE_DO_NOT_REPLAY,
-        mp_execution=succeeded(),
+        mp_execution=execution,
     )
     transport.queue(
         PATHS[method],
@@ -241,7 +268,24 @@ async def test_failed_direct_reads_are_not_replayed(
     queue(transport, method, *NAMES)
     with pytest.raises(BriosaOperationError) as caught:
         await getattr(client, method)(**ARGUMENTS[method])
+    assert caught.value.status_code is RpcStatusCode.DATA_LOSS
     failure = caught.value.failure
+    assert failure.operation_id == operation_id
+    assert failure.kind is OperationFailureKind.OUTPUT_RETRIEVAL_FAILURE
+    assert failure.diagnostic_code == diagnostic
+    assert failure.worker_generation == 1
+    assert failure.recovery_guidance is RecoveryGuidance.NONE
+    assert failure.replay_safety is (
+        ReplaySafety.UNSAFE if method == RESOLVED else ReplaySafety.SAFE
+    )
+    assert failure.mp_execution is not None
+    assert failure.mp_execution.output_retrievals == (
+        OutputRetrievalDetails(
+            field_name=field,
+            state=OutputRetrievalState.FAILED,
+            diagnostic_code=diagnostic,
+        ),
+    )
     assert failure.execution_disposition is ExecutionDisposition.COMPLETED
     assert failure.replay_guidance is ReplayGuidance.DO_NOT_REPLAY
     assert len(transport.requests) == 1
@@ -267,7 +311,7 @@ async def test_typed_callers_use_direct_results_as_lists(
     )
 
     criteria.sort()
-    assert criteria == ["A", "Z", "Z"]
+    assert criteria == ["A", "B", "Z", "Z"]
     mapped.extend(resolved)
     resolved.clear()
     assert resolved == []
