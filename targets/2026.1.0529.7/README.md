@@ -12,10 +12,11 @@ complete protocol identity is pinned in [`protocol.lock.json`](https://github.co
 ## Client 0.6.0 and Server 0.14.0
 
 Upgrade both ends of the connection for the same SpatialAnalyzer release.
-Client 0.6.0 requires Server 0.14.0 and checks compatibility major 4,
-revision 0 or later, at installation selection and live discovery. It
-rejects Server 0.13.1 and earlier. For Servers 0.10.0 through 0.13.1,
-use Client 0.5.3. Both clients require Python 3.10 or later.
+Server 0.14.0 is the matching release for Client 0.6.0. The client
+requires compatibility major 4, revision 0 or later, at installation
+selection and live discovery. It rejects Server 0.13.1 and earlier.
+For Servers 0.10.0 through 0.13.1, use Client 0.5.3. Both clients require
+Python 3.10 or later.
 
 To test `0.14.0-dev.2` locally, pass
 `BriosaServerSelection(allow_prerelease=True)` as the `server_selection`
@@ -175,7 +176,7 @@ point clouds and objects, the call raises `BriosaOperationError` with
 `OperationFailureKind.OUTPUT_RETRIEVAL_FAILURE`. Passing
 `allow_partial_results=False` keeps this behavior.
 
-The [planned Server 0.14.0 contract](https://github.com/spatialanalyzer/briosa/blob/52fa80ae90d438445c5a9d9b1d7e988d4055ec97/docs/architecture/client-library-behavioral-contract.md#opting-in-to-incomplete-relationship-data)
+The [Server 0.14.0 contract](https://github.com/spatialanalyzer/briosa/blob/52fa80ae90d438445c5a9d9b1d7e988d4055ec97/docs/architecture/client-library-behavioral-contract.md#opting-in-to-incomplete-relationship-data)
 lets you keep the relationship type and individual points when all three
 lists are unavailable. To opt in for one call, pass a `CollectionItemName`
 to a started client and set `allow_partial_results=True`.
@@ -871,9 +872,9 @@ canonical stores, explicit search roots, and supported local layouts. It validat
 receipts and manifests, filters by exact SA target and server compatibility,
 and selects the highest compatible stable release. No internet access is needed.
 
-Client 0.6.0 uses the `0.14.0-dev.2` protocol checkpoint and requires
-Server 0.14.0 for this exact SA target. It checks compatibility major 4,
-revision 0 or later, at selection and at live discovery. Server 0.13.1 and
+Client 0.6.0 uses the `0.14.0-dev.2` protocol checkpoint. It requires
+the exact SA target and compatibility major 4, revision 0 or later,
+at selection and at live discovery. Server 0.13.1 and
 earlier are rejected before launch, even with a path or version pin.
 For a prerelease, opt in and use the full version including its suffix.
 Client 0.5.3 uses the earlier `0.10.1-dev.1` protocol checkpoint and
@@ -983,13 +984,16 @@ The [shared selection contract](https://github.com/spatialanalyzer/briosa/blob/m
 owns these rules and the [compatibility matrix](https://github.com/spatialanalyzer/briosa/blob/main/compatibility/matrix.json)
 distinguishes tested pairs from declared forward compatibility.
 
+In an async function with a new `BriosaClient` named `briosa`, pin the
+stable Server 0.14.0 release as follows. Close the client with
+`await briosa.aclose()` when you finish.
+
 ```python
 from briosa import BriosaServerSelection, BriosaStartOptions, discover_installations
 
-selection = BriosaServerSelection(version="0.14.0-dev.2", allow_prerelease=True)
+selection = BriosaServerSelection(version="0.14.0")
 report = discover_installations(selection)  # no process launch
 await briosa.start(BriosaStartOptions(server_selection=selection))
-
 ```
 
 Use `executable_path`, `installation_id`, `minimum_version`, `maximum_version_exclusive`,

@@ -247,6 +247,18 @@ def test_previous_major_fails_selection_and_live_discovery(
         _validate_compatibility(server, capabilities)
 
 
+def test_readme_version_pin_selects_the_stable_server() -> None:
+    stable = candidate("stable", "0.14.0", 0)
+    prerelease = candidate("preview", "0.14.0-dev.2", 0)
+    newer = candidate("newer", "0.14.1", 1)
+    selection = BriosaServerSelection(version="0.14.0")
+    assert select_installation((prerelease, newer, stable), selection) == (stable, None)
+    assert select_installation((prerelease, newer), selection) == (
+        None,
+        "server-installation-incompatible",
+    )
+
+
 def test_selection_keeps_choosing_by_version_across_revisions() -> None:
     older = candidate("older", "0.14.0", 0)
     newer = candidate("newer", "0.14.1", 1)

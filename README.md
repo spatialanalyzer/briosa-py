@@ -12,10 +12,11 @@ Independent exact-target clients for the [Briosa SpatialAnalyzer bridge](https:/
 ## Client 0.6.0 and Server 0.14.0
 
 Upgrade both ends of the connection for the same SpatialAnalyzer release.
-Client 0.6.0 requires Server 0.14.0 and checks compatibility major 4,
-revision 0 or later, at installation selection and live discovery. It
-rejects Server 0.13.1 and earlier. For Servers 0.10.0 through 0.13.1,
-use Client 0.5.3. Both clients require Python 3.10 or later.
+Server 0.14.0 is the matching release for Client 0.6.0. The client
+requires compatibility major 4, revision 0 or later, at installation
+selection and live discovery. It rejects Server 0.13.1 and earlier.
+For Servers 0.10.0 through 0.13.1, use Client 0.5.3. Both clients require
+Python 3.10 or later.
 
 To test `0.14.0-dev.2` locally, pass
 `BriosaServerSelection(allow_prerelease=True)` as the `server_selection`
