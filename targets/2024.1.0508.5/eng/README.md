@@ -52,8 +52,13 @@ installation selection before launch.
 pinned in `protocol.lock.json` and writes its own conformance lock.
 `Test-PackageCompatibility.ps1` tests the installed wheel against all four
 servers. With `BRIOSA_CONFORMANCE_DIAGNOSTICS_DIRECTORY` set, each
-server generation saves its diagnostics in its own subfolder. `Test-PublishedClientConformance.ps1` is also used by the
-server's retained published-client gate: it verifies the package digest and
+server generation saves its diagnostics in its own subfolder.
+
+The server's retained-client checks call `Test-PublishedClientConformance.ps1`.
+Pass `-RequiredContractMajor` from the tested package's inventory entry.
+For example, use `3` for a published 0.5.x package even when running it
+from this checkout. `Test-PackageCompatibility.ps1` supplies `4` for the new
+local package. The published-client script verifies the package digest and
 identity, creates an isolated consumer, and runs the public-API fixture without
 referencing client runtime source. JSON evidence identifies local versus public
 package origin and records fake-SDK validation separately from licensed SA work.

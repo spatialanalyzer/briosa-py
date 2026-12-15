@@ -9,7 +9,7 @@ param(
     [string]$PublishedPackageUrl,
     [ValidatePattern('^[0-9a-f]{40}$')][string]$ClientSourceRevision,
     [switch]$ExpectIncompatible,
-    [ValidateRange(1, 1000)][int]$RequiredContractMajor = 4,
+    [Parameter(Mandatory)][ValidateRange(1, 1000)][int]$RequiredContractMajor,
     [string]$FixtureExecutable = 'python'
 )
 Set-StrictMode -Version Latest
