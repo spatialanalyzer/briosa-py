@@ -25,6 +25,7 @@ from briosa import (
     OutputRetrievalDetails,
     OutputRetrievalState,
     PointName,
+    PointsToPointsRelationshipAssociatedData,
     RelationshipAssociatedData,
     RelationshipAssociatedDataRead,
     ReplayGuidance,
@@ -426,13 +427,15 @@ POINTS = [
 ]
 GROUPS = [
     CollectionObjectName(
-        collection_name="C", object_name="G", object_type=ObjectType.POINT_GROUP
+        collection_name="C", object_name=name, object_type=ObjectType.POINT_GROUP
     )
+    for name in ("G", "B", "G")
 ]
 CLOUDS = [
     CollectionObjectName(
-        collection_name="C", object_name="Cloud", object_type=ObjectType.CLOUD
+        collection_name="C", object_name=name, object_type=ObjectType.CLOUD
     )
+    for name in ("Cloud", "A", "Cloud")
 ]
 OBJECTS = [
     CollectionObjectName(
@@ -453,17 +456,19 @@ def reply_with(*names: str) -> wire.GetRelationshipAssociatedDataResult:
     if "individual_points" not in names:
         data.ClearField("individual_points")
     if "point_groups" in names:
-        data.point_groups.add(
-            collection_name="C",
-            object_name="G",
-            object_type=values.OBJECT_TYPE_POINT_GROUP,
-        )
+        for name in ("G", "B", "G"):
+            data.point_groups.add(
+                collection_name="C",
+                object_name=name,
+                object_type=values.OBJECT_TYPE_POINT_GROUP,
+            )
     if "point_clouds" in names:
-        data.point_clouds.add(
-            collection_name="C",
-            object_name="Cloud",
-            object_type=values.OBJECT_TYPE_CLOUD,
-        )
+        for name in ("Cloud", "A", "Cloud"):
+            data.point_clouds.add(
+                collection_name="C",
+                object_name=name,
+                object_type=values.OBJECT_TYPE_CLOUD,
+            )
     if "objects" in names:
         for name in ("Z", "X", "Z"):
             data.objects.add(
@@ -620,6 +625,27 @@ def test_direct_construction_keeps_the_supplied_collections() -> None:
         assert getattr(supplied, name) is tuples[name]
     assert hash(supplied) == hash(untyped(relationship_type="Plane Fit", **tuples))
     assert supplied != listed
+
+
+def test_direct_point_pair_construction_preserves_identity_and_hash_behavior() -> None:
+    nominal = list(POINTS)
+    actual: list[PointName] = []
+    listed = PointsToPointsRelationshipAssociatedData(
+        nominal_points=nominal, actual_points=actual
+    )
+    assert listed.nominal_points is nominal
+    assert listed.actual_points is actual
+    with pytest.raises(TypeError, match="unhashable"):
+        hash(listed)
+
+    # Code written against the older annotations can supply tuples.
+    build = cast(Any, PointsToPointsRelationshipAssociatedData)
+    original = tuple(nominal)
+    legacy = build(nominal_points=original, actual_points=())
+    assert legacy.nominal_points is original
+    assert legacy.actual_points == ()
+    assert legacy != listed
+    assert hash(legacy) == hash(build(nominal_points=original, actual_points=()))
 
 
 @pytest.mark.parametrize("populated", [False, True])
