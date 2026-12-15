@@ -9,13 +9,14 @@ The package does not include SpatialAnalyzer, the SA SDK, or a license. It
 targets SpatialAnalyzer `2026.1.0529.7` exactly and Python 3.10 or later. The
 complete protocol identity is pinned in [`protocol.lock.json`](https://github.com/spatialanalyzer/briosa-py/blob/c3d37870a567e088a97ee085ca6c355a53b824bf/targets/2026.1.0529.7/protocol.lock.json).
 
-## Development Client 0.6.0 and Server 0.14.0
+## Client 0.6.0 and Server 0.14.0
 
 Upgrade both ends of the connection for the same SpatialAnalyzer release.
-This checkout builds Client 0.6.0. At installation selection and live
-discovery it requires compatibility major 4, revision 0 or later. It
-rejects Server 0.13.1 and earlier. For Servers 0.10.0 through 0.13.1,
-use the published Client 0.5.3. Each release still needs Python 3.10 or later.
+Server 0.14.0 is the matching release for Client 0.6.0. The client
+requires compatibility major 4, revision 0 or later, at installation
+selection and live discovery. It rejects Server 0.13.1 and earlier.
+For Servers 0.10.0 through 0.13.1, use Client 0.5.3. Both clients require
+Python 3.10 or later.
 
 To test `0.14.0-dev.2` locally, pass
 `BriosaServerSelection(allow_prerelease=True)` as the `server_selection`
@@ -34,6 +35,14 @@ you specify a version or an executable path.
   `allow_partial_results=True` only when your application can use the type
   and individual points without the other three lists. Check the retrieval
   rows. `None` marks an unavailable list and `()` a retrieved empty one.
+- `RelationshipAssociatedData` and `PointsToPointsRelationshipAssociatedData`
+  now declare the lists they already return. If you annotated these collections
+  as tuples, use `list` or a read-only `Sequence` instead.
+  See [Strict relationship collections are lists](#strict-relationship-collections-are-lists).
+- `get_geom_relationship_criteria_name_list`,
+  `get_objects_from_points_to_objects_map_point_list` and
+  `filter_clouds_to_vector_groups_resolve_clouds` also declare the lists they
+  already return, so the same annotation change applies.
 - Check `failure.policy_denial` on `BriosaOperationError` for caller
   restrictions. The caller's profile and risk flag are separate from
   the server's own admission decisions.
@@ -47,23 +56,16 @@ you specify a version or an executable path.
 ## Package Identity
 
 The distribution is named `briosa-2026-1-0529-7`, while application code keeps
-the stable `briosa` import package. For Server 0.13.1, install the published release.
+the stable `briosa` import package. For Server 0.14.0, install Client
+0.6.0 from PyPI in a fresh virtual environment.
 
 ```powershell
-python -m pip install briosa-2026-1-0529-7==0.5.3
+python -m pip install briosa-2026-1-0529-7==0.6.0
 ```
 
-For Server 0.14.0, build Client 0.6.0 as shown under Development and install
-the wheel from its `dist` folder into a fresh virtual environment. pip skips a
-wheel whose version is already installed, so to replace the installed package
-in an environment that already has its dependencies, run
-`python -m pip install --force-reinstall --no-deps <path-to-wheel>`.
-
-Each exact SpatialAnalyzer target will have a separate distribution name. Two
-target distributions intentionally provide the same `briosa` import package,
-so applications targeting different SA releases should use separate virtual
-environments or processes. There is no universal runtime target selector. Both
-reviewed SA targets are maintained independently in this repository.
+For Server 0.13.1, use `==0.5.3` instead. The two SpatialAnalyzer
+distributions share the `briosa` import name. Use a separate virtual
+environment for each target. There is no runtime target selector.
 
 ## Usage
 
@@ -160,7 +162,7 @@ this package's exact API.
 
 ## Reading relationship data
 
-This example uses the development client. Clients 0.5.2 and 0.5.3 support
+This example uses Client 0.6.0. Clients 0.5.2 and 0.5.3 support
 only the strict read and do not accept the new keyword argument.
 
 Server 0.14.0 reports `fixture_pending` in `validation_status` for this operation
@@ -174,7 +176,7 @@ point clouds and objects, the call raises `BriosaOperationError` with
 `OperationFailureKind.OUTPUT_RETRIEVAL_FAILURE`. Passing
 `allow_partial_results=False` keeps this behavior.
 
-The [planned Server 0.14.0 contract](https://github.com/spatialanalyzer/briosa/blob/52fa80ae90d438445c5a9d9b1d7e988d4055ec97/docs/architecture/client-library-behavioral-contract.md#opting-in-to-incomplete-relationship-data)
+The [Server 0.14.0 contract](https://github.com/spatialanalyzer/briosa/blob/52fa80ae90d438445c5a9d9b1d7e988d4055ec97/docs/architecture/client-library-behavioral-contract.md#opting-in-to-incomplete-relationship-data)
 lets you keep the relationship type and individual points when all three
 lists are unavailable. To opt in for one call, pass a `CollectionItemName`
 to a started client and set `allow_partial_results=True`.
@@ -199,6 +201,43 @@ target name on every point and refusals from all three other list getters.
 A getter fault still fails the call. MP code 4 requires complete outputs and
 keeps its usual completion and observer behavior. The client never retries
 or issues a fallback read.
+
+### Strict relationship collections are lists
+
+A strict read returns `individual_points`, `point_groups`, `point_clouds` and
+`objects` as new lists, and a retrieved empty collection is `[]`. Client 0.5.3
+returned the same lists but declared the fields as tuples. Client 0.6.0
+declares `list[PointName]` for the points and `list[CollectionObjectName]` for
+the other three. The returned values do not change, but a type checker can
+report code written against the old declarations. Libraries that read the
+annotations at runtime also see the new types.
+
+The `nominal_points` and `actual_points` fields returned by
+`get_points_to_points_relationship_associated_data` also use `list[PointName]`
+in Client 0.6.0. Client 0.5.3 also returned separate lists.
+
+`get_geom_relationship_criteria_name_list` now declares `list[str]`.
+`get_objects_from_points_to_objects_map_point_list` and
+`filter_clouds_to_vector_groups_resolve_clouds` now declare
+`list[CollectionObjectName]`. All three return a list directly, as they did
+in Client 0.5.3, which declared tuples. If you annotated one of these results
+as a tuple, make the same annotation change as for a strict collection below.
+
+- If you annotated a strict collection as a tuple, change the annotation to a
+  list, or to `Sequence` if you only read it. If you need a tuple, convert it,
+  for example with `tuple(result.objects)`.
+- If you construct `RelationshipAssociatedData` or
+  `PointsToPointsRelationshipAssociatedData` yourself, pass lists.
+  Both constructors store the supplied collections without converting them, so
+  existing code that passes tuples runs as before. A result holding tuples
+  does not compare equal to one holding lists.
+- The result is frozen, so you cannot assign its fields, but you can change the
+  lists themselves. A result holding lists cannot be hashed. `hash()` raises
+  `TypeError`, as it did for strict reads in 0.5.3. To use the data in a set or
+  as a dictionary key, build a key from tuples of the collections you need.
+
+`RelationshipAssociatedDataRead`, returned with `allow_partial_results=True`,
+still uses tuples and `None`.
 
 ## Caller restrictions
 
@@ -833,8 +872,10 @@ canonical stores, explicit search roots, and supported local layouts. It validat
 receipts and manifests, filters by exact SA target and server compatibility,
 and selects the highest compatible stable release. No internet access is needed.
 
-Client 0.6.0 selects Server 0.14.0 for this exact SA target. A path or
-version pin must meet the same compatibility checks as automatic selection.
+Client 0.6.0 uses the `0.14.0-dev.2` protocol checkpoint. It requires
+the exact SA target and compatibility major 4, revision 0 or later,
+at selection and at live discovery. Server 0.13.1 and
+earlier are rejected before launch, even with a path or version pin.
 For a prerelease, opt in and use the full version including its suffix.
 Client 0.5.3 uses the earlier `0.10.1-dev.1` protocol checkpoint and
 selects Servers 0.10.0 through 0.13.1. It rejects Server 0.14.0.
@@ -943,13 +984,16 @@ The [shared selection contract](https://github.com/spatialanalyzer/briosa/blob/m
 owns these rules and the [compatibility matrix](https://github.com/spatialanalyzer/briosa/blob/main/compatibility/matrix.json)
 distinguishes tested pairs from declared forward compatibility.
 
+In an async function with a new `BriosaClient` named `briosa`, pin the
+stable Server 0.14.0 release as follows. Close the client with
+`await briosa.aclose()` when you finish.
+
 ```python
 from briosa import BriosaServerSelection, BriosaStartOptions, discover_installations
 
-selection = BriosaServerSelection(version="0.14.0-dev.2", allow_prerelease=True)
+selection = BriosaServerSelection(version="0.14.0")
 report = discover_installations(selection)  # no process launch
 await briosa.start(BriosaStartOptions(server_selection=selection))
-
 ```
 
 Use `executable_path`, `installation_id`, `minimum_version`, `maximum_version_exclusive`,

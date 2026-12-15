@@ -597,8 +597,8 @@ class PerimeterLists:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class PointsToPointsRelationshipAssociatedData:
-    nominal_points: tuple[PointName, ...]
-    actual_points: tuple[PointName, ...]
+    nominal_points: list[PointName]
+    actual_points: list[PointName]
 
 
 @dataclass(frozen=True)
@@ -612,10 +612,10 @@ class ProjectedPointGradient:
 @dataclass(frozen=True, slots=True, kw_only=True)
 class RelationshipAssociatedData:
     relationship_type: str
-    individual_points: tuple[PointName, ...]
-    point_groups: tuple[CollectionObjectName, ...]
-    point_clouds: tuple[CollectionObjectName, ...]
-    objects: tuple[CollectionObjectName, ...]
+    individual_points: list[PointName]
+    point_groups: list[CollectionObjectName]
+    point_clouds: list[CollectionObjectName]
+    objects: list[CollectionObjectName]
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

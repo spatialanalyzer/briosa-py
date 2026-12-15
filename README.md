@@ -4,18 +4,19 @@
 
 Independent exact-target clients for the [Briosa SpatialAnalyzer bridge](https://github.com/spatialanalyzer/briosa).
 
-| SpatialAnalyzer target | Product and development guide | Development version |
+| SpatialAnalyzer target | Product guide | Client version |
 | --- | --- | --- |
 | 2024.1.0508.5 | [SA 2024](targets/2024.1.0508.5/README.md) | 0.6.0 |
 | 2026.1.0529.7 | [SA 2026](targets/2026.1.0529.7/README.md) | 0.6.0 |
 
-## Development Client 0.6.0 and Server 0.14.0
+## Client 0.6.0 and Server 0.14.0
 
 Upgrade both ends of the connection for the same SpatialAnalyzer release.
-This checkout builds Client 0.6.0. At installation selection and live
-discovery it requires compatibility major 4, revision 0 or later. It
-rejects Server 0.13.1 and earlier. For Servers 0.10.0 through 0.13.1,
-use the published Client 0.5.3. Each release still needs Python 3.10 or later.
+Server 0.14.0 is the matching release for Client 0.6.0. The client
+requires compatibility major 4, revision 0 or later, at installation
+selection and live discovery. It rejects Server 0.13.1 and earlier.
+For Servers 0.10.0 through 0.13.1, use Client 0.5.3. Both clients require
+Python 3.10 or later.
 
 To test `0.14.0-dev.2` locally, pass
 `BriosaServerSelection(allow_prerelease=True)` as the `server_selection`
@@ -34,6 +35,13 @@ you specify a version or an executable path.
   `allow_partial_results=True` only when your application can use the type
   and individual points without the other three lists. Check the retrieval
   rows. `None` marks an unavailable list and `()` a retrieved empty one.
+- `RelationshipAssociatedData` and `PointsToPointsRelationshipAssociatedData`
+  now declare the lists they already return. If you annotated these collections
+  as tuples, use `list` or a read-only `Sequence` instead.
+- `get_geom_relationship_criteria_name_list`,
+  `get_objects_from_points_to_objects_map_point_list` and, for SA 2026,
+  `filter_clouds_to_vector_groups_resolve_clouds` also declare the lists they
+  already return, so the same annotation change applies.
 - Check `failure.policy_denial` on `BriosaOperationError` for caller
   restrictions. The caller's profile and risk flag are separate from
   the server's own admission decisions.

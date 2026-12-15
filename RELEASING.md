@@ -1,7 +1,7 @@
 # Releasing PyPI clients
 
-This checkout prepares Client `0.6.0` for Server `0.14.0` on both exact
-SpatialAnalyzer targets. The development clients pin `0.14.0-dev.2`
+Client `0.6.0` targets Server `0.14.0` on both exact SpatialAnalyzer
+releases. The packages pin the `0.14.0-dev.2` protocol checkpoint
 and require compatibility major 4, revision 0 or later. Keep Client
 `0.5.3` for Servers `0.10.0` through `0.13.1`. The release checks
 require the new clients to reject `0.9.2`, `0.10.0` and `0.13.1`
