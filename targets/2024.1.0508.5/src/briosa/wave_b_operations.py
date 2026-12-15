@@ -1215,9 +1215,9 @@ class WaveBOperationsMixin(_WaveBClient):
         *,
         include_all_criteria: bool = False,
         on_mp_completion: MpCompletionObserver | None = None,
-    ) -> tuple[str, ...]:
+    ) -> list[str]:
         return cast(
-            tuple[str, ...],
+            list[str],
             await self._invoke_mp_operation(
                 "briosa.RelationshipOperations",
                 "GetGeomRelationshipCriteriaNameList",
@@ -1237,9 +1237,9 @@ class WaveBOperationsMixin(_WaveBClient):
         points: Iterable[PointName],
         *,
         on_mp_completion: MpCompletionObserver | None = None,
-    ) -> tuple[CollectionObjectName, ...]:
+    ) -> list[CollectionObjectName]:
         return cast(
-            tuple[CollectionObjectName, ...],
+            list[CollectionObjectName],
             await self._invoke_mp_operation(
                 "briosa.RelationshipOperations",
                 "GetObjectsFromPointsToObjectsMapPointList",

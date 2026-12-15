@@ -38,6 +38,10 @@ you specify a version or an executable path.
   now declare the lists they already return. If you annotated these collections
   as tuples, use `list` or a read-only `Sequence` instead.
   See [Strict relationship collections are lists](#strict-relationship-collections-are-lists).
+- `get_geom_relationship_criteria_name_list`,
+  `get_objects_from_points_to_objects_map_point_list` and
+  `filter_clouds_to_vector_groups_resolve_clouds` also declare the lists they
+  already return, so the same annotation change applies.
 - Check `failure.policy_denial` on `BriosaOperationError` for caller
   restrictions. The caller's profile and risk flag are separate from
   the server's own admission decisions.
@@ -217,6 +221,13 @@ annotations at runtime also see the new types.
 The `nominal_points` and `actual_points` fields returned by
 `get_points_to_points_relationship_associated_data` also use `list[PointName]`
 in Client 0.6.0. Client 0.5.3 also returned separate lists.
+
+`get_geom_relationship_criteria_name_list` now declares `list[str]`.
+`get_objects_from_points_to_objects_map_point_list` and
+`filter_clouds_to_vector_groups_resolve_clouds` now declare
+`list[CollectionObjectName]`. All three return a list directly, as they did
+in Client 0.5.3, which declared tuples. If you annotated one of these results
+as a tuple, make the same annotation change as for a strict collection below.
 
 - If you annotated a strict collection as a tuple, change the annotation to a
   list, or to `Sequence` if you only read it. If you need a tuple, convert it,

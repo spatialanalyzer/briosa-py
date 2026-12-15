@@ -73,6 +73,11 @@ target selector.
   Client 0.6.0. Client 0.5.3 declared tuples but returned the same lists.
   The constructors store the supplied values without converting them. An
   instance containing lists is frozen but unhashable.
+- `get_geom_relationship_criteria_name_list`,
+  `get_objects_from_points_to_objects_map_point_list` and, for SA 2026,
+  `filter_clouds_to_vector_groups_resolve_clouds` also have `list` return
+  annotations in Client 0.6.0. Client 0.5.3 declared tuples but returned the
+  same lists.
 - Reviewed scalar defaults appear directly in keyword-only signatures and are
   sent explicitly. Structured defaults are named, deeply immutable domain
   constants; callers derive modified dataclass values with

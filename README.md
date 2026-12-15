@@ -37,6 +37,10 @@ you specify a version or an executable path.
 - `RelationshipAssociatedData` and `PointsToPointsRelationshipAssociatedData`
   now declare the lists they already return. If you annotated these collections
   as tuples, use `list` or a read-only `Sequence` instead.
+- `get_geom_relationship_criteria_name_list`,
+  `get_objects_from_points_to_objects_map_point_list` and, for SA 2026,
+  `filter_clouds_to_vector_groups_resolve_clouds` also declare the lists they
+  already return, so the same annotation change applies.
 - Check `failure.policy_denial` on `BriosaOperationError` for caller
   restrictions. The caller's profile and risk flag are separate from
   the server's own admission decisions.
