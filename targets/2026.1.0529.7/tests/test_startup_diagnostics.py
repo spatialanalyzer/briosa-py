@@ -377,6 +377,7 @@ async def test_lone_file_limit_uses_the_owned_servers_effective_total(
     options = control_only(
         server_selection=b.BriosaServerSelection(
             executable_path=executable,
+            allow_prerelease=True,
             spatial_analyzer_executable_path=tmp_path / "Spatial Analyzer64.exe",
         ),
         logging=b.BriosaLoggingOptions(

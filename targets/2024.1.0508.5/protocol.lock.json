@@ -3,9 +3,9 @@
   "artifact": {
     "name": "briosa-protocol-0.14.0-dev.2-sa-2024.1.0508.5",
     "file_name": "briosa-protocol-0.14.0-dev.2-sa-2024.1.0508.5.zip",
-    "sha256": "7f9d6a70c67e2db3b510792d3f280a2bdc9758a0783e8db5839c723288fbbb99",
+    "sha256": "73cfad9a835f9439eca9c9391743502e903007dfc76fc6733e9b10c1364ed2fa",
     "briosa_version": "0.14.0-dev.2",
-    "source_revision": "59f8e695100a033901091cd6646ab07f495d9514",
+    "source_revision": "52fa80ae90d438445c5a9d9b1d7e988d4055ec97",
     "source_repository": "https://github.com/spatialanalyzer/briosa",
     "source_channel": "source_commit_bootstrap"
   },
@@ -192,7 +192,7 @@
       },
       {
         "path": "protocol_identity.py",
-        "sha256": "7e07c9c507462e9e3bf569b6f7ce2d700d7e677537fe3e97329028104d303177"
+        "sha256": "037f8a61e1807bccbcba6028cc4bb2400b8a29c30ce4d77350c4e2d63ace477c"
       },
       {
         "path": "relationship_operations_pb2.py",

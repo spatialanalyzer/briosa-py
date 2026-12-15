@@ -433,7 +433,7 @@ def application_lifecycle_failure() -> FakeRpcError:
 
 def test_protocol_identity_matches_reviewed_compatibility_artifact() -> None:
     assert ARTIFACT_NAME == "briosa-protocol-0.14.0-dev.2-sa-2026.1.0529.7"
-    assert SOURCE_REVISION == "59f8e695100a033901091cd6646ab07f495d9514"
+    assert SOURCE_REVISION == "52fa80ae90d438445c5a9d9b1d7e988d4055ec97"
     assert PROTOCOL_PACKAGE == "briosa"
     assert CLIENT_GENERATION_CONTRACT == "standard-protobuf-grpc"
     assert SPATIAL_ANALYZER_TARGET == "2026.1.0529.7"
