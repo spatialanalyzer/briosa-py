@@ -131,6 +131,7 @@ class RetiredWorkerTransport(RecordingTransport):
                     operation_outcomes_pb2.EXECUTION_DISPOSITION_STARTED_OUTCOME_UNKNOWN
                 ),
                 "operation_id": "construction_operations.delete_collection",
+                "diagnostic_code": WATCHDOG[2],
             },
         )
 
@@ -302,12 +303,13 @@ async def test_explicit_recovery_names_the_retired_generation_and_replays_nothin
     assert recovered.sdk_generation == RETIRED + 1
     assert recovered.recovery_state is SpatialAnalyzerSdkRecoveryState.NOT_REQUIRED
     assert not recovered.ready_for_mp
+    assert faulted.last_incident == recovered.last_incident
     assert recovered.last_incident == SpatialAnalyzerSdkIncident(
         sdk_generation=RETIRED,
         termination_kind=SpatialAnalyzerSdkTerminationKind.WATCHDOG_TERMINATED,
         execution_disposition=ExecutionDisposition.STARTED_OUTCOME_UNKNOWN,
         operation_id="construction_operations.delete_collection",
-        diagnostic_code=None,
+        diagnostic_code=code,
     )
     assert interrupted.completion_unknown is True
     assert interrupted.reconciliation_required is True
