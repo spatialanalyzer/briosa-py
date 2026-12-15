@@ -1,7 +1,9 @@
 """Serialized GetRelationshipAssociatedData calls through the public client."""
 
 from collections.abc import AsyncIterator
-from typing import Any, cast
+from dataclasses import FrozenInstanceError
+from types import UnionType
+from typing import Any, cast, get_args, get_origin, get_type_hints
 
 import grpc
 import pytest
@@ -13,13 +15,16 @@ from briosa import (
     BriosaOperationError,
     BriosaProtocolError,
     CollectionItemName,
+    CollectionObjectName,
     ExecutionDisposition,
     ItemType,
     MpCompletion,
     MpExecutionState,
+    ObjectType,
     OperationFailureKind,
     OutputRetrievalDetails,
     OutputRetrievalState,
+    PointName,
     RelationshipAssociatedData,
     RelationshipAssociatedDataRead,
     ReplayGuidance,
@@ -413,3 +418,205 @@ async def test_reject_unreviewed_refusals(
     with pytest.raises(BriosaProtocolError):
         await client.get_relationship_associated_data(NAME, allow_partial_results=True)
     assert flags(transport) == [True]
+
+
+POINTS = [
+    PointName(collection_name="C", group_name="G", target_name=target)
+    for target in ("B", "A", "B")
+]
+GROUPS = [
+    CollectionObjectName(
+        collection_name="C", object_name="G", object_type=ObjectType.POINT_GROUP
+    )
+]
+CLOUDS = [
+    CollectionObjectName(
+        collection_name="C", object_name="Cloud", object_type=ObjectType.CLOUD
+    )
+]
+OBJECTS = [
+    CollectionObjectName(
+        collection_name="C", object_name=name, object_type=ObjectType.PLANE
+    )
+    for name in ("Z", "X", "Z")
+]
+COLLECTIONS = FIELDS[1:]
+EXPECTED: dict[str, list[Any]] = dict(
+    zip(COLLECTIONS, (POINTS, GROUPS, CLOUDS, OBJECTS), strict=True)
+)
+
+
+def reply_with(*names: str) -> wire.GetRelationshipAssociatedDataResult:
+    """Answer with only the named collections populated."""
+    response = reply()
+    data = response.associated_data
+    if "individual_points" not in names:
+        data.ClearField("individual_points")
+    if "point_groups" in names:
+        data.point_groups.add(
+            collection_name="C",
+            object_name="G",
+            object_type=values.OBJECT_TYPE_POINT_GROUP,
+        )
+    if "point_clouds" in names:
+        data.point_clouds.add(
+            collection_name="C",
+            object_name="Cloud",
+            object_type=values.OBJECT_TYPE_CLOUD,
+        )
+    if "objects" in names:
+        for name in ("Z", "X", "Z"):
+            data.objects.add(
+                collection_name="C",
+                object_name=name,
+                object_type=values.OBJECT_TYPE_PLANE,
+            )
+    return response
+
+
+def matches_hint(value: object, hint: object) -> bool:
+    """Check the exact container, unlike the looser response mapping check."""
+    if get_origin(hint) is UnionType:
+        return any(matches_hint(value, option) for option in get_args(hint))
+    return type(value) is (get_origin(hint) or hint)
+
+
+@pytest.mark.parametrize(
+    "populated", [(), *((name,) for name in COLLECTIONS), COLLECTIONS]
+)
+async def test_returned_collections_match_their_declared_types(
+    session: tuple[BriosaClient, RecordingTransport],
+    populated: tuple[str, ...],
+) -> None:
+    client, transport = session
+    for _ in range(4):
+        queue(transport, reply_with(*populated))
+    strict = [
+        await client.get_relationship_associated_data(NAME),
+        await client.get_relationship_associated_data(NAME, allow_partial_results=None),
+        await client.get_relationship_associated_data(
+            NAME, allow_partial_results=False
+        ),
+    ]
+    opted_in = await client.get_relationship_associated_data(
+        NAME, allow_partial_results=True
+    )
+    # One request each. No call replays or falls back to another read.
+    assert flags(transport) == [None, None, False, True]
+
+    for name in COLLECTIONS:
+        expected = EXPECTED[name] if name in populated else []
+        for result in strict:
+            assert type(result) is RelationshipAssociatedData
+            assert type(getattr(result, name)) is list
+            assert getattr(result, name) == expected
+        assert type(getattr(opted_in, name)) is tuple
+        assert getattr(opted_in, name) == tuple(expected)
+    fresh = [getattr(result, name) for result in strict for name in COLLECTIONS]
+    assert len({id(collection) for collection in fresh}) == len(fresh)
+
+    for returned in (strict[0], opted_in):
+        hints = get_type_hints(type(returned))
+        wrong = [
+            name
+            for name in COLLECTIONS
+            if not matches_hint(getattr(returned, name), hints[name])
+        ]
+        assert wrong == []
+
+
+def test_strict_and_opted_in_results_declare_different_collections() -> None:
+    assert get_type_hints(RelationshipAssociatedData) == {
+        "relationship_type": str,
+        "individual_points": list[PointName],
+        "point_groups": list[CollectionObjectName],
+        "point_clouds": list[CollectionObjectName],
+        "objects": list[CollectionObjectName],
+    }
+    assert get_type_hints(RelationshipAssociatedDataRead) == {
+        "relationship_type": str,
+        "individual_points": tuple[PointName, ...],
+        "point_groups": tuple[CollectionObjectName, ...] | None,
+        "point_clouds": tuple[CollectionObjectName, ...] | None,
+        "objects": tuple[CollectionObjectName, ...] | None,
+        "output_retrievals": tuple[OutputRetrievalDetails, ...],
+    }
+
+
+async def test_typed_callers_use_strict_collections_as_lists(
+    session: tuple[BriosaClient, RecordingTransport],
+) -> None:
+    """Mypy checks this consumer. Lists are invariant, so each type is exact."""
+    client, transport = session
+    queue(transport, reply_with(*COLLECTIONS))
+    result = await client.get_relationship_associated_data(NAME)
+    points: list[PointName] = result.individual_points
+    groups: list[CollectionObjectName] = result.point_groups
+    clouds: list[CollectionObjectName] = result.point_clouds
+    objects: list[CollectionObjectName] = result.objects
+
+    points.sort(key=lambda point: point.target_name or "")
+    groups.extend(clouds)
+    clouds.clear()
+    objects.append(GROUPS[0])
+    assert [point.target_name for point in result.individual_points] == ["A", "B", "B"]
+    assert result.point_groups == GROUPS + CLOUDS
+    assert result.point_clouds == []
+    assert result.objects == [*OBJECTS, GROUPS[0]]
+
+    # Callers that need a tuple convert. Mypy now rejects the old assumption.
+    converted: tuple[CollectionObjectName, ...] = tuple(result.objects)
+    assumed: tuple[CollectionObjectName, ...] = result.objects  # type: ignore[assignment]
+    assert converted == tuple(assumed)
+
+    # Freezing covers the fields, not the lists, so the result has no hash.
+    with pytest.raises(FrozenInstanceError):
+        result.objects = []  # type: ignore[misc]
+    with pytest.raises(TypeError, match="unhashable"):
+        hash(result)
+    assert flags(transport) == [None]
+
+
+async def test_typed_callers_keep_tuples_from_opted_in_reads(
+    session: tuple[BriosaClient, RecordingTransport],
+) -> None:
+    client, transport = session
+    queue(transport, reply_with(*COLLECTIONS))
+    queue(transport, reply(refused=True))
+    complete = await client.get_relationship_associated_data(
+        NAME, allow_partial_results=True
+    )
+    partial = await client.get_relationship_associated_data(
+        NAME, allow_partial_results=True
+    )
+    points: tuple[PointName, ...] = partial.individual_points
+    groups: tuple[CollectionObjectName, ...] | None = partial.point_groups
+    assert points == complete.individual_points == tuple(POINTS)
+    assert complete.point_groups == tuple(GROUPS)
+    assert groups is partial.point_clouds is partial.objects is None
+    assert len({complete, partial}) == 2
+    assert flags(transport) == [True, True]
+
+
+def test_direct_construction_keeps_the_supplied_collections() -> None:
+    listed = RelationshipAssociatedData(
+        relationship_type="Plane Fit",
+        individual_points=POINTS,
+        point_groups=GROUPS,
+        point_clouds=CLOUDS,
+        objects=OBJECTS,
+    )
+    for name in COLLECTIONS:
+        assert getattr(listed, name) is EXPECTED[name]
+    with pytest.raises(TypeError, match="unhashable"):
+        hash(listed)
+
+    # Mypy rejects tuples here, but the constructor still neither checks nor
+    # converts them, so existing callers keep their values and their hash.
+    untyped = cast(Any, RelationshipAssociatedData)
+    tuples = {name: tuple(EXPECTED[name]) for name in COLLECTIONS}
+    supplied = untyped(relationship_type="Plane Fit", **tuples)
+    for name in COLLECTIONS:
+        assert getattr(supplied, name) is tuples[name]
+    assert hash(supplied) == hash(untyped(relationship_type="Plane Fit", **tuples))
+    assert supplied != listed

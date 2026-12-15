@@ -34,6 +34,9 @@ you specify a version or an executable path.
   `allow_partial_results=True` only when your application can use the type
   and individual points without the other three lists. Check the retrieval
   rows. `None` marks an unavailable list and `()` a retrieved empty one.
+- `RelationshipAssociatedData` now declares lists instead of tuples, matching
+  what strict reads already returned. Type checkers can report code that assumed
+  tuples. See [Strict relationship collections are lists](#strict-relationship-collections-are-lists).
 - Check `failure.policy_denial` on `BriosaOperationError` for caller
   restrictions. The caller's profile and risk flag are separate from
   the server's own admission decisions.
@@ -199,6 +202,31 @@ target name on every point and refusals from all three other list getters.
 A getter fault still fails the call. MP code 4 requires complete outputs and
 keeps its usual completion and observer behavior. The client never retries
 or issues a fallback read.
+
+### Strict relationship collections are lists
+
+A strict read returns `individual_points`, `point_groups`, `point_clouds` and
+`objects` as new lists, and a retrieved empty collection is `[]`. Client 0.5.3
+returned the same lists but declared the fields as tuples. Client 0.6.0
+declares `list[PointName]` for the points and `list[CollectionObjectName]` for
+the other three. The returned values do not change, but a type checker can
+report code written against the old declarations. Libraries that read the
+annotations at runtime also see the new types.
+
+- If you annotated a strict collection as a tuple, change the annotation to a
+  list, or to `Sequence` if you only read it. If you need a tuple, convert it,
+  for example with `tuple(result.objects)`.
+- If you construct `RelationshipAssociatedData` yourself, such as in a test,
+  pass lists. The constructor still stores whatever collection it is given, so
+  existing code that passes tuples runs as before. A result holding tuples
+  does not compare equal to one holding lists.
+- The result is frozen, so you cannot assign its fields, but you can change the
+  lists themselves. A result holding lists cannot be hashed. `hash()` raises
+  `TypeError`, as it did for strict reads in 0.5.3. To use the data in a set or
+  as a dictionary key, build a key from tuples of the collections you need.
+
+`RelationshipAssociatedDataRead`, returned with `allow_partial_results=True`,
+still uses tuples and `None`.
 
 ## Caller restrictions
 

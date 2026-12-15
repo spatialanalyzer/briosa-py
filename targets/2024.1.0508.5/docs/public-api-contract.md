@@ -66,6 +66,12 @@ target selector.
   `RelationshipAssociatedDataRead` uses tuples for retrieved collections.
   A retrieved empty collection is `()`. A refused point group, point cloud
   or object list is `None`. Check `output_retrievals` for the five outcomes.
+- `RelationshipAssociatedData` declares its four collections as `list`, the type
+  the strict read returns. Client 0.5.3 also returned lists but declared tuples.
+  Client 0.6.0 corrects the annotations and leaves the returned values unchanged.
+  The constructor stores the collections it is given without checking or
+  converting them. An instance that holds lists is frozen but unhashable. See the
+  [migration notes](../README.md#strict-relationship-collections-are-lists).
 - Reviewed scalar defaults appear directly in keyword-only signatures and are
   sent explicitly. Structured defaults are named, deeply immutable domain
   constants; callers derive modified dataclass values with
