@@ -180,7 +180,7 @@ class RecordingTransport:
             ),
             ready_for_mp=True,
             target_isolation_mode=discovery_pb2.TARGET_ISOLATION_MODE_SINGLE_TENANT,
-            compatibility=discovery_pb2.CompatibilityContract(major=3),
+            compatibility=discovery_pb2.CompatibilityContract(major=4),
         )
 
     async def get_application_state(

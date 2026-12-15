@@ -44,12 +44,12 @@ def server_info(
 ) -> discovery_pb2.GetServerInfoResponse:
     server = discovery_pb2.GetServerInfoResponse(
         version=version_coordinates_pb2.VersionCoordinates(
-            briosa_version="0.10.1",
+            briosa_version="0.14.1",
             source_revision="a" * 40,
             protocol_package="briosa",
             spatial_analyzer_target=SPATIAL_ANALYZER_TARGET,
         ),
-        compatibility=discovery_pb2.CompatibilityContract(major=3, revision=1),
+        compatibility=discovery_pb2.CompatibilityContract(major=4, revision=1),
         target_isolation_mode=discovery_pb2.TARGET_ISOLATION_MODE_SINGLE_TENANT,
         configured_spatial_analyzer_interaction_mode=mode,  # type: ignore[arg-type]
     )
@@ -70,10 +70,10 @@ def mapped(server: discovery_pb2.GetServerInfoResponse) -> BriosaLifecycleBounds
     return bounds
 
 
-def test_server_0_10_0_publishes_no_bounds_and_no_mode() -> None:
+def test_missing_bounds_and_mode_are_preserved() -> None:
     server = server_info()
     server.compatibility.revision = 0
-    server.version.briosa_version = "0.10.0"
+    server.version.briosa_version = "0.14.0"
     snapshot = map_snapshot(server, capabilities())
     assert snapshot.lifecycle_bounds is None
     assert (

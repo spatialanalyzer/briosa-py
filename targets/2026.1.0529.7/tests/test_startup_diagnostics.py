@@ -98,7 +98,7 @@ def test_elevated_machine_discovery_accounts_for_each_exclusion(
         if policies[path] == "invalid":
             raise ValueError("broken receipt")
         return replace(
-            candidate(path.parent.parent.name, "0.13.0", 3),
+            candidate(path.parent.parent.name, "0.14.0", 0),
             executable_path=path,
             scope=scope,
         )
@@ -135,7 +135,7 @@ def test_path_pin_refusal_explains_how_to_pin_a_store_installation(
     def read(executable: Path, scope: Scope) -> b.BriosaInstallation:
         assert scope == "portable"
         return replace(
-            candidate("example", "0.13.0", 3), executable_path=executable, scope=scope
+            candidate("example", "0.14.0", 0), executable_path=executable, scope=scope
         )
 
     monkeypatch.setattr(discovery, "read_installation", read)
@@ -239,7 +239,7 @@ async def test_owned_process_exit_is_classified_without_echoing_values(
             )
             await child.wait()
             return _SubprocessServer(
-                child, "in-memory", candidate("private", "0.13.0", 3)
+                child, "in-memory", candidate("private", "0.14.0", 0)
             )
 
     client = b.BriosaClient(
@@ -277,7 +277,7 @@ async def test_silent_endpoint_does_not_mask_owned_process_exit(
         creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
     )
     owned = _SubprocessServer(
-        child, f"127.0.0.1:{port}", candidate("private", "0.13.0", 3)
+        child, f"127.0.0.1:{port}", candidate("private", "0.14.0", 0)
     )
 
     class Launcher:

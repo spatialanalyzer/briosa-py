@@ -56,10 +56,8 @@ WORKING_DIRECTORY_OPERATION = "file_operations.get_working_directory"
 INTERRUPTED_CONNECT_DEADLINE = 1.0
 DETACHED_CONNECT_READINESS_LIMIT = 20.0
 _Error = TypeVar("_Error", bound=BaseException)
-# Servers that declare compatibility revision 1 or later (Server 0.10.1 and
-# later) publish lifecycle bounds, typed denial detail, and request options, and
-# clients from 0.5.1 expose them.
-FIRST_DESCRIBING_REVISION = 1
+# Lifecycle bounds, typed denials and request options first appeared in 3.1.
+# They are present from 4.0 onwards. Clients from 0.5.1 expose them.
 FIRST_DESCRIBING_CLIENT = (0, 5, 1)
 # Filled in by _main from the contract and the installed client distribution.
 _SURFACE: dict[str, bool] = {}
@@ -93,18 +91,22 @@ def _release(version: str) -> tuple[int, ...]:
     return tuple(int(part) for part in core.split("."))
 
 
-def _server_declared_revision() -> int:
-    """The compatibility revision the selected server's manifest declares."""
+def _server_describes_additions() -> bool:
+    """Use the selected manifest independently of the response under test."""
     manifest_path = Path(os.environ["BRIOSA_SERVER_PATH"]).parent / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     compatibility = (
         manifest.get("compatibility") if isinstance(manifest, dict) else None
     )
-    revision = (
-        compatibility.get("revision") if isinstance(compatibility, dict) else None
-    )
-    _require(type(revision) is int, "The server manifest declares no revision.")
-    return cast(int, revision)
+    if not isinstance(compatibility, dict):
+        raise AssertionError("The server manifest declares no compatibility.")
+    major = compatibility.get("major")
+    revision = compatibility.get("revision")
+    if type(major) is not int or major not in (3, 4):
+        raise AssertionError("Unexpected server compatibility major.")
+    if type(revision) is not int or revision < 0:
+        raise AssertionError("The server manifest declares no valid revision.")
+    return major == 4 or revision >= 1
 
 
 def _client_release(target: str) -> tuple[int, ...]:
@@ -292,7 +294,7 @@ def _assert_lifecycle_bounds(snapshot: Any) -> None:
     if not _expects_new_values():
         _require(
             bounds is None and mode.name == "UNKNOWN",
-            "A server declaring revision 0 reported lifecycle bounds or a mode.",
+            "A 3.0 server reported lifecycle bounds or a mode.",
         )
         return
     _require(
@@ -302,11 +304,11 @@ def _assert_lifecycle_bounds(snapshot: Any) -> None:
         and bounds.start_sdk is not None
         and bounds.launch_spatial_analyzer is not None
         and bounds.connect_spatial_analyzer is not None,
-        "A server declaring revision 1 did not publish its startup allowances.",
+        "The server did not publish its startup allowances.",
     )
     _require(
         mode.name != "UNKNOWN",
-        "A server declaring revision 1 did not report its configured mode.",
+        "The server did not report its configured mode.",
     )
 
 
@@ -421,7 +423,7 @@ def _assert_denial_detail(snapshot: Any, capability: Any, failure: Any) -> None:
             and capability.policy_denial is None
             and capability.request_options is None
             and all(item.request_options is None for item in snapshot.operations),
-            "A server declaring revision 0 reported denial detail or request options.",
+            "A 3.0 server reported denial detail or request options.",
         )
         return
     for detail, where in (
@@ -439,7 +441,7 @@ def _assert_denial_detail(snapshot: Any, capability: Any, failure: Any) -> None:
     _require(
         capability.request_options is not None
         and all(item.request_options is not None for item in snapshot.operations),
-        "A server declaring revision 1 did not describe request options.",
+        "The server did not describe request options.",
     )
 
 
@@ -772,13 +774,12 @@ async def _main() -> int:
         contract.get("contract_id") == CONTRACT_ID,
         "The fixture received an unsupported conformance contract.",
     )
-    # What to expect comes from declarations, never from version labels: the
-    # installed client's version, and the revision the server's manifest
-    # declares beside BRIOSA_SERVER_PATH. A rejection run never reaches them.
+    # Check the installed client and the server manifest beside BRIOSA_SERVER_PATH.
+    # Rejection runs never launch the server or exercise these additions.
     target = cast(str, contract.get("spatial_analyzer_target"))
     _SURFACE["client"] = _client_release(target) >= FIRST_DESCRIBING_CLIENT
     if os.environ.get("BRIOSA_CONFORMANCE_EXPECT_INCOMPATIBLE") != "1":
-        _SURFACE["server"] = _server_declared_revision() >= FIRST_DESCRIBING_REVISION
+        _SURFACE["server"] = _server_describes_additions()
     # A scenario is in "scenarios" or, run only on request, "optional_scenarios".
     definitions = [
         *cast(list[dict[str, Any]], contract.get("scenarios", [])),

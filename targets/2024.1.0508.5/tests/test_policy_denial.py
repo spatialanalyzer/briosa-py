@@ -127,7 +127,7 @@ def test_a_flag_name_the_client_does_not_know_is_unknown(name: str) -> None:
     assert risk_flag_from_name(name) is OperationRiskFlag.UNKNOWN
 
 
-def test_server_0_10_0_failure_has_no_denial_detail() -> None:
+def test_failure_without_denial_detail() -> None:
     mapped = operation_error(grpc.StatusCode.PERMISSION_DENIED, denied_call())
     assert mapped.status_code is RpcStatusCode.PERMISSION_DENIED
     assert mapped.failure.kind is OperationFailureKind.POLICY_DENIED
@@ -417,7 +417,7 @@ def mapped_capability(
     return mapped
 
 
-def test_server_0_10_0_does_not_describe_request_options_or_denials() -> None:
+def test_absent_request_options_and_denials_stay_absent() -> None:
     mapped = mapped_capability(capability())
     assert mapped.request_options is None
     assert mapped.policy_denial is None

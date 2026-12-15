@@ -510,7 +510,7 @@ def snapshot(
         ),
         ready_for_mp=ready,
         target_isolation_mode=discovery_pb2.TARGET_ISOLATION_MODE_SINGLE_TENANT,
-        compatibility=discovery_pb2.CompatibilityContract(major=3, revision=revision),
+        compatibility=discovery_pb2.CompatibilityContract(major=4, revision=revision),
     )
     if bounds is not None:
         server.lifecycle_bounds.CopyFrom(bounds)
@@ -661,7 +661,7 @@ SERVER_0_10_1_DEFAULTS = bounds(
 )
 
 
-def test_server_0_10_0_keeps_the_fixed_two_minute_budget() -> None:
+def test_missing_bounds_keeps_the_fixed_two_minute_budget() -> None:
     elapsed, calls = expiry(published=None, revision=0)
     assert elapsed == 120.0
     assert calls == ["snapshot", "start-sdk", "launch-sa", "connect-sdk"]
@@ -923,7 +923,7 @@ def test_no_later_phase_starts_after_the_budget_ran_out(
     assert calls == sent
 
 
-def test_server_0_10_0_late_discovery_behaves_as_0_5_0() -> None:
+def test_missing_bounds_late_discovery_behaves_as_0_5_0() -> None:
     # Client 0.5.0 sent the next phases before its timer ran; the published
     # 0.5.0 wheel does the same, so this path is unchanged.
     calls, _ = late(published=None, revision=0, to=120.001)
@@ -1142,7 +1142,7 @@ def test_real_loop_blocked_discovery_submits_no_phase_after_expiry() -> None:
 
     # A server that publishes bounds: no phase after the budget ran out.
     assert asyncio.run(body(bounds(startup_with_launch=300_000))) == ["snapshot"]
-    # Server 0.10.0: as client 0.5.0, the next phase is sent before the timer runs.
+    # Without bounds, as in client 0.5.0, the next phase is sent before the timer runs.
     assert asyncio.run(body(None))[:2] == ["snapshot", "start-sdk"]
 
 
@@ -1151,7 +1151,7 @@ def test_real_loop_blocked_discovery_submits_no_phase_after_expiry() -> None:
 # A server that publishes lifecycle bounds guards the startup: the client reads
 # the clock and the startup task's cancellation before it takes ownership of the
 # session, before each request it hands to the transport and before it reports
-# success. Against Server 0.10.0 the same sequences run as client 0.5.0's did.
+# success. Without bounds the same sequences run as client 0.5.0's did.
 
 EMPTY = bounds()
 
@@ -1266,7 +1266,7 @@ def test_no_request_follows_one_that_returns_after_the_deadline(
     assert invocations == 0
 
 
-def test_server_0_10_0_continues_after_a_late_reply_as_0_5_0() -> None:
+def test_missing_bounds_continues_after_a_late_reply_as_0_5_0() -> None:
     async def body(loop: VirtualClockLoop) -> list[str]:
         fake = GuardedTransport(
             loop,
@@ -1318,7 +1318,7 @@ def test_real_loop_final_request_blocking_past_the_budget_is_a_timeout() -> None
     assert not asyncio.run(body())
 
 
-@pytest.mark.parametrize("published", [EMPTY, None], ids=["guarded", "0.10.0"])
+@pytest.mark.parametrize("published", [EMPTY, None], ids=["guarded", "without-bounds"])
 def test_a_lock_released_after_the_deadline_never_takes_ownership(
     published: discovery_pb2.LifecycleBounds | None,
 ) -> None:
@@ -1467,7 +1467,7 @@ def cancel_start(client: BriosaClient) -> None:
     task.cancel()
 
 
-@pytest.mark.parametrize("published", [EMPTY, None], ids=["guarded", "0.10.0"])
+@pytest.mark.parametrize("published", [EMPTY, None], ids=["guarded", "without-bounds"])
 def test_a_cancellation_queued_before_discovery_resumes(
     published: discovery_pb2.LifecycleBounds | None,
 ) -> None:
@@ -1503,7 +1503,7 @@ def test_a_cancellation_queued_before_discovery_resumes(
 
 
 @pytest.mark.parametrize("effect", ["cancel", "clock"])
-@pytest.mark.parametrize("published", [EMPTY, None], ids=["guarded", "0.10.0"])
+@pytest.mark.parametrize("published", [EMPTY, None], ids=["guarded", "without-bounds"])
 def test_reading_the_launch_options_cannot_act_after_the_last_check(
     published: discovery_pb2.LifecycleBounds | None, effect: str
 ) -> None:
@@ -1934,7 +1934,7 @@ def test_a_launch_request_is_built_before_the_last_check(pure_python: bool) -> N
     assert not any(call.startswith("LaunchSpatialAnalyzer") for call in flag["calls"])
 
 
-@pytest.mark.parametrize("published", [EMPTY, None], ids=["guarded", "0.10.0"])
+@pytest.mark.parametrize("published", [EMPTY, None], ids=["guarded", "without-bounds"])
 def test_cancelling_the_running_task_from_a_launch_options_getter(
     published: discovery_pb2.LifecycleBounds | None,
 ) -> None:
@@ -2087,7 +2087,12 @@ def test_any_registration_failure_keeps_the_bootstrap_deadline(
         (bounds(startup_with_launch=160_000), 181.0, None),
         (None, 0.0, None),
     ],
-    ids=["guarded-before", "guarded-before-a-queued-expiry", "guarded-after", "0.10.0"],
+    ids=[
+        "guarded-before",
+        "guarded-before-a-queued-expiry",
+        "guarded-after",
+        "without-bounds",
+    ],
 )
 def test_a_phase_timeout_is_a_startup_timeout_only_once_the_budget_ran_out(
     published: discovery_pb2.LifecycleBounds | None,
@@ -2125,7 +2130,7 @@ def test_a_phase_timeout_is_a_startup_timeout_only_once_the_budget_ran_out(
         # Before the adopted 180 s deadline the phase keeps its own error.
         assert error is raised
     else:
-        # After the deadline, and against Server 0.10.0 as with client 0.5.0,
+        # After the deadline, and without bounds as with client 0.5.0,
         # it is a startup timeout caused by the phase's TimeoutError.
         assert isinstance(error, BriosaStartupError)
         assert error.diagnostic_code == "startup-timeout"

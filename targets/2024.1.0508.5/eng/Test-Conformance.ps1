@@ -13,7 +13,7 @@ param(
 
     [switch]$ExpectIncompatible,
 
-    [ValidateRange(1, 1000)][int]$RequiredContractMajor = 3,
+    [ValidateRange(1, 1000)][int]$RequiredContractMajor = 4,
 
     # Longer than the 180 s an omitted startup budget can reach against a
     # conformance server, which sets a 30 s worker start bound.

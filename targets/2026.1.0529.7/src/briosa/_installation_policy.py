@@ -16,9 +16,8 @@ from briosa.protocol_identity import (
 LEGACY_VERSION = "0.6.1"
 LEGACY_REVISION = "32a3b56ba4ae31ea5ec6ec3b2aa051eb61c866aa"
 
-# The lowest server revision this client accepts, in installation selection and
-# in live discovery alike. The pinned protocol declares revision 3. Server
-# 0.10.0 (revision 0) remains eligible for calls that predate newer features.
+# The imported major and this floor apply to selection and live discovery.
+# Server 0.14.0 starts at 4.0. Live metadata must match the selected manifest.
 MINIMUM_COMPATIBILITY_REVISION = 0
 
 

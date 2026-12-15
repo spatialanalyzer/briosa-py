@@ -147,12 +147,12 @@ def snapshot() -> tuple[Any, Any]:
     return (
         discovery_pb2.GetServerInfoResponse(
             version=version_coordinates_pb2.VersionCoordinates(
-                briosa_version="0.10.0",
+                briosa_version="0.14.0",
                 source_revision="a" * 40,
                 protocol_package="briosa",
                 spatial_analyzer_target=SPATIAL_ANALYZER_TARGET,
             ),
-            compatibility=discovery_pb2.CompatibilityContract(major=3),
+            compatibility=discovery_pb2.CompatibilityContract(major=4),
             target_isolation_mode=discovery_pb2.TARGET_ISOLATION_MODE_SINGLE_TENANT,
         ),
         discovery_pb2.ListCapabilitiesResponse(
@@ -168,11 +168,11 @@ def test_contract_compatibility_and_selected_identity_are_separate() -> None:
     installation = BriosaInstallation(
         "id",
         Path("path"),
-        "0.10.0",
+        "0.14.0",
         "a" * 40,
         SPATIAL_ANALYZER_TARGET,
         "win-x64",
-        3,
+        4,
         0,
         "hash",
         "user",
@@ -182,7 +182,7 @@ def test_contract_compatibility_and_selected_identity_are_separate() -> None:
     _validate_compatibility(server, capabilities)
     with pytest.raises(BriosaCompatibilityError):
         validate_installation(server, installation)
-    for previous_major in (1, 2):
+    for previous_major in (1, 2, 3):
         server.compatibility.major = previous_major
         with pytest.raises(BriosaCompatibilityError):
             _validate_compatibility(server, capabilities)
@@ -202,7 +202,9 @@ def test_missing_contract_is_rejected_including_legacy_build() -> None:
         _validate_compatibility(server, capabilities)
 
 
-def candidate(identifier: str, version: str, revision: int) -> BriosaInstallation:
+def candidate(
+    identifier: str, version: str, revision: int, major: int = 4
+) -> BriosaInstallation:
     return BriosaInstallation(
         identifier,
         Path(f"C:/Briosa/{identifier}/Briosa.Server.exe"),
@@ -210,35 +212,54 @@ def candidate(identifier: str, version: str, revision: int) -> BriosaInstallatio
         "a" * 40,
         SPATIAL_ANALYZER_TARGET,
         "win-x64",
-        3,
+        major,
         revision,
         "b" * 64,
         "user",
     )
 
 
-@pytest.mark.parametrize(("version", "revision"), [("0.10.0", 0), ("0.10.1", 1)])
-def test_selection_accepts_server_0_10_0_and_0_10_1(
-    version: str, revision: int
-) -> None:
-    # The pinned protocol declares revision 3, but the client's minimum is 0.
+@pytest.mark.parametrize(("version", "revision"), [("0.14.0", 0), ("0.14.1", 1)])
+def test_selection_accepts_revision_zero_and_one(version: str, revision: int) -> None:
     only = candidate("only", version, revision)
     assert select_installation((only,), BriosaServerSelection()) == (only, None)
 
 
+@pytest.mark.parametrize(
+    ("version", "revision"), [("0.10.0", 0), ("0.10.1", 1), ("0.13.1", 3)]
+)
+def test_previous_major_fails_selection_and_live_discovery(
+    version: str, revision: int
+) -> None:
+    previous = candidate("previous", version, revision, major=3)
+    current = candidate("current", "0.14.0", 0)
+    choices = (previous, current)
+    assert select_installation(choices, BriosaServerSelection()) == (current, None)
+    assert select_installation(choices, BriosaServerSelection(version=version)) == (
+        None,
+        "server-installation-incompatible",
+    )
+    server, capabilities = snapshot()
+    server.version.briosa_version = version
+    server.compatibility.major = 3
+    server.compatibility.revision = revision
+    with pytest.raises(BriosaCompatibilityError, match="server-contract-incompatible"):
+        _validate_compatibility(server, capabilities)
+
+
 def test_selection_keeps_choosing_by_version_across_revisions() -> None:
-    older = candidate("older", "0.10.0", 0)
-    newer = candidate("newer", "0.10.1", 1)
+    older = candidate("older", "0.14.0", 0)
+    newer = candidate("newer", "0.14.1", 1)
     assert select_installation((older, newer), BriosaServerSelection()) == (
         newer,
         None,
     )
     assert select_installation(
-        (older, newer), BriosaServerSelection(maximum_version_exclusive="0.10.1")
+        (older, newer), BriosaServerSelection(maximum_version_exclusive="0.14.1")
     ) == (older, None)
 
 
-@pytest.mark.parametrize(("version", "revision"), [("0.10.0", 0), ("0.10.1", 1)])
+@pytest.mark.parametrize(("version", "revision"), [("0.14.0", 0), ("0.14.1", 1)])
 def test_live_discovery_accepts_revision_zero_and_one_and_matches_the_manifest(
     version: str, revision: int
 ) -> None:
