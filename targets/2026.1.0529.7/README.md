@@ -85,10 +85,15 @@ change:
 | `delete_sa_report_template` | `report_template_name` | `SA_REPORT_TEMPLATE` |
 | `generate_update_templated_report` | `report_template` | `SA_REPORT_TEMPLATE` |
 | `show_hide_relationship_watch` | `relationship_name` | `RELATIONSHIP` |
-| `show_hide_relationship_watch` | `relationship_watch_window_properties` | The item's own type |
+| `show_hide_relationship_watch` | `relationship_watch_window_properties` | `ANY` |
 | `instrument_operations.locate_instrument_best_fit_nominal_geometry` | `geometry_relationships` | `RELATIONSHIP` |
 | 44 other relationship methods, all except those below | `relationship_name` | `RELATIONSHIP` |
 | 23 methods on `robot_calibration_appliance_node_operations`, all except those below | `calibration_appliance_node`, `calibration_appliance_node_to_add`, `calibration_appliance_node_to_delete` | `CALIBRATION_APPLIANCE_NODE` |
+
+For `show_hide_relationship_watch`, use `ItemType.RELATIONSHIP` for
+`relationship_name`. This target defines no item type for the watch window.
+For `relationship_watch_window_properties`, use `ItemType.ANY` or omit
+`item_type`. The server sends `Any` in both cases.
 
 These inputs keep `CollectionObjectName`, because the review of the MP
 arguments did not confirm them as items:
