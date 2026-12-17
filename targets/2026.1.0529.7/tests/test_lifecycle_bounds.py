@@ -72,7 +72,6 @@ def mapped(server: discovery_pb2.GetServerInfoResponse) -> BriosaLifecycleBounds
 
 def test_missing_bounds_and_mode_are_preserved() -> None:
     server = server_info()
-    server.compatibility.revision = 0
     server.version.briosa_version = "0.14.0"
     snapshot = map_snapshot(server, capabilities())
     assert snapshot.lifecycle_bounds is None

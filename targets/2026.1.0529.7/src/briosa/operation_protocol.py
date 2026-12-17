@@ -84,6 +84,125 @@ _RESULT_FIELD_NAMES = {
     },
 }
 
+# Compatibility 4.1 names these inputs as items. The generated requests keep the
+# 4.0 object field beside each item field for older callers. Never send one.
+# Other operations still use some of these names, so each entry lists its RPCs.
+_LEGACY_OBJECT_INPUTS = {
+    "requested_tcp_fixture": frozenset({"ConstructTcpFixture"}),
+    "tcp_fixture": frozenset(
+        {
+            "AddNominalPointToTcpFixture",
+            "CalculateTcpFixtureUncertainties",
+            "GetLastSolvedTcpFixtureUncertaintyCovarianceMatrix",
+        }
+    ),
+    "dimension_name": frozenset({"DeleteDimension", "GetDimensionValue"}),
+    "event_name": frozenset({"DeleteEvent"}),
+    "original_event_name": frozenset({"RenameEvent"}),
+    "new_event_name": frozenset({"RenameEvent"}),
+    "scale_bar_name": frozenset({"DeleteScaleBar", "GetScaleBarStats"}),
+    "chart_name": frozenset({"DeleteChart"}),
+    "item_name": frozenset({"AddItemToSaReportAtLocation", "QuickReport"}),
+    "items_to_report": frozenset({"AppendItemsToSaReport"}),
+    "new_sa_report_name": frozenset({"MakeNewSaReport"}),
+    "output_sa_report_name": frozenset({"CombineSaReports"}),
+    "report_name": frozenset(
+        {
+            "AddItemToSaReportAtLocation",
+            "AppendItemsToSaReport",
+            "DeleteSaReport",
+            "OutputSaReportToExcel",
+            "OutputSaReportToPdf",
+        }
+    ),
+    "report_template": frozenset({"GenerateUpdateTemplatedReport"}),
+    "report_template_name": frozenset({"DeleteSaReportTemplate"}),
+    "sa_report_template": frozenset({"MakeNewSaReport"}),
+    "relationship_watch_window_properties": frozenset({"ShowHideRelationshipWatch"}),
+    "geometry_relationships": frozenset({"LocateInstrumentBestFitNominalGeometry"}),
+    "relationship_name": frozenset(
+        {
+            "GeomRelationshipReuseIgnoredInputPoints",
+            "GetGeomRelationshipAutoVectors",
+            "GetGeomRelationshipCardinalPoints",
+            "GetGeomRelationshipCriteria",
+            "GetGeomRelationshipMeasuredAvgPoint",
+            "GetGeomRelationshipMeasuredGeometry",
+            "GetGeomRelationshipNominalAvgPoint",
+            "GetGeomRelationshipNominalGeometry",
+            "GetGeomRelationshipPointList",
+            "GetGeomRelationshipProjectionPlane",
+            "GetPipeRelationshipCutStatus",
+            "GetPipeRelationshipProperties",
+            "GetPipeRelationshipWeights",
+            "GetRelationshipProjectionOptions",
+            "GetRelationshipReportingFrame",
+            "GetRelationshipSubSamplingOptions",
+            "GetRelationshipToleranceScalarType",
+            "GetRelationshipToleranceVectorType",
+            "GetRelationshipType",
+            "GetRelationshipWeighting",
+            "MakePipeFittingRelationship",
+            "MakePipeRelationshipCut",
+            "PipeRelationshipForceCutToFrame",
+            "SetGeomRelationshipAutoVectorsNominalAvn",
+            "SetGeomRelationshipCardinalPoints",
+            "SetGeomRelationshipCriteria",
+            "SetGeomRelationshipMeasuredGeometry",
+            "SetGeomRelationshipNominalGeometry",
+            "SetGeomRelationshipProjectionPlane",
+            "SetObjectToObjectDirectionRelationshipFitConstraints",
+            "SetPipeRelationshipSegmentProperties",
+            "SetRelationshipAutoVectorsFitAvf",
+            "SetRelationshipDesiredMeasCount",
+            "SetRelationshipFitConstraintsScalarType",
+            "SetRelationshipOrientationFitConstraintsVectorType",
+            "SetRelationshipPositionFitConstraintsVectorType",
+            "SetRelationshipProjectionOptions",
+            "SetRelationshipReportOptions",
+            "SetRelationshipReportingFrame",
+            "SetRelationshipSubSamplingOptions",
+            "SetRelationshipToleranceScalarType",
+            "SetRelationshipToleranceVectorType",
+            "SetRelationshipVoxelCloudDisplay",
+            "SetRelationshipWeighting",
+            "ShowHideRelationshipWatch",
+        }
+    ),
+    "calibration_appliance_node_to_add": frozenset({"AddCalibrationApplianceNode"}),
+    "calibration_appliance_node_to_delete": frozenset(
+        {"DeleteCalibrationApplianceNode"}
+    ),
+    "calibration_appliance_node": frozenset(
+        {
+            "ClearCalibrationApplianceNodeTrapManagerRequests",
+            "ConnectDisconnectCalibrationApplianceNode",
+            "EnableDisableCalibrationApplianceNodeInstrumentAutoPoint",
+            "EnableDisableCalibrationApplianceNodeTrapManager",
+            "GetCalibrationApplianceNodeIntegerValue",
+            "GetCalibrationApplianceNodeRealValue",
+            "GetCalibrationApplianceNodeStatus",
+            "SetCalibrationApplianceNodeCalibrationApplianceIpAddress",
+            "SetCalibrationApplianceNodeDisplayRobot",
+            "SetCalibrationApplianceNodeInstrument",
+            "SetCalibrationApplianceNodeInstrumentDwellTime",
+            "SetCalibrationApplianceNodeIntegerValue",
+            "SetCalibrationApplianceNodeMeasurementFrame",
+            "SetCalibrationApplianceNodeMeasurementOffsetTransform",
+            "SetCalibrationApplianceNodeMeasurementPointGroup",
+            "SetCalibrationApplianceNodeMeasurementProfile",
+            "SetCalibrationApplianceNodeMeasurementTarget",
+            "SetCalibrationApplianceNodeRealValue",
+            "SetCalibrationApplianceNodeTrappingNodeId",
+            "SkipCalibrationApplianceNodeMeasurement",
+            "UpdateCalibrationApplianceNodeDisplayRobotJoints",
+        }
+    ),
+}
+
+# The same retirement for results. Never accept the object field.
+_LEGACY_OBJECT_OUTPUTS = {"ConstructTcpFixture": "resulting_tcp_fixture"}
+
 
 def operation_method(service: str, rpc: str) -> MethodDescriptor:
     return cast(
@@ -95,10 +214,14 @@ def operation_method(service: str, rpc: str) -> MethodDescriptor:
 def build_request(method: MethodDescriptor, values: Mapping[str, object]) -> Message:
     request_type = message_factory.GetMessageClass(method.input_type)
     request = request_type()
-    expected = {field.name for field in method.input_type.fields}
-    if set(values) != expected:
+    supported = [
+        field
+        for field in method.input_type.fields
+        if method.name not in _LEGACY_OBJECT_INPUTS.get(field.name, ())
+    ]
+    if set(values) != {field.name for field in supported}:
         raise BriosaProtocolError("operation-request-field-drift")
-    for field in method.input_type.fields:
+    for field in supported:
         _assign_field(request, field, values[field.name])
     return request
 
@@ -112,8 +235,13 @@ def map_response(
     response: Message,
     result_type: type[Any] | None,
 ) -> Any:
+    legacy = _LEGACY_OBJECT_OUTPUTS.get(method.name)
+    if legacy is not None and response.HasField(legacy):
+        raise BriosaProtocolError(f"legacy-output-present:{legacy}")
     outputs = [
-        field for field in method.output_type.fields if field.name != "execution"
+        field
+        for field in method.output_type.fields
+        if field.name not in ("execution", legacy)
     ]
     result_fields = (
         {item.name: item for item in fields(result_type) if item.init}
@@ -142,6 +270,14 @@ def map_response(
             response,
             allow_partial_results=result_type is RelationshipAssociatedDataRead,
         )
+    if isinstance(response, instrument_operations_pb2.ConstructTcpFixtureResult):
+        return _constructed_fixture(response, mapped["resulting_tcp_fixture_item"])
+    has_single_name = False
+    for value in mapped.values():
+        if _validate_single_name(method.name, value):
+            has_single_name = True
+    if has_single_name:
+        _check_name_rows(response)
     if len(mapped) == 1:
         return next(iter(mapped.values()))
     if result_type is None:
@@ -181,6 +317,77 @@ def _nonblank(value: str) -> bool:
     return any(not char.isspace() or "\x1c" <= char <= "\x1f" for char in value)
 
 
+# Split getters preserve an explicit Any. The stored variable is the only
+# typed object getter that permits it. Item reads preserve their own type.
+_OBJECT_OUTPUTS_ALLOWING_ANY = frozenset(
+    {
+        "GetCollectionObjectNameVariable",
+        "GetWorkingFrameProperties",
+        "GetGeomRelationshipAutoVectors",
+        "GetIthVectorFromVectorNameRefList",
+        "GetGeomRelationshipProjectionPlane",
+        "MakeCollectionObjectNameEnsureUnique",
+    }
+)
+
+
+def _validate_single_name(method: str, value: object) -> bool:
+    """Check one returned reference. Requests and list members have separate rules."""
+    if isinstance(value, public_values.CollectionObjectName):
+        if (
+            not _nonblank(value.collection_name)
+            or not _nonblank(value.object_name)
+            or (
+                value.object_type == public_values.ObjectType.ANY
+                and method not in _OBJECT_OUTPUTS_ALLOWING_ANY
+            )
+        ):
+            raise BriosaProtocolError("object-reference-incomplete")
+    elif isinstance(
+        value,
+        public_values.CollectionItemName | wave_b_public_values.CurrentTrappingStatus,
+    ):
+        if isinstance(value, wave_b_public_values.CurrentTrappingStatus):
+            item = value.focused_item
+        else:
+            item = value
+        if (
+            item is None
+            or not _nonblank(item.collection_name)
+            or not _nonblank(item.item_name)
+            or item.item_type is None
+        ):
+            raise BriosaProtocolError("item-reference-incomplete")
+    else:
+        return False
+    return True
+
+
+def _check_name_rows(response: Message) -> None:
+    expected = (
+        {"status.active", "status.focused_item", "status.instrument"}
+        if isinstance(
+            response, instrument_operations_pb2.GetCurrentTrappingStatusResult
+        )
+        else {
+            field.name
+            for field in response.DESCRIPTOR.fields
+            if field.name != "execution"
+        }
+    )
+    rows = map_mp_execution(cast(Any, response).execution).output_retrievals
+    if (
+        len(rows) != len(expected)
+        or {row.field_name for row in rows} != expected
+        or any(
+            row.state != OutputRetrievalState.RETRIEVED
+            or row.diagnostic_code is not None
+            for row in rows
+        )
+    ):
+        raise BriosaProtocolError("name-retrieval-invalid")
+
+
 def _relationship_read(
     data: RelationshipAssociatedData,
     response: relationship_operations_pb2.GetRelationshipAssociatedDataResult,
@@ -212,6 +419,31 @@ def _relationship_read(
         objects=tuple(data.objects) if complete else None,
         output_retrievals=rows,
     )
+
+
+def _constructed_fixture(
+    response: instrument_operations_pb2.ConstructTcpFixtureResult, item: object
+) -> public_values.CollectionItemName:
+    """Require the complete reference that the server reads after construction.
+
+    The type is optional in a request, so its absence is checked here. Any other
+    type is returned as reported, never corrected to a TCP fixture.
+    """
+    if (
+        not isinstance(item, public_values.CollectionItemName)
+        or not _nonblank(item.collection_name)
+        or not _nonblank(item.item_name)
+        or item.item_type is None
+    ):
+        raise BriosaProtocolError("tcp-fixture-output-invalid")
+    if map_mp_execution(response.execution).output_retrievals != (
+        OutputRetrievalDetails(
+            field_name="resulting_tcp_fixture_item",
+            state=OutputRetrievalState.RETRIEVED,
+        ),
+    ):
+        raise BriosaProtocolError("tcp-fixture-retrieval-invalid")
+    return item
 
 
 # The states a successful MP result may carry, by wire number, with the only MP
@@ -254,17 +486,18 @@ def _assign_field(message: Message, field: FieldDescriptor, value: object) -> No
             value, Iterable
         ):
             raise TypeError(f"{field.name} must be a finite non-string iterable")
-        materialized = list(value)
         target = getattr(message, field.name)
         if field.type == FieldDescriptor.TYPE_MESSAGE:
-            for item in materialized:
+            # An iterator can reuse the same value with different properties.
+            # Capture each message before advancing to the next entry.
+            for item in value:
                 target.add().CopyFrom(
                     _to_wire_message(field.message_type.full_name, item)
                 )
         elif field.type == FieldDescriptor.TYPE_ENUM:
-            target.extend(_to_wire_enum(field, item) for item in materialized)
+            target.extend(_to_wire_enum(field, item) for item in value)
         else:
-            target.extend(materialized)
+            target.extend(value)
         return
     if field.type == FieldDescriptor.TYPE_MESSAGE:
         getattr(message, field.name).CopyFrom(

@@ -1,18 +1,18 @@
 {
   "schema_version": 2,
   "artifact": {
-    "name": "briosa-protocol-0.14.0-dev.2-sa-2026.1.0529.7",
-    "file_name": "briosa-protocol-0.14.0-dev.2-sa-2026.1.0529.7.zip",
-    "sha256": "926f17ad20251c1ecb72f8d7d40772e78ada4b103268862172d728d424100621",
-    "briosa_version": "0.14.0-dev.2",
-    "source_revision": "52fa80ae90d438445c5a9d9b1d7e988d4055ec97",
+    "name": "briosa-protocol-0.14.0-dev.4-sa-2026.1.0529.7",
+    "file_name": "briosa-protocol-0.14.0-dev.4-sa-2026.1.0529.7.zip",
+    "sha256": "7e67356c69503fdb608617942a77294c9b109f96c8b3c368ff9a60ad3328295f",
+    "briosa_version": "0.14.0-dev.4",
+    "source_revision": "5f4016bb5dd92feaa25e6e9592989b8930768702",
     "source_repository": "https://github.com/spatialanalyzer/briosa",
     "source_channel": "source_commit_bootstrap"
   },
   "protocol": {
     "generation_contract": "standard-protobuf-grpc",
-    "schema_sha256": "95a45b37db64c4f45e572f926819d586d20ce441fff64d0b392c4c17cfa99220",
-    "descriptor_sha256": "375e2e1402b38b48ae8008f745cce30baf0adadeadc81f0b2d15beab2b8ced4e",
+    "schema_sha256": "c6efc77414a7c283e3138a57827f24911217d2014b72adcc765855e8c399096b",
+    "descriptor_sha256": "3a2ea0aacc6b77bef8d69a267372b34fdbe6a2588e00366ea234346ceb875033",
     "package": "briosa"
   },
   "target": {
@@ -60,11 +60,11 @@
       },
       {
         "path": "dimension_operations_pb2.py",
-        "sha256": "30c2d2732d913807f400d93b7d73c907272693719d0ce3ebc736c50bc20b1f79"
+        "sha256": "d5520ab10ec059c2e2aa5c131520e94de135b730a6c4c89c1358968ebfcdbbe7"
       },
       {
         "path": "dimension_operations_pb2.pyi",
-        "sha256": "dae9644ab140beed5e4c648648809c0fcd4a9488fd5787095f3b7880d4c202c8"
+        "sha256": "7d8c64a1a23aa7c0637b6de9d6b773f9025462ea1cb3792dc45842db6ba8e627"
       },
       {
         "path": "dimension_operations_pb2_grpc.py",
@@ -84,11 +84,11 @@
       },
       {
         "path": "event_operations_pb2.py",
-        "sha256": "0a0a0fde6768d3deb5a2103b8a8f7a97bd4c3fa61f148e76b8adbf875459a05d"
+        "sha256": "e4383d7cbed28a42950a220f0f4827f9866a712da6f6ed597092a3d0e387c02e"
       },
       {
         "path": "event_operations_pb2.pyi",
-        "sha256": "e19d266ba926cb7cc74dba965cde9c9e34ac5af64cdbee85df3cf52ce27bcd08"
+        "sha256": "0ec699203450d5741072699095d7999ce27756855df652f864141f828fa907dc"
       },
       {
         "path": "event_operations_pb2_grpc.py",
@@ -120,11 +120,11 @@
       },
       {
         "path": "instrument_operations_pb2.py",
-        "sha256": "d24bd174b78c8cda9c97fd26e2deec40e55c533b84d92c15e047869d0d96e559"
+        "sha256": "2556b84c52aea73fd056fe2f53eefeacf93f4ea5cf6d5574121ab185230f40cb"
       },
       {
         "path": "instrument_operations_pb2.pyi",
-        "sha256": "de92919d7e67f120cc3a33b4016009179e283f16aa1b7fcb3142d58b1c3568a2"
+        "sha256": "d99664f4a17632baf59cf91e6bf66265e18190cc294afffe62564c8b275d7f91"
       },
       {
         "path": "instrument_operations_pb2_grpc.py",
@@ -192,15 +192,15 @@
       },
       {
         "path": "protocol_identity.py",
-        "sha256": "62d15dc672ba23b7fe01273b4c75e885208124c32de02d8e3d7e9eb229056590"
+        "sha256": "726caca6a3dff09d6bb4dbe0564b842d6ec076f589e082123f82875f744f0e9f"
       },
       {
         "path": "relationship_operations_pb2.py",
-        "sha256": "4fd8ee3a0ab2096cf098277865c2b8574e8db2d149c28d763de8d54b4623f303"
+        "sha256": "5598764d07c8540b3a1c26a1b0a88b4752aefead31a5ea62dffe26708cc61d9e"
       },
       {
         "path": "relationship_operations_pb2.pyi",
-        "sha256": "bd3ebefa4cdf8d341d174e580effb26d18c9eb4da3b689131c06de05843c64c3"
+        "sha256": "d508f7841430a96d26f0e78999d1f679440ddba093c0313489f109c3d1f5a7be"
       },
       {
         "path": "relationship_operations_pb2_grpc.py",
@@ -208,11 +208,11 @@
       },
       {
         "path": "reporting_operations_pb2.py",
-        "sha256": "afdb99ad74e3ba20f5a9c8217dbfb765ac2f53e58b8dbcbe93903929bfda3368"
+        "sha256": "2300bd35b61b487d8f92643f4a23664fb4cdcea8caced46471e84b843c69a066"
       },
       {
         "path": "reporting_operations_pb2.pyi",
-        "sha256": "99c754387f0a293ae8e08b7fc711d56f86fb39332863dadff2cd58d9ee7c1ffe"
+        "sha256": "6cefc0e3bbcd8d6366e22ab9e445f0d483c4cb3d1a0dff5b60d4c37fd5c95591"
       },
       {
         "path": "reporting_operations_pb2_grpc.py",
@@ -220,11 +220,11 @@
       },
       {
         "path": "robot_calibration_appliance_node_operations_pb2.py",
-        "sha256": "b5cbacdbfce767797037b8a82b819281c4135617af7a3544fb816a0e66957bce"
+        "sha256": "4b836da1003d60873ae72a1875e50e23f09180c5b0413213e05c728004db1eb0"
       },
       {
         "path": "robot_calibration_appliance_node_operations_pb2.pyi",
-        "sha256": "47bc201cbb64c2d50f89847c1d15c8bd0bfcde23c72872fd519afa8f7bfee68a"
+        "sha256": "50f17b37e11cb286d15a7f96523b828137712dc309d4f6065771a1c6164ee2db"
       },
       {
         "path": "robot_calibration_appliance_node_operations_pb2_grpc.py",
@@ -244,11 +244,11 @@
       },
       {
         "path": "scale_bar_operations_pb2.py",
-        "sha256": "8db996a1ca187512a6326f13a3e39dce1e90df24f168220ca84c542bc68b4e4e"
+        "sha256": "dfe1bab11beaf4aebb5b15ba9a89893d846f38097a3e63d21b6ce346336c81ce"
       },
       {
         "path": "scale_bar_operations_pb2.pyi",
-        "sha256": "0fc38b5f12b27f9ba171312a15c988fc75a07e57f403b4ca16918777f250fc07"
+        "sha256": "a1e7976fdcef678220ef3d4e1dcb8794541e54fc8f6db722bdfa8e786397e2cb"
       },
       {
         "path": "scale_bar_operations_pb2_grpc.py",
@@ -316,11 +316,11 @@
       },
       {
         "path": "view_control_pb2.py",
-        "sha256": "a33851072de479146301f9623661dca0058b4c29dfa2ee2557b5025da9d6f4b6"
+        "sha256": "67cfa21a44eb69ec175ff472fab8dd79e7d484f2993e58f9e4800a3b0f4f92b1"
       },
       {
         "path": "view_control_pb2.pyi",
-        "sha256": "a9fcde2df7ea41bdd8e4ebd221f6e548f5e9891398a05efece7da4ca8157737f"
+        "sha256": "c310ad1719a18b5cec1fc3118ac31e5cc3b6c8955d7ec7aa6a5e261894013030"
       },
       {
         "path": "view_control_pb2_grpc.py",

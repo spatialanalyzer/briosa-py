@@ -485,7 +485,6 @@ def application(*, running: bool) -> lifecycle_pb2.SpatialAnalyzerLifecycleState
 def snapshot(
     ready: bool,
     bounds: discovery_pb2.LifecycleBounds | None = None,
-    revision: int = 0,
 ) -> tuple[
     discovery_pb2.GetServerInfoResponse,
     discovery_pb2.ListCapabilitiesResponse,
@@ -510,7 +509,7 @@ def snapshot(
         ),
         ready_for_mp=ready,
         target_isolation_mode=discovery_pb2.TARGET_ISOLATION_MODE_SINGLE_TENANT,
-        compatibility=discovery_pb2.CompatibilityContract(major=4, revision=revision),
+        compatibility=discovery_pb2.CompatibilityContract(major=4, revision=1),
     )
     if bounds is not None:
         server.lifecycle_bounds.CopyFrom(bounds)
@@ -539,10 +538,10 @@ def bounds(**milliseconds: int) -> discovery_pb2.LifecycleBounds:
 class ClockedTransport(RecordingTransport):
     """A fake server whose RPCs suspend, as real ones do, and can move the clock.
 
-    ``published`` is the first snapshot's lifecycle bounds (``None`` for Server
-    0.10.0); ``later`` is every later snapshot's. ``on`` runs an action the first
-    time an RPC is called, before it suspends; ``hang_snapshot`` makes the
-    snapshot with that ordinal never answer.
+    ``published`` is the first snapshot's lifecycle bounds (``None`` for a server
+    that publishes none); ``later`` is every later snapshot's. ``on`` runs an
+    action the first time an RPC is called, before it suspends; ``hang_snapshot``
+    makes the snapshot with that ordinal never answer.
     """
 
     def __init__(
@@ -551,7 +550,6 @@ class ClockedTransport(RecordingTransport):
         *,
         published: discovery_pb2.LifecycleBounds | None = None,
         later: discovery_pb2.LifecycleBounds | None = None,
-        revision: int = 1,
         hang_at: str | None = None,
         hang_snapshot: int | None = None,
         on: dict[str, Callable[[], None]] | None = None,
@@ -562,7 +560,6 @@ class ClockedTransport(RecordingTransport):
         self.loop = loop
         self._published = published
         self._later = later
-        self._revision = revision
         self._hang_snapshot = hang_snapshot
         self._on = dict(on or {})
         self._yields = yields
@@ -591,7 +588,7 @@ class ClockedTransport(RecordingTransport):
         if self._snapshots == self._hang_snapshot:
             await asyncio.Event().wait()
         published = self._published if self._snapshots == 1 else self._later
-        return snapshot(self._connected, published, self._revision)
+        return snapshot(self._connected, published)
 
     async def get_server_info(
         self,
@@ -607,7 +604,7 @@ class ClockedTransport(RecordingTransport):
         await self._record("server-info", timeout)
         if self._snapshots == self._hang_snapshot:
             await asyncio.Event().wait()
-        return snapshot(self._connected, self._later, self._revision)[0]
+        return snapshot(self._connected, self._later)[0]
 
     async def close(self) -> None:
         self.closed = True
@@ -632,16 +629,13 @@ def expiry(
     published: discovery_pb2.LifecycleBounds | None,
     options: BriosaStartOptions | None = None,
     hang_at: str = "connect-sdk",
-    revision: int = 1,
     timer_limit: float | None = None,
     **transport: Any,
 ) -> tuple[float, list[str]]:
     """Start against a fake server that hangs; return when the budget ran out."""
 
     async def body(loop: VirtualClockLoop) -> tuple[float, list[str]]:
-        fake = ClockedTransport(
-            loop, published=published, revision=revision, hang_at=hang_at, **transport
-        )
+        fake = ClockedTransport(loop, published=published, hang_at=hang_at, **transport)
         client = create_client(fake)
         try:
             await expect_startup_timeout(client, options)
@@ -662,7 +656,7 @@ SERVER_0_10_1_DEFAULTS = bounds(
 
 
 def test_missing_bounds_keeps_the_fixed_two_minute_budget() -> None:
-    elapsed, calls = expiry(published=None, revision=0)
+    elapsed, calls = expiry(published=None)
     assert elapsed == 120.0
     assert calls == ["snapshot", "start-sdk", "launch-sa", "connect-sdk"]
 
@@ -772,7 +766,7 @@ def test_no_selected_server_phase_has_no_allowance_to_adopt() -> None:
         launch_spatial_analyzer=False,
         connect_to_spatial_analyzer=False,
     )
-    published = map_lifecycle_bounds(snapshot(False, ALLOWANCES, 1)[0])
+    published = map_lifecycle_bounds(snapshot(False, ALLOWANCES)[0])
     assert published is not None
     assert _published_startup_allowance(published, options) is None
 
@@ -848,7 +842,6 @@ def late(
     at: str = "snapshot",
     to: float = 121.0,
     options: BriosaStartOptions | None = None,
-    revision: int = 1,
     yields: int = 1,
 ) -> tuple[list[str], bool]:
     """Block the loop inside one RPC until ``to`` seconds; return the RPCs sent.
@@ -861,7 +854,6 @@ def late(
         fake = ClockedTransport(
             loop,
             published=published,
-            revision=revision,
             hang_at="connect-sdk",
             on={at: lambda: setattr(loop, "now", T0 + to)},
             yields=yields,
@@ -926,7 +918,7 @@ def test_no_later_phase_starts_after_the_budget_ran_out(
 def test_missing_bounds_late_discovery_behaves_as_0_5_0() -> None:
     # Client 0.5.0 sent the next phases before its timer ran; the published
     # 0.5.0 wheel does the same, so this path is unchanged.
-    calls, _ = late(published=None, revision=0, to=120.001)
+    calls, _ = late(published=None, to=120.001)
     assert calls[:2] == ["snapshot", "start-sdk"]
 
 
@@ -1006,7 +998,6 @@ def test_independent_cancellation_in_the_expiry_turn_stays_cancellation(
         fake = ClockedTransport(
             loop,
             published=published,
-            revision=0 if published is None else 1,
             hang_at="connect-sdk",
         )
         client = create_client(fake)
@@ -1122,13 +1113,12 @@ def test_real_loop_blocked_discovery_submits_no_phase_after_expiry() -> None:
         ]:
             self.calls.append(("snapshot", timeout))
             time.sleep(0.05)  # blocks the loop past the 10 ms budget
-            return snapshot(False, self._published, self._revision)
+            return snapshot(False, self._published)
 
     async def body(published: discovery_pb2.LifecycleBounds | None) -> list[str]:
         fake = Blocking(
             asyncio.get_running_loop(),  # type: ignore[arg-type]
             published=published,
-            revision=0 if published is None else 1,
             hang_at="connect-sdk",
         )
         client = create_client(fake)
@@ -1271,7 +1261,6 @@ def test_missing_bounds_continues_after_a_late_reply_as_0_5_0() -> None:
         fake = GuardedTransport(
             loop,
             published=None,
-            revision=0,
             silent=frozenset({"connect-sdk", "snapshot"}),
             on={"connect-sdk": at(loop, 121.0)},
         )
@@ -1348,7 +1337,6 @@ def test_a_lock_released_after_the_deadline_never_takes_ownership(
         fake = GuardedTransport(
             loop,
             published=published,
-            revision=0 if published is None else 1,
             on={"snapshot": hold},
         )
         client = create_client(fake)
@@ -1481,7 +1469,6 @@ def test_a_cancellation_queued_before_discovery_resumes(
         fake = GuardedTransport(
             loop,
             published=published,
-            revision=0 if published is None else 1,
             hang_at="connect-sdk",
             on={"snapshot": queue},
         )
@@ -1531,7 +1518,6 @@ def test_reading_the_launch_options_cannot_act_after_the_last_check(
         fake = GuardedTransport(
             loop,
             published=published,
-            revision=0 if published is None else 1,
             hang_at="connect-sdk",
         )
         client = create_client(fake)
@@ -1960,7 +1946,6 @@ def test_cancelling_the_running_task_from_a_launch_options_getter(
         fake = GuardedTransport(
             loop,
             published=published,
-            revision=0 if published is None else 1,
             hang_at="connect-sdk",
         )
         client = create_client(fake)
@@ -2113,7 +2098,6 @@ def test_a_phase_timeout_is_a_startup_timeout_only_once_the_budget_ran_out(
         fake = GuardedTransport(
             loop,
             published=published,
-            revision=0 if published is None else 1,
             silent=frozenset({"launch-sa"}),
             on={"launch-sa": fail},
         )

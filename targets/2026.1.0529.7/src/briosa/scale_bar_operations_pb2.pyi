@@ -8,10 +8,12 @@ from typing import ClassVar as _ClassVar, Optional as _Optional, Union as _Union
 DESCRIPTOR: _descriptor.FileDescriptor
 
 class DeleteScaleBarRequest(_message.Message):
-    __slots__ = ("scale_bar_name",)
+    __slots__ = ("scale_bar_name", "scale_bar_item")
     SCALE_BAR_NAME_FIELD_NUMBER: _ClassVar[int]
+    SCALE_BAR_ITEM_FIELD_NUMBER: _ClassVar[int]
     scale_bar_name: _spatial_analyzer_values_pb2.CollectionObjectName
-    def __init__(self, scale_bar_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ...) -> None: ...
+    scale_bar_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, scale_bar_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., scale_bar_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class DeleteScaleBarResult(_message.Message):
     __slots__ = ("execution",)
@@ -20,10 +22,12 @@ class DeleteScaleBarResult(_message.Message):
     def __init__(self, execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class GetScaleBarStatsRequest(_message.Message):
-    __slots__ = ("scale_bar_name",)
+    __slots__ = ("scale_bar_name", "scale_bar_item")
     SCALE_BAR_NAME_FIELD_NUMBER: _ClassVar[int]
+    SCALE_BAR_ITEM_FIELD_NUMBER: _ClassVar[int]
     scale_bar_name: _spatial_analyzer_values_pb2.CollectionObjectName
-    def __init__(self, scale_bar_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ...) -> None: ...
+    scale_bar_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, scale_bar_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., scale_bar_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class GetScaleBarStatsResult(_message.Message):
     __slots__ = ("nominal_length", "actual_length", "deviation", "execution")

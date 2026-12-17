@@ -52,6 +52,24 @@ you specify a version or an executable path.
   Reconcile any earlier `STARTED_OUTCOME_UNKNOWN` separately. Recovery
   never retries the interrupted call.
 
+## Item references after Client 0.6.0
+
+The previous development checkpoint `0.14.0-dev.3` also advertises
+revision 1 but contains only the four TCP fixture changes. Use the
+complete `0.14.0-dev.4` protocol or a server built from the final
+revision 1 sources. Do not mix the two checkpoints.
+
+The client release after 0.6.0 uses `CollectionItemName` instead of
+`CollectionObjectName` for dimensions, events, scale bars, reports, charts,
+relationships, calibration appliance nodes and TCP fixtures. This changes 95
+inputs on 90 methods and the result of `construct_tcp_fixture`. Method and
+parameter names stay the same. A few related inputs stay objects.
+
+The release requires compatibility major 4, revision 1 or later, and rejects
+Server `0.14.0-dev.2`. See the changed methods and migration steps for
+[SA 2024](targets/2024.1.0508.5/README.md#item-references-after-client-060) and
+[SA 2026](targets/2026.1.0529.7/README.md#item-references-after-client-060).
+
 ## Published clients
 
 **Upgrade from 0.5.1 or earlier for the enum corrections.** Clients 0.5.0

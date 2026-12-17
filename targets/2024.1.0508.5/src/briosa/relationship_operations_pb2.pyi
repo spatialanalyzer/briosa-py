@@ -139,10 +139,12 @@ class GeomRelationshipIgnoreInputPointsResult(_message.Message):
     def __init__(self, execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class GeomRelationshipReuseIgnoredInputPointsRequest(_message.Message):
-    __slots__ = ("relationship_name",)
+    __slots__ = ("relationship_name", "relationship_item")
     RELATIONSHIP_NAME_FIELD_NUMBER: _ClassVar[int]
+    RELATIONSHIP_ITEM_FIELD_NUMBER: _ClassVar[int]
     relationship_name: _spatial_analyzer_values_pb2.CollectionObjectName
-    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ...) -> None: ...
+    relationship_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., relationship_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class GeomRelationshipReuseIgnoredInputPointsResult(_message.Message):
     __slots__ = ("execution",)
@@ -151,10 +153,12 @@ class GeomRelationshipReuseIgnoredInputPointsResult(_message.Message):
     def __init__(self, execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class GetGeomRelationshipAutoVectorsRequest(_message.Message):
-    __slots__ = ("relationship_name",)
+    __slots__ = ("relationship_name", "relationship_item")
     RELATIONSHIP_NAME_FIELD_NUMBER: _ClassVar[int]
+    RELATIONSHIP_ITEM_FIELD_NUMBER: _ClassVar[int]
     relationship_name: _spatial_analyzer_values_pb2.CollectionObjectName
-    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ...) -> None: ...
+    relationship_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., relationship_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class GetGeomRelationshipAutoVectorsResult(_message.Message):
     __slots__ = ("auto_vectors_nominal_enabled", "auto_vectors_nominal_name", "auto_vectors_fit_enabled", "auto_vectors_fit_name", "points_type", "execution")
@@ -173,10 +177,12 @@ class GetGeomRelationshipAutoVectorsResult(_message.Message):
     def __init__(self, auto_vectors_nominal_enabled: bool = ..., auto_vectors_nominal_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., auto_vectors_fit_enabled: bool = ..., auto_vectors_fit_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., points_type: _Optional[str] = ..., execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class GetGeomRelationshipCardinalPointsRequest(_message.Message):
-    __slots__ = ("relationship_name",)
+    __slots__ = ("relationship_name", "relationship_item")
     RELATIONSHIP_NAME_FIELD_NUMBER: _ClassVar[int]
+    RELATIONSHIP_ITEM_FIELD_NUMBER: _ClassVar[int]
     relationship_name: _spatial_analyzer_values_pb2.CollectionObjectName
-    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ...) -> None: ...
+    relationship_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., relationship_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class GetGeomRelationshipCardinalPointsResult(_message.Message):
     __slots__ = ("cardinal_point_name_list", "execution")
@@ -187,12 +193,14 @@ class GetGeomRelationshipCardinalPointsResult(_message.Message):
     def __init__(self, cardinal_point_name_list: _Optional[_Iterable[_Union[_spatial_analyzer_values_pb2.PointName, _Mapping]]] = ..., execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class GetGeomRelationshipCriteriaRequest(_message.Message):
-    __slots__ = ("relationship_name", "criteria")
+    __slots__ = ("relationship_name", "criteria", "relationship_item")
     RELATIONSHIP_NAME_FIELD_NUMBER: _ClassVar[int]
     CRITERIA_FIELD_NUMBER: _ClassVar[int]
+    RELATIONSHIP_ITEM_FIELD_NUMBER: _ClassVar[int]
     relationship_name: _spatial_analyzer_values_pb2.CollectionObjectName
     criteria: str
-    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., criteria: _Optional[str] = ...) -> None: ...
+    relationship_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., criteria: _Optional[str] = ..., relationship_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class GetGeomRelationshipCriteriaResult(_message.Message):
     __slots__ = ("nominal", "measured", "delta", "low_tolerance", "high_tolerance", "optimization_delta_weight", "optimization_out_of_tolerance_weight", "is_within_tolerance", "has_uncertainty", "uncertainty", "execution")
@@ -221,10 +229,12 @@ class GetGeomRelationshipCriteriaResult(_message.Message):
     def __init__(self, nominal: _Optional[float] = ..., measured: _Optional[float] = ..., delta: _Optional[float] = ..., low_tolerance: _Optional[float] = ..., high_tolerance: _Optional[float] = ..., optimization_delta_weight: _Optional[float] = ..., optimization_out_of_tolerance_weight: _Optional[float] = ..., is_within_tolerance: _Optional[str] = ..., has_uncertainty: bool = ..., uncertainty: _Optional[float] = ..., execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class GetGeomRelationshipMeasuredAvgPointRequest(_message.Message):
-    __slots__ = ("relationship_name",)
+    __slots__ = ("relationship_name", "relationship_item")
     RELATIONSHIP_NAME_FIELD_NUMBER: _ClassVar[int]
+    RELATIONSHIP_ITEM_FIELD_NUMBER: _ClassVar[int]
     relationship_name: _spatial_analyzer_values_pb2.CollectionObjectName
-    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ...) -> None: ...
+    relationship_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., relationship_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class GetGeomRelationshipMeasuredAvgPointResult(_message.Message):
     __slots__ = ("measured_average_point", "execution")
@@ -235,10 +245,12 @@ class GetGeomRelationshipMeasuredAvgPointResult(_message.Message):
     def __init__(self, measured_average_point: _Optional[_Union[_spatial_analyzer_values_pb2.PointName, _Mapping]] = ..., execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class GetGeomRelationshipMeasuredGeometryRequest(_message.Message):
-    __slots__ = ("relationship_name",)
+    __slots__ = ("relationship_name", "relationship_item")
     RELATIONSHIP_NAME_FIELD_NUMBER: _ClassVar[int]
+    RELATIONSHIP_ITEM_FIELD_NUMBER: _ClassVar[int]
     relationship_name: _spatial_analyzer_values_pb2.CollectionObjectName
-    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ...) -> None: ...
+    relationship_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., relationship_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class GetGeomRelationshipMeasuredGeometryResult(_message.Message):
     __slots__ = ("measured_geometry", "execution")
@@ -249,10 +261,12 @@ class GetGeomRelationshipMeasuredGeometryResult(_message.Message):
     def __init__(self, measured_geometry: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class GetGeomRelationshipNominalAvgPointRequest(_message.Message):
-    __slots__ = ("relationship_name",)
+    __slots__ = ("relationship_name", "relationship_item")
     RELATIONSHIP_NAME_FIELD_NUMBER: _ClassVar[int]
+    RELATIONSHIP_ITEM_FIELD_NUMBER: _ClassVar[int]
     relationship_name: _spatial_analyzer_values_pb2.CollectionObjectName
-    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ...) -> None: ...
+    relationship_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., relationship_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class GetGeomRelationshipNominalAvgPointResult(_message.Message):
     __slots__ = ("nominal_average_point", "execution")
@@ -263,10 +277,12 @@ class GetGeomRelationshipNominalAvgPointResult(_message.Message):
     def __init__(self, nominal_average_point: _Optional[_Union[_spatial_analyzer_values_pb2.PointName, _Mapping]] = ..., execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class GetGeomRelationshipNominalGeometryRequest(_message.Message):
-    __slots__ = ("relationship_name",)
+    __slots__ = ("relationship_name", "relationship_item")
     RELATIONSHIP_NAME_FIELD_NUMBER: _ClassVar[int]
+    RELATIONSHIP_ITEM_FIELD_NUMBER: _ClassVar[int]
     relationship_name: _spatial_analyzer_values_pb2.CollectionObjectName
-    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ...) -> None: ...
+    relationship_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., relationship_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class GetGeomRelationshipNominalGeometryResult(_message.Message):
     __slots__ = ("nominal_geometry", "execution")
@@ -277,10 +293,12 @@ class GetGeomRelationshipNominalGeometryResult(_message.Message):
     def __init__(self, nominal_geometry: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class GetGeomRelationshipPointListRequest(_message.Message):
-    __slots__ = ("relationship_name",)
+    __slots__ = ("relationship_name", "relationship_item")
     RELATIONSHIP_NAME_FIELD_NUMBER: _ClassVar[int]
+    RELATIONSHIP_ITEM_FIELD_NUMBER: _ClassVar[int]
     relationship_name: _spatial_analyzer_values_pb2.CollectionObjectName
-    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ...) -> None: ...
+    relationship_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., relationship_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class GetGeomRelationshipPointListResult(_message.Message):
     __slots__ = ("all_points", "used_points", "ignored_points", "execution")
@@ -295,10 +313,12 @@ class GetGeomRelationshipPointListResult(_message.Message):
     def __init__(self, all_points: _Optional[_Iterable[_Union[_spatial_analyzer_values_pb2.PointName, _Mapping]]] = ..., used_points: _Optional[_Iterable[_Union[_spatial_analyzer_values_pb2.PointName, _Mapping]]] = ..., ignored_points: _Optional[_Iterable[_Union[_spatial_analyzer_values_pb2.PointName, _Mapping]]] = ..., execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class GetGeomRelationshipProjectionPlaneRequest(_message.Message):
-    __slots__ = ("relationship_name",)
+    __slots__ = ("relationship_name", "relationship_item")
     RELATIONSHIP_NAME_FIELD_NUMBER: _ClassVar[int]
+    RELATIONSHIP_ITEM_FIELD_NUMBER: _ClassVar[int]
     relationship_name: _spatial_analyzer_values_pb2.CollectionObjectName
-    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ...) -> None: ...
+    relationship_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., relationship_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class GetGeomRelationshipProjectionPlaneResult(_message.Message):
     __slots__ = ("projection_plane_name", "execution")
@@ -309,10 +329,12 @@ class GetGeomRelationshipProjectionPlaneResult(_message.Message):
     def __init__(self, projection_plane_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class GetPipeRelationshipCutStatusRequest(_message.Message):
-    __slots__ = ("relationship_name",)
+    __slots__ = ("relationship_name", "relationship_item")
     RELATIONSHIP_NAME_FIELD_NUMBER: _ClassVar[int]
+    RELATIONSHIP_ITEM_FIELD_NUMBER: _ClassVar[int]
     relationship_name: _spatial_analyzer_values_pb2.CollectionObjectName
-    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ...) -> None: ...
+    relationship_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., relationship_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class GetPipeRelationshipCutStatusResult(_message.Message):
     __slots__ = ("pipe_1_cut_available", "pipe_1_cut_active", "pipe_2_cut_available", "pipe_2_cut_active", "execution")
@@ -329,10 +351,12 @@ class GetPipeRelationshipCutStatusResult(_message.Message):
     def __init__(self, pipe_1_cut_available: bool = ..., pipe_1_cut_active: bool = ..., pipe_2_cut_available: bool = ..., pipe_2_cut_active: bool = ..., execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class GetPipeRelationshipPropertiesRequest(_message.Message):
-    __slots__ = ("relationship_name",)
+    __slots__ = ("relationship_name", "relationship_item")
     RELATIONSHIP_NAME_FIELD_NUMBER: _ClassVar[int]
+    RELATIONSHIP_ITEM_FIELD_NUMBER: _ClassVar[int]
     relationship_name: _spatial_analyzer_values_pb2.CollectionObjectName
-    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ...) -> None: ...
+    relationship_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., relationship_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class GetPipeRelationshipPropertiesResult(_message.Message):
     __slots__ = ("pipe_1_object_name", "pipe_1_inner_diameter", "pipe_1_outer_diameter", "pipe_1_cut_begin", "pipe_1_cut_end", "pipe_2_object_name", "pipe_2_inner_diameter", "pipe_2_outer_diameter", "pipe_2_cut_begin", "pipe_2_cut_end", "execution")
@@ -361,10 +385,12 @@ class GetPipeRelationshipPropertiesResult(_message.Message):
     def __init__(self, pipe_1_object_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., pipe_1_inner_diameter: _Optional[float] = ..., pipe_1_outer_diameter: _Optional[float] = ..., pipe_1_cut_begin: _Optional[float] = ..., pipe_1_cut_end: _Optional[float] = ..., pipe_2_object_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., pipe_2_inner_diameter: _Optional[float] = ..., pipe_2_outer_diameter: _Optional[float] = ..., pipe_2_cut_begin: _Optional[float] = ..., pipe_2_cut_end: _Optional[float] = ..., execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class GetPipeRelationshipWeightsRequest(_message.Message):
-    __slots__ = ("relationship_name",)
+    __slots__ = ("relationship_name", "relationship_item")
     RELATIONSHIP_NAME_FIELD_NUMBER: _ClassVar[int]
+    RELATIONSHIP_ITEM_FIELD_NUMBER: _ClassVar[int]
     relationship_name: _spatial_analyzer_values_pb2.CollectionObjectName
-    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ...) -> None: ...
+    relationship_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., relationship_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class GetPipeRelationshipWeightsResult(_message.Message):
     __slots__ = ("overall_weight", "axis_offset", "axis_alignment", "center_pull", "out_of_material_weight", "out_of_material_static_offset", "constrain_region_at_od", "constrain_id_od_overlap", "execution")
@@ -431,10 +457,12 @@ class GetRelationshipOutlierRejectionScalarTypeResult(_message.Message):
     def __init__(self, use_high_limit: bool = ..., high_limit: _Optional[float] = ..., use_low_limit: bool = ..., low_limit: _Optional[float] = ..., execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class GetRelationshipProjectionOptionsRequest(_message.Message):
-    __slots__ = ("relationship_name",)
+    __slots__ = ("relationship_name", "relationship_item")
     RELATIONSHIP_NAME_FIELD_NUMBER: _ClassVar[int]
+    RELATIONSHIP_ITEM_FIELD_NUMBER: _ClassVar[int]
     relationship_name: _spatial_analyzer_values_pb2.CollectionObjectName
-    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ...) -> None: ...
+    relationship_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., relationship_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class GetRelationshipProjectionOptionsResult(_message.Message):
     __slots__ = ("ignore_edge_projections", "probe_offsets_override_target_values", "probe_offsets_override_value", "add_extra_material", "extra_material_thickness", "execution")
@@ -453,10 +481,12 @@ class GetRelationshipProjectionOptionsResult(_message.Message):
     def __init__(self, ignore_edge_projections: bool = ..., probe_offsets_override_target_values: bool = ..., probe_offsets_override_value: _Optional[float] = ..., add_extra_material: bool = ..., extra_material_thickness: _Optional[float] = ..., execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class GetRelationshipReportingFrameRequest(_message.Message):
-    __slots__ = ("relationship_name",)
+    __slots__ = ("relationship_name", "relationship_item")
     RELATIONSHIP_NAME_FIELD_NUMBER: _ClassVar[int]
+    RELATIONSHIP_ITEM_FIELD_NUMBER: _ClassVar[int]
     relationship_name: _spatial_analyzer_values_pb2.CollectionObjectName
-    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ...) -> None: ...
+    relationship_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., relationship_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class GetRelationshipReportingFrameResult(_message.Message):
     __slots__ = ("reporting_frame", "execution")
@@ -467,10 +497,12 @@ class GetRelationshipReportingFrameResult(_message.Message):
     def __init__(self, reporting_frame: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class GetRelationshipSubSamplingOptionsRequest(_message.Message):
-    __slots__ = ("relationship_name",)
+    __slots__ = ("relationship_name", "relationship_item")
     RELATIONSHIP_NAME_FIELD_NUMBER: _ClassVar[int]
+    RELATIONSHIP_ITEM_FIELD_NUMBER: _ClassVar[int]
     relationship_name: _spatial_analyzer_values_pb2.CollectionObjectName
-    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ...) -> None: ...
+    relationship_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., relationship_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class GetRelationshipSubSamplingOptionsResult(_message.Message):
     __slots__ = ("use_every_ith_point", "i_value", "use_no_more_than_n_points", "n_value", "execution")
@@ -487,10 +519,12 @@ class GetRelationshipSubSamplingOptionsResult(_message.Message):
     def __init__(self, use_every_ith_point: bool = ..., i_value: _Optional[int] = ..., use_no_more_than_n_points: bool = ..., n_value: _Optional[int] = ..., execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class GetRelationshipToleranceScalarTypeRequest(_message.Message):
-    __slots__ = ("relationship_name",)
+    __slots__ = ("relationship_name", "relationship_item")
     RELATIONSHIP_NAME_FIELD_NUMBER: _ClassVar[int]
+    RELATIONSHIP_ITEM_FIELD_NUMBER: _ClassVar[int]
     relationship_name: _spatial_analyzer_values_pb2.CollectionObjectName
-    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ...) -> None: ...
+    relationship_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., relationship_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class GetRelationshipToleranceScalarTypeResult(_message.Message):
     __slots__ = ("use_high_tolerance", "high_tolerance", "use_low_tolerance", "low_tolerance", "tolerance_options", "execution")
@@ -509,10 +543,12 @@ class GetRelationshipToleranceScalarTypeResult(_message.Message):
     def __init__(self, use_high_tolerance: bool = ..., high_tolerance: _Optional[float] = ..., use_low_tolerance: bool = ..., low_tolerance: _Optional[float] = ..., tolerance_options: _Optional[_Union[_spatial_analyzer_values_pb2.ToleranceScalarOptions, _Mapping]] = ..., execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class GetRelationshipToleranceVectorTypeRequest(_message.Message):
-    __slots__ = ("relationship_name",)
+    __slots__ = ("relationship_name", "relationship_item")
     RELATIONSHIP_NAME_FIELD_NUMBER: _ClassVar[int]
+    RELATIONSHIP_ITEM_FIELD_NUMBER: _ClassVar[int]
     relationship_name: _spatial_analyzer_values_pb2.CollectionObjectName
-    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ...) -> None: ...
+    relationship_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., relationship_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class GetRelationshipToleranceVectorTypeResult(_message.Message):
     __slots__ = ("use_high_x_tolerance", "high_x_tolerance", "use_high_y_tolerance", "high_y_tolerance", "use_high_z_tolerance", "high_z_tolerance", "use_high_mag_tolerance", "high_mag_tolerance", "use_low_x_tolerance", "low_x_tolerance", "use_low_y_tolerance", "low_y_tolerance", "use_low_z_tolerance", "low_z_tolerance", "use_low_mag_tolerance", "low_mag_tolerance", "vector_tolerance", "execution")
@@ -555,10 +591,12 @@ class GetRelationshipToleranceVectorTypeResult(_message.Message):
     def __init__(self, use_high_x_tolerance: bool = ..., high_x_tolerance: _Optional[float] = ..., use_high_y_tolerance: bool = ..., high_y_tolerance: _Optional[float] = ..., use_high_z_tolerance: bool = ..., high_z_tolerance: _Optional[float] = ..., use_high_mag_tolerance: bool = ..., high_mag_tolerance: _Optional[float] = ..., use_low_x_tolerance: bool = ..., low_x_tolerance: _Optional[float] = ..., use_low_y_tolerance: bool = ..., low_y_tolerance: _Optional[float] = ..., use_low_z_tolerance: bool = ..., low_z_tolerance: _Optional[float] = ..., use_low_mag_tolerance: bool = ..., low_mag_tolerance: _Optional[float] = ..., vector_tolerance: _Optional[_Union[_spatial_analyzer_values_pb2.ToleranceVectorOptions, _Mapping]] = ..., execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class GetRelationshipTypeRequest(_message.Message):
-    __slots__ = ("relationship_name",)
+    __slots__ = ("relationship_name", "relationship_item")
     RELATIONSHIP_NAME_FIELD_NUMBER: _ClassVar[int]
+    RELATIONSHIP_ITEM_FIELD_NUMBER: _ClassVar[int]
     relationship_name: _spatial_analyzer_values_pb2.CollectionObjectName
-    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ...) -> None: ...
+    relationship_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., relationship_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class GetRelationshipTypeResult(_message.Message):
     __slots__ = ("relationship_type", "execution")
@@ -569,10 +607,12 @@ class GetRelationshipTypeResult(_message.Message):
     def __init__(self, relationship_type: _Optional[str] = ..., execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class GetRelationshipWeightingRequest(_message.Message):
-    __slots__ = ("relationship_name",)
+    __slots__ = ("relationship_name", "relationship_item")
     RELATIONSHIP_NAME_FIELD_NUMBER: _ClassVar[int]
+    RELATIONSHIP_ITEM_FIELD_NUMBER: _ClassVar[int]
     relationship_name: _spatial_analyzer_values_pb2.CollectionObjectName
-    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ...) -> None: ...
+    relationship_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., relationship_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class GetRelationshipWeightingResult(_message.Message):
     __slots__ = ("weight", "execution")
@@ -583,14 +623,16 @@ class GetRelationshipWeightingResult(_message.Message):
     def __init__(self, weight: _Optional[float] = ..., execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class MakePipeFittingRelationshipRequest(_message.Message):
-    __slots__ = ("relationship_name", "pipe_1_object_name", "pipe_2_object_name")
+    __slots__ = ("relationship_name", "pipe_1_object_name", "pipe_2_object_name", "relationship_item")
     RELATIONSHIP_NAME_FIELD_NUMBER: _ClassVar[int]
     PIPE_1_OBJECT_NAME_FIELD_NUMBER: _ClassVar[int]
     PIPE_2_OBJECT_NAME_FIELD_NUMBER: _ClassVar[int]
+    RELATIONSHIP_ITEM_FIELD_NUMBER: _ClassVar[int]
     relationship_name: _spatial_analyzer_values_pb2.CollectionObjectName
     pipe_1_object_name: _spatial_analyzer_values_pb2.CollectionObjectName
     pipe_2_object_name: _spatial_analyzer_values_pb2.CollectionObjectName
-    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., pipe_1_object_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., pipe_2_object_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ...) -> None: ...
+    relationship_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., pipe_1_object_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., pipe_2_object_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., relationship_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class MakePipeFittingRelationshipResult(_message.Message):
     __slots__ = ("execution",)
@@ -599,7 +641,7 @@ class MakePipeFittingRelationshipResult(_message.Message):
     def __init__(self, execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class MakePipeRelationshipCutRequest(_message.Message):
-    __slots__ = ("relationship_name", "pipe_1_make_cut", "pipe_1_create_frame", "pipe_1_frame_name", "pipe_2_make_cut", "pipe_2_create_frame", "pipe_2_frame_name")
+    __slots__ = ("relationship_name", "pipe_1_make_cut", "pipe_1_create_frame", "pipe_1_frame_name", "pipe_2_make_cut", "pipe_2_create_frame", "pipe_2_frame_name", "relationship_item")
     RELATIONSHIP_NAME_FIELD_NUMBER: _ClassVar[int]
     PIPE_1_MAKE_CUT_FIELD_NUMBER: _ClassVar[int]
     PIPE_1_CREATE_FRAME_FIELD_NUMBER: _ClassVar[int]
@@ -607,6 +649,7 @@ class MakePipeRelationshipCutRequest(_message.Message):
     PIPE_2_MAKE_CUT_FIELD_NUMBER: _ClassVar[int]
     PIPE_2_CREATE_FRAME_FIELD_NUMBER: _ClassVar[int]
     PIPE_2_FRAME_NAME_FIELD_NUMBER: _ClassVar[int]
+    RELATIONSHIP_ITEM_FIELD_NUMBER: _ClassVar[int]
     relationship_name: _spatial_analyzer_values_pb2.CollectionObjectName
     pipe_1_make_cut: bool
     pipe_1_create_frame: bool
@@ -614,7 +657,8 @@ class MakePipeRelationshipCutRequest(_message.Message):
     pipe_2_make_cut: bool
     pipe_2_create_frame: bool
     pipe_2_frame_name: _spatial_analyzer_values_pb2.CollectionObjectName
-    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., pipe_1_make_cut: bool = ..., pipe_1_create_frame: bool = ..., pipe_1_frame_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., pipe_2_make_cut: bool = ..., pipe_2_create_frame: bool = ..., pipe_2_frame_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ...) -> None: ...
+    relationship_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., pipe_1_make_cut: bool = ..., pipe_1_create_frame: bool = ..., pipe_1_frame_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., pipe_2_make_cut: bool = ..., pipe_2_create_frame: bool = ..., pipe_2_frame_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., relationship_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class MakePipeRelationshipCutResult(_message.Message):
     __slots__ = ("execution",)
@@ -623,18 +667,20 @@ class MakePipeRelationshipCutResult(_message.Message):
     def __init__(self, execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class PipeRelationshipForceCutToFrameRequest(_message.Message):
-    __slots__ = ("relationship_name", "pipe_1_force_cut_to_frame", "pipe_1_frame_name", "pipe_2_force_cut_to_frame", "pipe_2_frame_name")
+    __slots__ = ("relationship_name", "pipe_1_force_cut_to_frame", "pipe_1_frame_name", "pipe_2_force_cut_to_frame", "pipe_2_frame_name", "relationship_item")
     RELATIONSHIP_NAME_FIELD_NUMBER: _ClassVar[int]
     PIPE_1_FORCE_CUT_TO_FRAME_FIELD_NUMBER: _ClassVar[int]
     PIPE_1_FRAME_NAME_FIELD_NUMBER: _ClassVar[int]
     PIPE_2_FORCE_CUT_TO_FRAME_FIELD_NUMBER: _ClassVar[int]
     PIPE_2_FRAME_NAME_FIELD_NUMBER: _ClassVar[int]
+    RELATIONSHIP_ITEM_FIELD_NUMBER: _ClassVar[int]
     relationship_name: _spatial_analyzer_values_pb2.CollectionObjectName
     pipe_1_force_cut_to_frame: bool
     pipe_1_frame_name: _spatial_analyzer_values_pb2.CollectionObjectName
     pipe_2_force_cut_to_frame: bool
     pipe_2_frame_name: _spatial_analyzer_values_pb2.CollectionObjectName
-    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., pipe_1_force_cut_to_frame: bool = ..., pipe_1_frame_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., pipe_2_force_cut_to_frame: bool = ..., pipe_2_frame_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ...) -> None: ...
+    relationship_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., pipe_1_force_cut_to_frame: bool = ..., pipe_1_frame_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., pipe_2_force_cut_to_frame: bool = ..., pipe_2_frame_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., relationship_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class PipeRelationshipForceCutToFrameResult(_message.Message):
     __slots__ = ("execution",)
@@ -643,14 +689,16 @@ class PipeRelationshipForceCutToFrameResult(_message.Message):
     def __init__(self, execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class SetGeomRelationshipAutoVectorsNominalAvnRequest(_message.Message):
-    __slots__ = ("relationship_name", "create_auto_vectors_avn", "points_type")
+    __slots__ = ("relationship_name", "create_auto_vectors_avn", "points_type", "relationship_item")
     RELATIONSHIP_NAME_FIELD_NUMBER: _ClassVar[int]
     CREATE_AUTO_VECTORS_AVN_FIELD_NUMBER: _ClassVar[int]
     POINTS_TYPE_FIELD_NUMBER: _ClassVar[int]
+    RELATIONSHIP_ITEM_FIELD_NUMBER: _ClassVar[int]
     relationship_name: _spatial_analyzer_values_pb2.CollectionObjectName
     create_auto_vectors_avn: bool
     points_type: _spatial_analyzer_values_pb2.PointFilterInputType
-    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., create_auto_vectors_avn: bool = ..., points_type: _Optional[_Union[_spatial_analyzer_values_pb2.PointFilterInputType, str]] = ...) -> None: ...
+    relationship_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., create_auto_vectors_avn: bool = ..., points_type: _Optional[_Union[_spatial_analyzer_values_pb2.PointFilterInputType, str]] = ..., relationship_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class SetGeomRelationshipAutoVectorsNominalAvnResult(_message.Message):
     __slots__ = ("execution",)
@@ -659,16 +707,18 @@ class SetGeomRelationshipAutoVectorsNominalAvnResult(_message.Message):
     def __init__(self, execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class SetGeomRelationshipCardinalPointsRequest(_message.Message):
-    __slots__ = ("relationship_name", "create_cardinal_pts_when_fitting", "prefix_cardinal_pts_name_with_rel_name", "cardinal_pts_group_name")
+    __slots__ = ("relationship_name", "create_cardinal_pts_when_fitting", "prefix_cardinal_pts_name_with_rel_name", "cardinal_pts_group_name", "relationship_item")
     RELATIONSHIP_NAME_FIELD_NUMBER: _ClassVar[int]
     CREATE_CARDINAL_PTS_WHEN_FITTING_FIELD_NUMBER: _ClassVar[int]
     PREFIX_CARDINAL_PTS_NAME_WITH_REL_NAME_FIELD_NUMBER: _ClassVar[int]
     CARDINAL_PTS_GROUP_NAME_FIELD_NUMBER: _ClassVar[int]
+    RELATIONSHIP_ITEM_FIELD_NUMBER: _ClassVar[int]
     relationship_name: _spatial_analyzer_values_pb2.CollectionObjectName
     create_cardinal_pts_when_fitting: bool
     prefix_cardinal_pts_name_with_rel_name: bool
     cardinal_pts_group_name: str
-    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., create_cardinal_pts_when_fitting: bool = ..., prefix_cardinal_pts_name_with_rel_name: bool = ..., cardinal_pts_group_name: _Optional[str] = ...) -> None: ...
+    relationship_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., create_cardinal_pts_when_fitting: bool = ..., prefix_cardinal_pts_name_with_rel_name: bool = ..., cardinal_pts_group_name: _Optional[str] = ..., relationship_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class SetGeomRelationshipCardinalPointsResult(_message.Message):
     __slots__ = ("execution",)
@@ -677,20 +727,22 @@ class SetGeomRelationshipCardinalPointsResult(_message.Message):
     def __init__(self, execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class SetGeomRelationshipCriteriaRequest(_message.Message):
-    __slots__ = ("relationship_name", "criteria", "show_in_report", "tolerance_options", "optimization_delta_weight", "optimization_out_of_tolerance_weight")
+    __slots__ = ("relationship_name", "criteria", "show_in_report", "tolerance_options", "optimization_delta_weight", "optimization_out_of_tolerance_weight", "relationship_item")
     RELATIONSHIP_NAME_FIELD_NUMBER: _ClassVar[int]
     CRITERIA_FIELD_NUMBER: _ClassVar[int]
     SHOW_IN_REPORT_FIELD_NUMBER: _ClassVar[int]
     TOLERANCE_OPTIONS_FIELD_NUMBER: _ClassVar[int]
     OPTIMIZATION_DELTA_WEIGHT_FIELD_NUMBER: _ClassVar[int]
     OPTIMIZATION_OUT_OF_TOLERANCE_WEIGHT_FIELD_NUMBER: _ClassVar[int]
+    RELATIONSHIP_ITEM_FIELD_NUMBER: _ClassVar[int]
     relationship_name: _spatial_analyzer_values_pb2.CollectionObjectName
     criteria: str
     show_in_report: bool
     tolerance_options: _spatial_analyzer_values_pb2.ToleranceScalarOptions
     optimization_delta_weight: float
     optimization_out_of_tolerance_weight: float
-    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., criteria: _Optional[str] = ..., show_in_report: bool = ..., tolerance_options: _Optional[_Union[_spatial_analyzer_values_pb2.ToleranceScalarOptions, _Mapping]] = ..., optimization_delta_weight: _Optional[float] = ..., optimization_out_of_tolerance_weight: _Optional[float] = ...) -> None: ...
+    relationship_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., criteria: _Optional[str] = ..., show_in_report: bool = ..., tolerance_options: _Optional[_Union[_spatial_analyzer_values_pb2.ToleranceScalarOptions, _Mapping]] = ..., optimization_delta_weight: _Optional[float] = ..., optimization_out_of_tolerance_weight: _Optional[float] = ..., relationship_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class SetGeomRelationshipCriteriaResult(_message.Message):
     __slots__ = ("execution",)
@@ -699,12 +751,14 @@ class SetGeomRelationshipCriteriaResult(_message.Message):
     def __init__(self, execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class SetGeomRelationshipMeasuredGeometryRequest(_message.Message):
-    __slots__ = ("relationship_name", "measured_geometry")
+    __slots__ = ("relationship_name", "measured_geometry", "relationship_item")
     RELATIONSHIP_NAME_FIELD_NUMBER: _ClassVar[int]
     MEASURED_GEOMETRY_FIELD_NUMBER: _ClassVar[int]
+    RELATIONSHIP_ITEM_FIELD_NUMBER: _ClassVar[int]
     relationship_name: _spatial_analyzer_values_pb2.CollectionObjectName
     measured_geometry: _spatial_analyzer_values_pb2.CollectionObjectName
-    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., measured_geometry: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ...) -> None: ...
+    relationship_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., measured_geometry: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., relationship_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class SetGeomRelationshipMeasuredGeometryResult(_message.Message):
     __slots__ = ("execution",)
@@ -729,14 +783,16 @@ class SetGeomRelationshipNominalAvgPointResult(_message.Message):
     def __init__(self, execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class SetGeomRelationshipNominalGeometryRequest(_message.Message):
-    __slots__ = ("relationship_name", "compare_to_nominal", "nominal_geometry")
+    __slots__ = ("relationship_name", "compare_to_nominal", "nominal_geometry", "relationship_item")
     RELATIONSHIP_NAME_FIELD_NUMBER: _ClassVar[int]
     COMPARE_TO_NOMINAL_FIELD_NUMBER: _ClassVar[int]
     NOMINAL_GEOMETRY_FIELD_NUMBER: _ClassVar[int]
+    RELATIONSHIP_ITEM_FIELD_NUMBER: _ClassVar[int]
     relationship_name: _spatial_analyzer_values_pb2.CollectionObjectName
     compare_to_nominal: bool
     nominal_geometry: _spatial_analyzer_values_pb2.CollectionObjectName
-    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., compare_to_nominal: bool = ..., nominal_geometry: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ...) -> None: ...
+    relationship_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., compare_to_nominal: bool = ..., nominal_geometry: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., relationship_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class SetGeomRelationshipNominalGeometryResult(_message.Message):
     __slots__ = ("execution",)
@@ -745,14 +801,16 @@ class SetGeomRelationshipNominalGeometryResult(_message.Message):
     def __init__(self, execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class SetGeomRelationshipProjectionPlaneRequest(_message.Message):
-    __slots__ = ("relationship_name", "project_to_plane", "projection_plane_name")
+    __slots__ = ("relationship_name", "project_to_plane", "projection_plane_name", "relationship_item")
     RELATIONSHIP_NAME_FIELD_NUMBER: _ClassVar[int]
     PROJECT_TO_PLANE_FIELD_NUMBER: _ClassVar[int]
     PROJECTION_PLANE_NAME_FIELD_NUMBER: _ClassVar[int]
+    RELATIONSHIP_ITEM_FIELD_NUMBER: _ClassVar[int]
     relationship_name: _spatial_analyzer_values_pb2.CollectionObjectName
     project_to_plane: bool
     projection_plane_name: _spatial_analyzer_values_pb2.CollectionObjectName
-    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., project_to_plane: bool = ..., projection_plane_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ...) -> None: ...
+    relationship_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., project_to_plane: bool = ..., projection_plane_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., relationship_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class SetGeomRelationshipProjectionPlaneResult(_message.Message):
     __slots__ = ("execution",)
@@ -761,14 +819,16 @@ class SetGeomRelationshipProjectionPlaneResult(_message.Message):
     def __init__(self, execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class SetObjectToObjectDirectionRelationshipFitConstraintsRequest(_message.Message):
-    __slots__ = ("relationship_name", "angle_between_vectors_fit_constraints", "mutual_perpendicular_length_fit_constraints")
+    __slots__ = ("relationship_name", "angle_between_vectors_fit_constraints", "mutual_perpendicular_length_fit_constraints", "relationship_item")
     RELATIONSHIP_NAME_FIELD_NUMBER: _ClassVar[int]
     ANGLE_BETWEEN_VECTORS_FIT_CONSTRAINTS_FIELD_NUMBER: _ClassVar[int]
     MUTUAL_PERPENDICULAR_LENGTH_FIT_CONSTRAINTS_FIELD_NUMBER: _ClassVar[int]
+    RELATIONSHIP_ITEM_FIELD_NUMBER: _ClassVar[int]
     relationship_name: _spatial_analyzer_values_pb2.CollectionObjectName
     angle_between_vectors_fit_constraints: _spatial_analyzer_values_pb2.FitConstraintScalarOptions
     mutual_perpendicular_length_fit_constraints: _spatial_analyzer_values_pb2.FitConstraintScalarOptions
-    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., angle_between_vectors_fit_constraints: _Optional[_Union[_spatial_analyzer_values_pb2.FitConstraintScalarOptions, _Mapping]] = ..., mutual_perpendicular_length_fit_constraints: _Optional[_Union[_spatial_analyzer_values_pb2.FitConstraintScalarOptions, _Mapping]] = ...) -> None: ...
+    relationship_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., angle_between_vectors_fit_constraints: _Optional[_Union[_spatial_analyzer_values_pb2.FitConstraintScalarOptions, _Mapping]] = ..., mutual_perpendicular_length_fit_constraints: _Optional[_Union[_spatial_analyzer_values_pb2.FitConstraintScalarOptions, _Mapping]] = ..., relationship_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class SetObjectToObjectDirectionRelationshipFitConstraintsResult(_message.Message):
     __slots__ = ("execution",)
@@ -777,7 +837,7 @@ class SetObjectToObjectDirectionRelationshipFitConstraintsResult(_message.Messag
     def __init__(self, execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class SetPipeRelationshipSegmentPropertiesRequest(_message.Message):
-    __slots__ = ("relationship_name", "pipe_1_inner_diameter", "pipe_1_outer_diameter", "pipe_1_cut_begin", "pipe_1_cut_end", "pipe_2_inner_diameter", "pipe_2_outer_diameter", "pipe_2_cut_begin", "pipe_2_cut_end")
+    __slots__ = ("relationship_name", "pipe_1_inner_diameter", "pipe_1_outer_diameter", "pipe_1_cut_begin", "pipe_1_cut_end", "pipe_2_inner_diameter", "pipe_2_outer_diameter", "pipe_2_cut_begin", "pipe_2_cut_end", "relationship_item")
     RELATIONSHIP_NAME_FIELD_NUMBER: _ClassVar[int]
     PIPE_1_INNER_DIAMETER_FIELD_NUMBER: _ClassVar[int]
     PIPE_1_OUTER_DIAMETER_FIELD_NUMBER: _ClassVar[int]
@@ -787,6 +847,7 @@ class SetPipeRelationshipSegmentPropertiesRequest(_message.Message):
     PIPE_2_OUTER_DIAMETER_FIELD_NUMBER: _ClassVar[int]
     PIPE_2_CUT_BEGIN_FIELD_NUMBER: _ClassVar[int]
     PIPE_2_CUT_END_FIELD_NUMBER: _ClassVar[int]
+    RELATIONSHIP_ITEM_FIELD_NUMBER: _ClassVar[int]
     relationship_name: _spatial_analyzer_values_pb2.CollectionObjectName
     pipe_1_inner_diameter: float
     pipe_1_outer_diameter: float
@@ -796,7 +857,8 @@ class SetPipeRelationshipSegmentPropertiesRequest(_message.Message):
     pipe_2_outer_diameter: float
     pipe_2_cut_begin: float
     pipe_2_cut_end: float
-    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., pipe_1_inner_diameter: _Optional[float] = ..., pipe_1_outer_diameter: _Optional[float] = ..., pipe_1_cut_begin: _Optional[float] = ..., pipe_1_cut_end: _Optional[float] = ..., pipe_2_inner_diameter: _Optional[float] = ..., pipe_2_outer_diameter: _Optional[float] = ..., pipe_2_cut_begin: _Optional[float] = ..., pipe_2_cut_end: _Optional[float] = ...) -> None: ...
+    relationship_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., pipe_1_inner_diameter: _Optional[float] = ..., pipe_1_outer_diameter: _Optional[float] = ..., pipe_1_cut_begin: _Optional[float] = ..., pipe_1_cut_end: _Optional[float] = ..., pipe_2_inner_diameter: _Optional[float] = ..., pipe_2_outer_diameter: _Optional[float] = ..., pipe_2_cut_begin: _Optional[float] = ..., pipe_2_cut_end: _Optional[float] = ..., relationship_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class SetPipeRelationshipSegmentPropertiesResult(_message.Message):
     __slots__ = ("execution",)
@@ -833,12 +895,14 @@ class SetPipeRelationshipWeightsResult(_message.Message):
     def __init__(self, execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class SetRelationshipAutoVectorsFitAvfRequest(_message.Message):
-    __slots__ = ("relationship_name", "create_auto_vectors_avf")
+    __slots__ = ("relationship_name", "create_auto_vectors_avf", "relationship_item")
     RELATIONSHIP_NAME_FIELD_NUMBER: _ClassVar[int]
     CREATE_AUTO_VECTORS_AVF_FIELD_NUMBER: _ClassVar[int]
+    RELATIONSHIP_ITEM_FIELD_NUMBER: _ClassVar[int]
     relationship_name: _spatial_analyzer_values_pb2.CollectionObjectName
     create_auto_vectors_avf: bool
-    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., create_auto_vectors_avf: bool = ...) -> None: ...
+    relationship_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., create_auto_vectors_avf: bool = ..., relationship_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class SetRelationshipAutoVectorsFitAvfResult(_message.Message):
     __slots__ = ("execution",)
@@ -847,12 +911,14 @@ class SetRelationshipAutoVectorsFitAvfResult(_message.Message):
     def __init__(self, execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class SetRelationshipDesiredMeasCountRequest(_message.Message):
-    __slots__ = ("relationship_name", "desired_measurement_count")
+    __slots__ = ("relationship_name", "desired_measurement_count", "relationship_item")
     RELATIONSHIP_NAME_FIELD_NUMBER: _ClassVar[int]
     DESIRED_MEASUREMENT_COUNT_FIELD_NUMBER: _ClassVar[int]
+    RELATIONSHIP_ITEM_FIELD_NUMBER: _ClassVar[int]
     relationship_name: _spatial_analyzer_values_pb2.CollectionObjectName
     desired_measurement_count: int
-    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., desired_measurement_count: _Optional[int] = ...) -> None: ...
+    relationship_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., desired_measurement_count: _Optional[int] = ..., relationship_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class SetRelationshipDesiredMeasCountResult(_message.Message):
     __slots__ = ("execution",)
@@ -875,12 +941,14 @@ class SetRelationshipDormantStatusResult(_message.Message):
     def __init__(self, execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class SetRelationshipFitConstraintsScalarTypeRequest(_message.Message):
-    __slots__ = ("relationship_name", "fit_constraint_options")
+    __slots__ = ("relationship_name", "fit_constraint_options", "relationship_item")
     RELATIONSHIP_NAME_FIELD_NUMBER: _ClassVar[int]
     FIT_CONSTRAINT_OPTIONS_FIELD_NUMBER: _ClassVar[int]
+    RELATIONSHIP_ITEM_FIELD_NUMBER: _ClassVar[int]
     relationship_name: _spatial_analyzer_values_pb2.CollectionObjectName
     fit_constraint_options: _spatial_analyzer_values_pb2.FitConstraintScalarOptions
-    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., fit_constraint_options: _Optional[_Union[_spatial_analyzer_values_pb2.FitConstraintScalarOptions, _Mapping]] = ...) -> None: ...
+    relationship_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., fit_constraint_options: _Optional[_Union[_spatial_analyzer_values_pb2.FitConstraintScalarOptions, _Mapping]] = ..., relationship_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class SetRelationshipFitConstraintsScalarTypeResult(_message.Message):
     __slots__ = ("execution",)
@@ -889,12 +957,14 @@ class SetRelationshipFitConstraintsScalarTypeResult(_message.Message):
     def __init__(self, execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class SetRelationshipOrientationFitConstraintsVectorTypeRequest(_message.Message):
-    __slots__ = ("relationship_name", "orientation_vector_constraint")
+    __slots__ = ("relationship_name", "orientation_vector_constraint", "relationship_item")
     RELATIONSHIP_NAME_FIELD_NUMBER: _ClassVar[int]
     ORIENTATION_VECTOR_CONSTRAINT_FIELD_NUMBER: _ClassVar[int]
+    RELATIONSHIP_ITEM_FIELD_NUMBER: _ClassVar[int]
     relationship_name: _spatial_analyzer_values_pb2.CollectionObjectName
     orientation_vector_constraint: _spatial_analyzer_values_pb2.ToleranceVectorOptions
-    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., orientation_vector_constraint: _Optional[_Union[_spatial_analyzer_values_pb2.ToleranceVectorOptions, _Mapping]] = ...) -> None: ...
+    relationship_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., orientation_vector_constraint: _Optional[_Union[_spatial_analyzer_values_pb2.ToleranceVectorOptions, _Mapping]] = ..., relationship_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class SetRelationshipOrientationFitConstraintsVectorTypeResult(_message.Message):
     __slots__ = ("execution",)
@@ -915,12 +985,14 @@ class SetRelationshipOutlierRejectionScalarTypeResult(_message.Message):
     def __init__(self, execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class SetRelationshipPositionFitConstraintsVectorTypeRequest(_message.Message):
-    __slots__ = ("relationship_name", "position_vector_constraint")
+    __slots__ = ("relationship_name", "position_vector_constraint", "relationship_item")
     RELATIONSHIP_NAME_FIELD_NUMBER: _ClassVar[int]
     POSITION_VECTOR_CONSTRAINT_FIELD_NUMBER: _ClassVar[int]
+    RELATIONSHIP_ITEM_FIELD_NUMBER: _ClassVar[int]
     relationship_name: _spatial_analyzer_values_pb2.CollectionObjectName
     position_vector_constraint: _spatial_analyzer_values_pb2.ToleranceVectorOptions
-    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., position_vector_constraint: _Optional[_Union[_spatial_analyzer_values_pb2.ToleranceVectorOptions, _Mapping]] = ...) -> None: ...
+    relationship_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., position_vector_constraint: _Optional[_Union[_spatial_analyzer_values_pb2.ToleranceVectorOptions, _Mapping]] = ..., relationship_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class SetRelationshipPositionFitConstraintsVectorTypeResult(_message.Message):
     __slots__ = ("execution",)
@@ -929,12 +1001,14 @@ class SetRelationshipPositionFitConstraintsVectorTypeResult(_message.Message):
     def __init__(self, execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class SetRelationshipProjectionOptionsRequest(_message.Message):
-    __slots__ = ("relationship_name", "projection_options")
+    __slots__ = ("relationship_name", "projection_options", "relationship_item")
     RELATIONSHIP_NAME_FIELD_NUMBER: _ClassVar[int]
     PROJECTION_OPTIONS_FIELD_NUMBER: _ClassVar[int]
+    RELATIONSHIP_ITEM_FIELD_NUMBER: _ClassVar[int]
     relationship_name: _spatial_analyzer_values_pb2.CollectionObjectName
     projection_options: _spatial_analyzer_values_pb2.ProjectionOptions
-    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., projection_options: _Optional[_Union[_spatial_analyzer_values_pb2.ProjectionOptions, _Mapping]] = ...) -> None: ...
+    relationship_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., projection_options: _Optional[_Union[_spatial_analyzer_values_pb2.ProjectionOptions, _Mapping]] = ..., relationship_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class SetRelationshipProjectionOptionsResult(_message.Message):
     __slots__ = ("execution",)
@@ -943,12 +1017,14 @@ class SetRelationshipProjectionOptionsResult(_message.Message):
     def __init__(self, execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class SetRelationshipReportingFrameRequest(_message.Message):
-    __slots__ = ("relationship_name", "reporting_frame")
+    __slots__ = ("relationship_name", "reporting_frame", "relationship_item")
     RELATIONSHIP_NAME_FIELD_NUMBER: _ClassVar[int]
     REPORTING_FRAME_FIELD_NUMBER: _ClassVar[int]
+    RELATIONSHIP_ITEM_FIELD_NUMBER: _ClassVar[int]
     relationship_name: _spatial_analyzer_values_pb2.CollectionObjectName
     reporting_frame: _spatial_analyzer_values_pb2.CollectionObjectName
-    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., reporting_frame: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ...) -> None: ...
+    relationship_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., reporting_frame: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., relationship_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class SetRelationshipReportingFrameResult(_message.Message):
     __slots__ = ("execution",)
@@ -957,18 +1033,20 @@ class SetRelationshipReportingFrameResult(_message.Message):
     def __init__(self, execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class SetRelationshipSubSamplingOptionsRequest(_message.Message):
-    __slots__ = ("relationship_name", "use_every_ith_point", "i_value", "use_no_more_than_n_points", "n_value")
+    __slots__ = ("relationship_name", "use_every_ith_point", "i_value", "use_no_more_than_n_points", "n_value", "relationship_item")
     RELATIONSHIP_NAME_FIELD_NUMBER: _ClassVar[int]
     USE_EVERY_ITH_POINT_FIELD_NUMBER: _ClassVar[int]
     I_VALUE_FIELD_NUMBER: _ClassVar[int]
     USE_NO_MORE_THAN_N_POINTS_FIELD_NUMBER: _ClassVar[int]
     N_VALUE_FIELD_NUMBER: _ClassVar[int]
+    RELATIONSHIP_ITEM_FIELD_NUMBER: _ClassVar[int]
     relationship_name: _spatial_analyzer_values_pb2.CollectionObjectName
     use_every_ith_point: bool
     i_value: int
     use_no_more_than_n_points: bool
     n_value: int
-    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., use_every_ith_point: bool = ..., i_value: _Optional[int] = ..., use_no_more_than_n_points: bool = ..., n_value: _Optional[int] = ...) -> None: ...
+    relationship_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., use_every_ith_point: bool = ..., i_value: _Optional[int] = ..., use_no_more_than_n_points: bool = ..., n_value: _Optional[int] = ..., relationship_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class SetRelationshipSubSamplingOptionsResult(_message.Message):
     __slots__ = ("execution",)
@@ -977,12 +1055,14 @@ class SetRelationshipSubSamplingOptionsResult(_message.Message):
     def __init__(self, execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class SetRelationshipToleranceScalarTypeRequest(_message.Message):
-    __slots__ = ("relationship_name", "tolerance_options")
+    __slots__ = ("relationship_name", "tolerance_options", "relationship_item")
     RELATIONSHIP_NAME_FIELD_NUMBER: _ClassVar[int]
     TOLERANCE_OPTIONS_FIELD_NUMBER: _ClassVar[int]
+    RELATIONSHIP_ITEM_FIELD_NUMBER: _ClassVar[int]
     relationship_name: _spatial_analyzer_values_pb2.CollectionObjectName
     tolerance_options: _spatial_analyzer_values_pb2.ToleranceScalarOptions
-    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., tolerance_options: _Optional[_Union[_spatial_analyzer_values_pb2.ToleranceScalarOptions, _Mapping]] = ...) -> None: ...
+    relationship_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., tolerance_options: _Optional[_Union[_spatial_analyzer_values_pb2.ToleranceScalarOptions, _Mapping]] = ..., relationship_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class SetRelationshipToleranceScalarTypeResult(_message.Message):
     __slots__ = ("execution",)
@@ -991,12 +1071,14 @@ class SetRelationshipToleranceScalarTypeResult(_message.Message):
     def __init__(self, execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class SetRelationshipToleranceVectorTypeRequest(_message.Message):
-    __slots__ = ("relationship_name", "vector_tolerance")
+    __slots__ = ("relationship_name", "vector_tolerance", "relationship_item")
     RELATIONSHIP_NAME_FIELD_NUMBER: _ClassVar[int]
     VECTOR_TOLERANCE_FIELD_NUMBER: _ClassVar[int]
+    RELATIONSHIP_ITEM_FIELD_NUMBER: _ClassVar[int]
     relationship_name: _spatial_analyzer_values_pb2.CollectionObjectName
     vector_tolerance: _spatial_analyzer_values_pb2.ToleranceVectorOptions
-    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., vector_tolerance: _Optional[_Union[_spatial_analyzer_values_pb2.ToleranceVectorOptions, _Mapping]] = ...) -> None: ...
+    relationship_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., vector_tolerance: _Optional[_Union[_spatial_analyzer_values_pb2.ToleranceVectorOptions, _Mapping]] = ..., relationship_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class SetRelationshipToleranceVectorTypeResult(_message.Message):
     __slots__ = ("execution",)
@@ -1005,7 +1087,7 @@ class SetRelationshipToleranceVectorTypeResult(_message.Message):
     def __init__(self, execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class SetRelationshipVoxelCloudDisplayRequest(_message.Message):
-    __slots__ = ("relationship_name", "enable_voxel_cloud_display", "voxel_size", "min_pts_count_per_voxel", "voxel_rendering_diameter", "surface_analysis_mode", "colorization_options", "show_color_bar_in_view")
+    __slots__ = ("relationship_name", "enable_voxel_cloud_display", "voxel_size", "min_pts_count_per_voxel", "voxel_rendering_diameter", "surface_analysis_mode", "colorization_options", "show_color_bar_in_view", "relationship_item")
     RELATIONSHIP_NAME_FIELD_NUMBER: _ClassVar[int]
     ENABLE_VOXEL_CLOUD_DISPLAY_FIELD_NUMBER: _ClassVar[int]
     VOXEL_SIZE_FIELD_NUMBER: _ClassVar[int]
@@ -1014,6 +1096,7 @@ class SetRelationshipVoxelCloudDisplayRequest(_message.Message):
     SURFACE_ANALYSIS_MODE_FIELD_NUMBER: _ClassVar[int]
     COLORIZATION_OPTIONS_FIELD_NUMBER: _ClassVar[int]
     SHOW_COLOR_BAR_IN_VIEW_FIELD_NUMBER: _ClassVar[int]
+    RELATIONSHIP_ITEM_FIELD_NUMBER: _ClassVar[int]
     relationship_name: _spatial_analyzer_values_pb2.CollectionObjectName
     enable_voxel_cloud_display: bool
     voxel_size: float
@@ -1022,7 +1105,8 @@ class SetRelationshipVoxelCloudDisplayRequest(_message.Message):
     surface_analysis_mode: _spatial_analyzer_values_pb2.SurfaceAnalysisMode
     colorization_options: _spatial_analyzer_values_pb2.ColorizationOptions
     show_color_bar_in_view: bool
-    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., enable_voxel_cloud_display: bool = ..., voxel_size: _Optional[float] = ..., min_pts_count_per_voxel: _Optional[int] = ..., voxel_rendering_diameter: _Optional[float] = ..., surface_analysis_mode: _Optional[_Union[_spatial_analyzer_values_pb2.SurfaceAnalysisMode, str]] = ..., colorization_options: _Optional[_Union[_spatial_analyzer_values_pb2.ColorizationOptions, _Mapping]] = ..., show_color_bar_in_view: bool = ...) -> None: ...
+    relationship_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., enable_voxel_cloud_display: bool = ..., voxel_size: _Optional[float] = ..., min_pts_count_per_voxel: _Optional[int] = ..., voxel_rendering_diameter: _Optional[float] = ..., surface_analysis_mode: _Optional[_Union[_spatial_analyzer_values_pb2.SurfaceAnalysisMode, str]] = ..., colorization_options: _Optional[_Union[_spatial_analyzer_values_pb2.ColorizationOptions, _Mapping]] = ..., show_color_bar_in_view: bool = ..., relationship_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class SetRelationshipVoxelCloudDisplayResult(_message.Message):
     __slots__ = ("execution",)
@@ -1031,12 +1115,14 @@ class SetRelationshipVoxelCloudDisplayResult(_message.Message):
     def __init__(self, execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class SetRelationshipWeightingRequest(_message.Message):
-    __slots__ = ("relationship_name", "weight")
+    __slots__ = ("relationship_name", "weight", "relationship_item")
     RELATIONSHIP_NAME_FIELD_NUMBER: _ClassVar[int]
     WEIGHT_FIELD_NUMBER: _ClassVar[int]
+    RELATIONSHIP_ITEM_FIELD_NUMBER: _ClassVar[int]
     relationship_name: _spatial_analyzer_values_pb2.CollectionObjectName
     weight: float
-    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., weight: _Optional[float] = ...) -> None: ...
+    relationship_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., weight: _Optional[float] = ..., relationship_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class SetRelationshipWeightingResult(_message.Message):
     __slots__ = ("execution",)

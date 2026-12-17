@@ -14,6 +14,7 @@ param(
     [switch]$ExpectIncompatible,
 
     [ValidateRange(1, 1000)][int]$RequiredContractMajor = 4,
+    [uint32]$MinimumContractRevision = 1,
 
     # Longer than the 180 s an omitted startup budget can reach against a
     # conformance server, which sets a 30 s worker start bound.
@@ -26,8 +27,10 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
 # A retained package can require a different major from this source tree.
-if ($PSBoundParameters.ContainsKey('ClientPackage') -and -not $PSBoundParameters.ContainsKey('RequiredContractMajor')) {
-    throw 'Specify RequiredContractMajor for the package under test.'
+if ($PSBoundParameters.ContainsKey('ClientPackage') -and
+    (-not $PSBoundParameters.ContainsKey('RequiredContractMajor') -or
+     -not $PSBoundParameters.ContainsKey('MinimumContractRevision'))) {
+    throw 'Specify the contract major and minimum revision for the package under test.'
 }
 
 if (-not $IsWindows -or -not [Environment]::Is64BitProcess) {
@@ -133,7 +136,7 @@ try {
                 package = $ClientPackage
                 protocolArtifact = $(if (-not $ClientPackage) { $protocol.artifact } else { $null })
                 fixtureProtocolArtifact = $protocol.artifact
-                requiredContract = @{ major = $RequiredContractMajor; minimumRevision = 0 }
+                requiredContract = @{ major = $RequiredContractMajor; minimumRevision = $MinimumContractRevision }
             }
             server = $lock.artifact
             target = $lock.target

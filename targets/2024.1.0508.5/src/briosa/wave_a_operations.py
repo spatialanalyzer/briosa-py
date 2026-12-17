@@ -2447,7 +2447,7 @@ class WaveAOperationsMixin:
 
     async def delete_dimension(
         self,
-        dimension_name: CollectionObjectName,
+        dimension_name: CollectionItemName,
         *,
         on_mp_completion: MpCompletionObserver | None = None,
     ) -> None:
@@ -2456,7 +2456,7 @@ class WaveAOperationsMixin:
             "DeleteDimension",
             "dimension_operations.delete_dimension",
             {
-                "dimension_name": dimension_name,
+                "dimension_item": dimension_name,
             },
             None,
             on_mp_completion=on_mp_completion,
@@ -2465,7 +2465,7 @@ class WaveAOperationsMixin:
 
     async def get_dimension_value(
         self,
-        dimension_name: CollectionObjectName,
+        dimension_name: CollectionItemName,
         *,
         on_mp_completion: MpCompletionObserver | None = None,
     ) -> GetDimensionValueResult:
@@ -2476,7 +2476,7 @@ class WaveAOperationsMixin:
                 "GetDimensionValue",
                 "dimension_operations.get_dimension_value",
                 {
-                    "dimension_name": dimension_name,
+                    "dimension_item": dimension_name,
                 },
                 GetDimensionValueResult,
                 on_mp_completion=on_mp_completion,
@@ -2515,7 +2515,7 @@ class WaveAOperationsMixin:
 
     async def delete_event(
         self,
-        event_name: CollectionObjectName,
+        event_name: CollectionItemName,
         *,
         on_mp_completion: MpCompletionObserver | None = None,
     ) -> None:
@@ -2524,7 +2524,7 @@ class WaveAOperationsMixin:
             "DeleteEvent",
             "event_operations.delete_event",
             {
-                "event_name": event_name,
+                "event_item": event_name,
             },
             None,
             on_mp_completion=on_mp_completion,
@@ -2599,8 +2599,8 @@ class WaveAOperationsMixin:
 
     async def rename_event(
         self,
-        original_event_name: CollectionObjectName,
-        new_event_name: CollectionObjectName,
+        original_event_name: CollectionItemName,
+        new_event_name: CollectionItemName,
         *,
         overwrite_if_exists: bool = False,
         on_mp_completion: MpCompletionObserver | None = None,
@@ -2610,8 +2610,8 @@ class WaveAOperationsMixin:
             "RenameEvent",
             "event_operations.rename_event",
             {
-                "original_event_name": original_event_name,
-                "new_event_name": new_event_name,
+                "original_event_item": original_event_name,
+                "new_event_item": new_event_name,
                 "overwrite_if_exists": overwrite_if_exists,
             },
             None,
@@ -4868,7 +4868,7 @@ class WaveAOperationsMixin:
 
     async def geom_relationship_reuse_ignored_input_points(
         self,
-        relationship_name: CollectionObjectName,
+        relationship_name: CollectionItemName,
         *,
         on_mp_completion: MpCompletionObserver | None = None,
     ) -> None:
@@ -4877,7 +4877,7 @@ class WaveAOperationsMixin:
             "GeomRelationshipReuseIgnoredInputPoints",
             "relationship_operations.geom_relationship_reuse_ignored_input_points",
             {
-                "relationship_name": relationship_name,
+                "relationship_item": relationship_name,
             },
             None,
             on_mp_completion=on_mp_completion,
@@ -4886,7 +4886,7 @@ class WaveAOperationsMixin:
 
     async def get_geom_relationship_auto_vectors(
         self,
-        relationship_name: CollectionObjectName,
+        relationship_name: CollectionItemName,
         *,
         on_mp_completion: MpCompletionObserver | None = None,
     ) -> GetGeomRelationshipAutoVectorsResult:
@@ -4897,7 +4897,7 @@ class WaveAOperationsMixin:
                 "GetGeomRelationshipAutoVectors",
                 "relationship_operations.get_geom_relationship_auto_vectors",
                 {
-                    "relationship_name": relationship_name,
+                    "relationship_item": relationship_name,
                 },
                 GetGeomRelationshipAutoVectorsResult,
                 on_mp_completion=on_mp_completion,
@@ -4906,7 +4906,7 @@ class WaveAOperationsMixin:
 
     async def get_geom_relationship_cardinal_points(
         self,
-        relationship_name: CollectionObjectName,
+        relationship_name: CollectionItemName,
         *,
         on_mp_completion: MpCompletionObserver | None = None,
     ) -> list[PointName]:
@@ -4917,7 +4917,7 @@ class WaveAOperationsMixin:
                 "GetGeomRelationshipCardinalPoints",
                 "relationship_operations.get_geom_relationship_cardinal_points",
                 {
-                    "relationship_name": relationship_name,
+                    "relationship_item": relationship_name,
                 },
                 None,
                 on_mp_completion=on_mp_completion,
@@ -4926,7 +4926,7 @@ class WaveAOperationsMixin:
 
     async def get_geom_relationship_criteria(
         self,
-        relationship_name: CollectionObjectName,
+        relationship_name: CollectionItemName,
         *,
         criteria: str = "",
         on_mp_completion: MpCompletionObserver | None = None,
@@ -4938,7 +4938,7 @@ class WaveAOperationsMixin:
                 "GetGeomRelationshipCriteria",
                 "relationship_operations.get_geom_relationship_criteria",
                 {
-                    "relationship_name": relationship_name,
+                    "relationship_item": relationship_name,
                     "criteria": criteria,
                 },
                 GetGeomRelationshipCriteriaResult,
@@ -4948,7 +4948,7 @@ class WaveAOperationsMixin:
 
     async def get_geom_relationship_measured_avg_point(
         self,
-        relationship_name: CollectionObjectName,
+        relationship_name: CollectionItemName,
         *,
         on_mp_completion: MpCompletionObserver | None = None,
     ) -> PointName:
@@ -4959,7 +4959,7 @@ class WaveAOperationsMixin:
                 "GetGeomRelationshipMeasuredAvgPoint",
                 "relationship_operations.get_geom_relationship_measured_avg_point",
                 {
-                    "relationship_name": relationship_name,
+                    "relationship_item": relationship_name,
                 },
                 None,
                 on_mp_completion=on_mp_completion,
@@ -4968,7 +4968,7 @@ class WaveAOperationsMixin:
 
     async def get_geom_relationship_measured_geometry(
         self,
-        relationship_name: CollectionObjectName,
+        relationship_name: CollectionItemName,
         *,
         on_mp_completion: MpCompletionObserver | None = None,
     ) -> CollectionObjectName:
@@ -4979,7 +4979,7 @@ class WaveAOperationsMixin:
                 "GetGeomRelationshipMeasuredGeometry",
                 "relationship_operations.get_geom_relationship_measured_geometry",
                 {
-                    "relationship_name": relationship_name,
+                    "relationship_item": relationship_name,
                 },
                 None,
                 on_mp_completion=on_mp_completion,
@@ -4988,7 +4988,7 @@ class WaveAOperationsMixin:
 
     async def get_geom_relationship_nominal_avg_point(
         self,
-        relationship_name: CollectionObjectName,
+        relationship_name: CollectionItemName,
         *,
         on_mp_completion: MpCompletionObserver | None = None,
     ) -> PointName:
@@ -4999,7 +4999,7 @@ class WaveAOperationsMixin:
                 "GetGeomRelationshipNominalAvgPoint",
                 "relationship_operations.get_geom_relationship_nominal_avg_point",
                 {
-                    "relationship_name": relationship_name,
+                    "relationship_item": relationship_name,
                 },
                 None,
                 on_mp_completion=on_mp_completion,
@@ -5008,7 +5008,7 @@ class WaveAOperationsMixin:
 
     async def get_geom_relationship_nominal_geometry(
         self,
-        relationship_name: CollectionObjectName,
+        relationship_name: CollectionItemName,
         *,
         on_mp_completion: MpCompletionObserver | None = None,
     ) -> CollectionObjectName:
@@ -5019,7 +5019,7 @@ class WaveAOperationsMixin:
                 "GetGeomRelationshipNominalGeometry",
                 "relationship_operations.get_geom_relationship_nominal_geometry",
                 {
-                    "relationship_name": relationship_name,
+                    "relationship_item": relationship_name,
                 },
                 None,
                 on_mp_completion=on_mp_completion,
@@ -5028,7 +5028,7 @@ class WaveAOperationsMixin:
 
     async def get_geom_relationship_point_list(
         self,
-        relationship_name: CollectionObjectName,
+        relationship_name: CollectionItemName,
         *,
         on_mp_completion: MpCompletionObserver | None = None,
     ) -> GetGeomRelationshipPointListResult:
@@ -5039,7 +5039,7 @@ class WaveAOperationsMixin:
                 "GetGeomRelationshipPointList",
                 "relationship_operations.get_geom_relationship_point_list",
                 {
-                    "relationship_name": relationship_name,
+                    "relationship_item": relationship_name,
                 },
                 GetGeomRelationshipPointListResult,
                 on_mp_completion=on_mp_completion,
@@ -5048,7 +5048,7 @@ class WaveAOperationsMixin:
 
     async def get_geom_relationship_projection_plane(
         self,
-        relationship_name: CollectionObjectName,
+        relationship_name: CollectionItemName,
         *,
         on_mp_completion: MpCompletionObserver | None = None,
     ) -> CollectionObjectName:
@@ -5059,7 +5059,7 @@ class WaveAOperationsMixin:
                 "GetGeomRelationshipProjectionPlane",
                 "relationship_operations.get_geom_relationship_projection_plane",
                 {
-                    "relationship_name": relationship_name,
+                    "relationship_item": relationship_name,
                 },
                 None,
                 on_mp_completion=on_mp_completion,
@@ -5068,7 +5068,7 @@ class WaveAOperationsMixin:
 
     async def get_pipe_relationship_cut_status(
         self,
-        relationship_name: CollectionObjectName,
+        relationship_name: CollectionItemName,
         *,
         on_mp_completion: MpCompletionObserver | None = None,
     ) -> GetPipeRelationshipCutStatusResult:
@@ -5079,7 +5079,7 @@ class WaveAOperationsMixin:
                 "GetPipeRelationshipCutStatus",
                 "relationship_operations.get_pipe_relationship_cut_status",
                 {
-                    "relationship_name": relationship_name,
+                    "relationship_item": relationship_name,
                 },
                 GetPipeRelationshipCutStatusResult,
                 on_mp_completion=on_mp_completion,
@@ -5088,7 +5088,7 @@ class WaveAOperationsMixin:
 
     async def get_pipe_relationship_properties(
         self,
-        relationship_name: CollectionObjectName,
+        relationship_name: CollectionItemName,
         *,
         on_mp_completion: MpCompletionObserver | None = None,
     ) -> GetPipeRelationshipPropertiesResult:
@@ -5099,7 +5099,7 @@ class WaveAOperationsMixin:
                 "GetPipeRelationshipProperties",
                 "relationship_operations.get_pipe_relationship_properties",
                 {
-                    "relationship_name": relationship_name,
+                    "relationship_item": relationship_name,
                 },
                 GetPipeRelationshipPropertiesResult,
                 on_mp_completion=on_mp_completion,
@@ -5108,7 +5108,7 @@ class WaveAOperationsMixin:
 
     async def get_pipe_relationship_weights(
         self,
-        relationship_name: CollectionObjectName,
+        relationship_name: CollectionItemName,
         *,
         on_mp_completion: MpCompletionObserver | None = None,
     ) -> GetPipeRelationshipWeightsResult:
@@ -5119,7 +5119,7 @@ class WaveAOperationsMixin:
                 "GetPipeRelationshipWeights",
                 "relationship_operations.get_pipe_relationship_weights",
                 {
-                    "relationship_name": relationship_name,
+                    "relationship_item": relationship_name,
                 },
                 GetPipeRelationshipWeightsResult,
                 on_mp_completion=on_mp_completion,
@@ -5168,7 +5168,7 @@ class WaveAOperationsMixin:
 
     async def get_relationship_projection_options(
         self,
-        relationship_name: CollectionObjectName,
+        relationship_name: CollectionItemName,
         *,
         on_mp_completion: MpCompletionObserver | None = None,
     ) -> GetRelationshipProjectionOptionsResult:
@@ -5179,7 +5179,7 @@ class WaveAOperationsMixin:
                 "GetRelationshipProjectionOptions",
                 "relationship_operations.get_relationship_projection_options",
                 {
-                    "relationship_name": relationship_name,
+                    "relationship_item": relationship_name,
                 },
                 GetRelationshipProjectionOptionsResult,
                 on_mp_completion=on_mp_completion,
@@ -5188,7 +5188,7 @@ class WaveAOperationsMixin:
 
     async def get_relationship_reporting_frame(
         self,
-        relationship_name: CollectionObjectName,
+        relationship_name: CollectionItemName,
         *,
         on_mp_completion: MpCompletionObserver | None = None,
     ) -> CollectionObjectName:
@@ -5199,7 +5199,7 @@ class WaveAOperationsMixin:
                 "GetRelationshipReportingFrame",
                 "relationship_operations.get_relationship_reporting_frame",
                 {
-                    "relationship_name": relationship_name,
+                    "relationship_item": relationship_name,
                 },
                 None,
                 on_mp_completion=on_mp_completion,
@@ -5208,7 +5208,7 @@ class WaveAOperationsMixin:
 
     async def get_relationship_sub_sampling_options(
         self,
-        relationship_name: CollectionObjectName,
+        relationship_name: CollectionItemName,
         *,
         on_mp_completion: MpCompletionObserver | None = None,
     ) -> GetRelationshipSubSamplingOptionsResult:
@@ -5219,7 +5219,7 @@ class WaveAOperationsMixin:
                 "GetRelationshipSubSamplingOptions",
                 "relationship_operations.get_relationship_sub_sampling_options",
                 {
-                    "relationship_name": relationship_name,
+                    "relationship_item": relationship_name,
                 },
                 GetRelationshipSubSamplingOptionsResult,
                 on_mp_completion=on_mp_completion,
@@ -5228,7 +5228,7 @@ class WaveAOperationsMixin:
 
     async def get_relationship_tolerance_scalar_type(
         self,
-        relationship_name: CollectionObjectName,
+        relationship_name: CollectionItemName,
         *,
         on_mp_completion: MpCompletionObserver | None = None,
     ) -> GetRelationshipToleranceScalarTypeResult:
@@ -5239,7 +5239,7 @@ class WaveAOperationsMixin:
                 "GetRelationshipToleranceScalarType",
                 "relationship_operations.get_relationship_tolerance_scalar_type",
                 {
-                    "relationship_name": relationship_name,
+                    "relationship_item": relationship_name,
                 },
                 GetRelationshipToleranceScalarTypeResult,
                 on_mp_completion=on_mp_completion,
@@ -5248,7 +5248,7 @@ class WaveAOperationsMixin:
 
     async def get_relationship_tolerance_vector_type(
         self,
-        relationship_name: CollectionObjectName,
+        relationship_name: CollectionItemName,
         *,
         on_mp_completion: MpCompletionObserver | None = None,
     ) -> GetRelationshipToleranceVectorTypeResult:
@@ -5259,7 +5259,7 @@ class WaveAOperationsMixin:
                 "GetRelationshipToleranceVectorType",
                 "relationship_operations.get_relationship_tolerance_vector_type",
                 {
-                    "relationship_name": relationship_name,
+                    "relationship_item": relationship_name,
                 },
                 GetRelationshipToleranceVectorTypeResult,
                 on_mp_completion=on_mp_completion,
@@ -5268,7 +5268,7 @@ class WaveAOperationsMixin:
 
     async def get_relationship_type(
         self,
-        relationship_name: CollectionObjectName,
+        relationship_name: CollectionItemName,
         *,
         on_mp_completion: MpCompletionObserver | None = None,
     ) -> str:
@@ -5279,7 +5279,7 @@ class WaveAOperationsMixin:
                 "GetRelationshipType",
                 "relationship_operations.get_relationship_type",
                 {
-                    "relationship_name": relationship_name,
+                    "relationship_item": relationship_name,
                 },
                 None,
                 on_mp_completion=on_mp_completion,
@@ -5288,7 +5288,7 @@ class WaveAOperationsMixin:
 
     async def get_relationship_weighting(
         self,
-        relationship_name: CollectionObjectName,
+        relationship_name: CollectionItemName,
         *,
         on_mp_completion: MpCompletionObserver | None = None,
     ) -> float:
@@ -5299,7 +5299,7 @@ class WaveAOperationsMixin:
                 "GetRelationshipWeighting",
                 "relationship_operations.get_relationship_weighting",
                 {
-                    "relationship_name": relationship_name,
+                    "relationship_item": relationship_name,
                 },
                 None,
                 on_mp_completion=on_mp_completion,
@@ -5308,7 +5308,7 @@ class WaveAOperationsMixin:
 
     async def make_pipe_fitting_relationship(
         self,
-        relationship_name: CollectionObjectName,
+        relationship_name: CollectionItemName,
         pipe_1_object_name: CollectionObjectName,
         pipe_2_object_name: CollectionObjectName,
         *,
@@ -5319,7 +5319,7 @@ class WaveAOperationsMixin:
             "MakePipeFittingRelationship",
             "relationship_operations.make_pipe_fitting_relationship",
             {
-                "relationship_name": relationship_name,
+                "relationship_item": relationship_name,
                 "pipe_1_object_name": pipe_1_object_name,
                 "pipe_2_object_name": pipe_2_object_name,
             },
@@ -5330,7 +5330,7 @@ class WaveAOperationsMixin:
 
     async def make_pipe_relationship_cut(
         self,
-        relationship_name: CollectionObjectName,
+        relationship_name: CollectionItemName,
         *,
         pipe_1_make_cut: bool = True,
         pipe_1_create_frame: bool = False,
@@ -5345,7 +5345,7 @@ class WaveAOperationsMixin:
             "MakePipeRelationshipCut",
             "relationship_operations.make_pipe_relationship_cut",
             {
-                "relationship_name": relationship_name,
+                "relationship_item": relationship_name,
                 "pipe_1_make_cut": pipe_1_make_cut,
                 "pipe_1_create_frame": pipe_1_create_frame,
                 "pipe_1_frame_name": pipe_1_frame_name,
@@ -5360,7 +5360,7 @@ class WaveAOperationsMixin:
 
     async def pipe_relationship_force_cut_to_frame(
         self,
-        relationship_name: CollectionObjectName,
+        relationship_name: CollectionItemName,
         *,
         pipe_1_force_cut_to_frame: bool = True,
         pipe_1_frame_name: CollectionObjectName,
@@ -5373,7 +5373,7 @@ class WaveAOperationsMixin:
             "PipeRelationshipForceCutToFrame",
             "relationship_operations.pipe_relationship_force_cut_to_frame",
             {
-                "relationship_name": relationship_name,
+                "relationship_item": relationship_name,
                 "pipe_1_force_cut_to_frame": pipe_1_force_cut_to_frame,
                 "pipe_1_frame_name": pipe_1_frame_name,
                 "pipe_2_force_cut_to_frame": pipe_2_force_cut_to_frame,
@@ -5386,7 +5386,7 @@ class WaveAOperationsMixin:
 
     async def set_geom_relationship_auto_vectors_nominal_avn(
         self,
-        relationship_name: CollectionObjectName,
+        relationship_name: CollectionItemName,
         *,
         create_auto_vectors_avn: bool = False,
         points_type: PointFilterInputType = PointFilterInputType.CARDINAL_POINTS,
@@ -5397,7 +5397,7 @@ class WaveAOperationsMixin:
             "SetGeomRelationshipAutoVectorsNominalAvn",
             "relationship_operations.set_geom_relationship_auto_vectors_nominal_avn",
             {
-                "relationship_name": relationship_name,
+                "relationship_item": relationship_name,
                 "create_auto_vectors_avn": create_auto_vectors_avn,
                 "points_type": points_type,
             },
@@ -5408,7 +5408,7 @@ class WaveAOperationsMixin:
 
     async def set_geom_relationship_cardinal_points(
         self,
-        relationship_name: CollectionObjectName,
+        relationship_name: CollectionItemName,
         *,
         create_cardinal_pts_when_fitting: bool = True,
         prefix_cardinal_pts_name_with_rel_name: bool = True,
@@ -5420,7 +5420,7 @@ class WaveAOperationsMixin:
             "SetGeomRelationshipCardinalPoints",
             "relationship_operations.set_geom_relationship_cardinal_points",
             {
-                "relationship_name": relationship_name,
+                "relationship_item": relationship_name,
                 "create_cardinal_pts_when_fitting": create_cardinal_pts_when_fitting,
                 "prefix_cardinal_pts_name_with_rel_name": prefix_cardinal_pts_name_with_rel_name,
                 "cardinal_pts_group_name": cardinal_pts_group_name,
@@ -5432,7 +5432,7 @@ class WaveAOperationsMixin:
 
     async def set_geom_relationship_criteria(
         self,
-        relationship_name: CollectionObjectName,
+        relationship_name: CollectionItemName,
         *,
         criteria: str = "",
         show_in_report: bool = True,
@@ -5446,7 +5446,7 @@ class WaveAOperationsMixin:
             "SetGeomRelationshipCriteria",
             "relationship_operations.set_geom_relationship_criteria",
             {
-                "relationship_name": relationship_name,
+                "relationship_item": relationship_name,
                 "criteria": criteria,
                 "show_in_report": show_in_report,
                 "tolerance_options": tolerance_options,
@@ -5460,7 +5460,7 @@ class WaveAOperationsMixin:
 
     async def set_geom_relationship_measured_geometry(
         self,
-        relationship_name: CollectionObjectName,
+        relationship_name: CollectionItemName,
         measured_geometry: CollectionObjectName,
         *,
         on_mp_completion: MpCompletionObserver | None = None,
@@ -5470,7 +5470,7 @@ class WaveAOperationsMixin:
             "SetGeomRelationshipMeasuredGeometry",
             "relationship_operations.set_geom_relationship_measured_geometry",
             {
-                "relationship_name": relationship_name,
+                "relationship_item": relationship_name,
                 "measured_geometry": measured_geometry,
             },
             None,
@@ -5502,7 +5502,7 @@ class WaveAOperationsMixin:
 
     async def set_geom_relationship_nominal_geometry(
         self,
-        relationship_name: CollectionObjectName,
+        relationship_name: CollectionItemName,
         *,
         compare_to_nominal: bool = True,
         nominal_geometry: CollectionObjectName,
@@ -5513,7 +5513,7 @@ class WaveAOperationsMixin:
             "SetGeomRelationshipNominalGeometry",
             "relationship_operations.set_geom_relationship_nominal_geometry",
             {
-                "relationship_name": relationship_name,
+                "relationship_item": relationship_name,
                 "compare_to_nominal": compare_to_nominal,
                 "nominal_geometry": nominal_geometry,
             },
@@ -5524,7 +5524,7 @@ class WaveAOperationsMixin:
 
     async def set_geom_relationship_projection_plane(
         self,
-        relationship_name: CollectionObjectName,
+        relationship_name: CollectionItemName,
         *,
         project_to_plane: bool = True,
         projection_plane_name: CollectionObjectName,
@@ -5535,7 +5535,7 @@ class WaveAOperationsMixin:
             "SetGeomRelationshipProjectionPlane",
             "relationship_operations.set_geom_relationship_projection_plane",
             {
-                "relationship_name": relationship_name,
+                "relationship_item": relationship_name,
                 "project_to_plane": project_to_plane,
                 "projection_plane_name": projection_plane_name,
             },
@@ -5546,7 +5546,7 @@ class WaveAOperationsMixin:
 
     async def set_object_to_object_direction_relationship_fit_constraints(
         self,
-        relationship_name: CollectionObjectName,
+        relationship_name: CollectionItemName,
         *,
         angle_between_vectors_fit_constraints: FitConstraintScalarOptions = FitConstraintScalarOptions.DEFAULT,
         mutual_perpendicular_length_fit_constraints: FitConstraintScalarOptions = FitConstraintScalarOptions.DEFAULT,
@@ -5557,7 +5557,7 @@ class WaveAOperationsMixin:
             "SetObjectToObjectDirectionRelationshipFitConstraints",
             "relationship_operations.set_object_to_object_direction_relationship_fit_constraints",
             {
-                "relationship_name": relationship_name,
+                "relationship_item": relationship_name,
                 "angle_between_vectors_fit_constraints": angle_between_vectors_fit_constraints,
                 "mutual_perpendicular_length_fit_constraints": mutual_perpendicular_length_fit_constraints,
             },
@@ -5568,7 +5568,7 @@ class WaveAOperationsMixin:
 
     async def set_pipe_relationship_segment_properties(
         self,
-        relationship_name: CollectionObjectName,
+        relationship_name: CollectionItemName,
         *,
         pipe_1_inner_diameter: float = 0.000000,
         pipe_1_outer_diameter: float = 0.000000,
@@ -5585,7 +5585,7 @@ class WaveAOperationsMixin:
             "SetPipeRelationshipSegmentProperties",
             "relationship_operations.set_pipe_relationship_segment_properties",
             {
-                "relationship_name": relationship_name,
+                "relationship_item": relationship_name,
                 "pipe_1_inner_diameter": pipe_1_inner_diameter,
                 "pipe_1_outer_diameter": pipe_1_outer_diameter,
                 "pipe_1_cut_begin": pipe_1_cut_begin,
@@ -5636,7 +5636,7 @@ class WaveAOperationsMixin:
 
     async def set_relationship_auto_vectors_fit_avf(
         self,
-        relationship_name: CollectionObjectName,
+        relationship_name: CollectionItemName,
         *,
         create_auto_vectors_avf: bool = False,
         on_mp_completion: MpCompletionObserver | None = None,
@@ -5646,7 +5646,7 @@ class WaveAOperationsMixin:
             "SetRelationshipAutoVectorsFitAvf",
             "relationship_operations.set_relationship_auto_vectors_fit_avf",
             {
-                "relationship_name": relationship_name,
+                "relationship_item": relationship_name,
                 "create_auto_vectors_avf": create_auto_vectors_avf,
             },
             None,
@@ -5656,7 +5656,7 @@ class WaveAOperationsMixin:
 
     async def set_relationship_desired_meas_count(
         self,
-        relationship_name: CollectionObjectName,
+        relationship_name: CollectionItemName,
         *,
         desired_measurement_count: int = 0,
         on_mp_completion: MpCompletionObserver | None = None,
@@ -5666,7 +5666,7 @@ class WaveAOperationsMixin:
             "SetRelationshipDesiredMeasCount",
             "relationship_operations.set_relationship_desired_meas_count",
             {
-                "relationship_name": relationship_name,
+                "relationship_item": relationship_name,
                 "desired_measurement_count": desired_measurement_count,
             },
             None,
@@ -5696,7 +5696,7 @@ class WaveAOperationsMixin:
 
     async def set_relationship_fit_constraints_scalar_type(
         self,
-        relationship_name: CollectionObjectName,
+        relationship_name: CollectionItemName,
         *,
         fit_constraint_options: FitConstraintScalarOptions = FitConstraintScalarOptions.DEFAULT,
         on_mp_completion: MpCompletionObserver | None = None,
@@ -5706,7 +5706,7 @@ class WaveAOperationsMixin:
             "SetRelationshipFitConstraintsScalarType",
             "relationship_operations.set_relationship_fit_constraints_scalar_type",
             {
-                "relationship_name": relationship_name,
+                "relationship_item": relationship_name,
                 "fit_constraint_options": fit_constraint_options,
             },
             None,
@@ -5716,7 +5716,7 @@ class WaveAOperationsMixin:
 
     async def set_relationship_orientation_fit_constraints_vector_type(
         self,
-        relationship_name: CollectionObjectName,
+        relationship_name: CollectionItemName,
         orientation_vector_constraint: ToleranceVectorOptions,
         *,
         on_mp_completion: MpCompletionObserver | None = None,
@@ -5726,7 +5726,7 @@ class WaveAOperationsMixin:
             "SetRelationshipOrientationFitConstraintsVectorType",
             "relationship_operations.set_relationship_orientation_fit_constraints_vector_type",
             {
-                "relationship_name": relationship_name,
+                "relationship_item": relationship_name,
                 "orientation_vector_constraint": orientation_vector_constraint,
             },
             None,
@@ -5754,7 +5754,7 @@ class WaveAOperationsMixin:
 
     async def set_relationship_position_fit_constraints_vector_type(
         self,
-        relationship_name: CollectionObjectName,
+        relationship_name: CollectionItemName,
         position_vector_constraint: ToleranceVectorOptions,
         *,
         on_mp_completion: MpCompletionObserver | None = None,
@@ -5764,7 +5764,7 @@ class WaveAOperationsMixin:
             "SetRelationshipPositionFitConstraintsVectorType",
             "relationship_operations.set_relationship_position_fit_constraints_vector_type",
             {
-                "relationship_name": relationship_name,
+                "relationship_item": relationship_name,
                 "position_vector_constraint": position_vector_constraint,
             },
             None,
@@ -5774,7 +5774,7 @@ class WaveAOperationsMixin:
 
     async def set_relationship_projection_options(
         self,
-        relationship_name: CollectionObjectName,
+        relationship_name: CollectionItemName,
         *,
         projection_options: ProjectionOptions = ProjectionOptions.DEFAULT,
         on_mp_completion: MpCompletionObserver | None = None,
@@ -5784,7 +5784,7 @@ class WaveAOperationsMixin:
             "SetRelationshipProjectionOptions",
             "relationship_operations.set_relationship_projection_options",
             {
-                "relationship_name": relationship_name,
+                "relationship_item": relationship_name,
                 "projection_options": projection_options,
             },
             None,
@@ -5794,7 +5794,7 @@ class WaveAOperationsMixin:
 
     async def set_relationship_reporting_frame(
         self,
-        relationship_name: CollectionObjectName,
+        relationship_name: CollectionItemName,
         reporting_frame: CollectionObjectName,
         *,
         on_mp_completion: MpCompletionObserver | None = None,
@@ -5804,7 +5804,7 @@ class WaveAOperationsMixin:
             "SetRelationshipReportingFrame",
             "relationship_operations.set_relationship_reporting_frame",
             {
-                "relationship_name": relationship_name,
+                "relationship_item": relationship_name,
                 "reporting_frame": reporting_frame,
             },
             None,
@@ -5814,7 +5814,7 @@ class WaveAOperationsMixin:
 
     async def set_relationship_sub_sampling_options(
         self,
-        relationship_name: CollectionObjectName,
+        relationship_name: CollectionItemName,
         *,
         use_every_ith_point: bool = False,
         i_value: int = 20,
@@ -5827,7 +5827,7 @@ class WaveAOperationsMixin:
             "SetRelationshipSubSamplingOptions",
             "relationship_operations.set_relationship_sub_sampling_options",
             {
-                "relationship_name": relationship_name,
+                "relationship_item": relationship_name,
                 "use_every_ith_point": use_every_ith_point,
                 "i_value": i_value,
                 "use_no_more_than_n_points": use_no_more_than_n_points,
@@ -5840,7 +5840,7 @@ class WaveAOperationsMixin:
 
     async def set_relationship_tolerance_scalar_type(
         self,
-        relationship_name: CollectionObjectName,
+        relationship_name: CollectionItemName,
         *,
         tolerance_options: ToleranceScalarOptions = ToleranceScalarOptions.DEFAULT,
         on_mp_completion: MpCompletionObserver | None = None,
@@ -5850,7 +5850,7 @@ class WaveAOperationsMixin:
             "SetRelationshipToleranceScalarType",
             "relationship_operations.set_relationship_tolerance_scalar_type",
             {
-                "relationship_name": relationship_name,
+                "relationship_item": relationship_name,
                 "tolerance_options": tolerance_options,
             },
             None,
@@ -5860,7 +5860,7 @@ class WaveAOperationsMixin:
 
     async def set_relationship_tolerance_vector_type(
         self,
-        relationship_name: CollectionObjectName,
+        relationship_name: CollectionItemName,
         vector_tolerance: ToleranceVectorOptions,
         *,
         on_mp_completion: MpCompletionObserver | None = None,
@@ -5870,7 +5870,7 @@ class WaveAOperationsMixin:
             "SetRelationshipToleranceVectorType",
             "relationship_operations.set_relationship_tolerance_vector_type",
             {
-                "relationship_name": relationship_name,
+                "relationship_item": relationship_name,
                 "vector_tolerance": vector_tolerance,
             },
             None,
@@ -5880,7 +5880,7 @@ class WaveAOperationsMixin:
 
     async def set_relationship_voxel_cloud_display(
         self,
-        relationship_name: CollectionObjectName,
+        relationship_name: CollectionItemName,
         *,
         enable_voxel_cloud_display: bool = True,
         voxel_size: float = -1.000000,
@@ -5901,7 +5901,7 @@ class WaveAOperationsMixin:
             "SetRelationshipVoxelCloudDisplay",
             "relationship_operations.set_relationship_voxel_cloud_display",
             {
-                "relationship_name": relationship_name,
+                "relationship_item": relationship_name,
                 "enable_voxel_cloud_display": enable_voxel_cloud_display,
                 "voxel_size": voxel_size,
                 "min_pts_count_per_voxel": min_pts_count_per_voxel,
@@ -5917,7 +5917,7 @@ class WaveAOperationsMixin:
 
     async def set_relationship_weighting(
         self,
-        relationship_name: CollectionObjectName,
+        relationship_name: CollectionItemName,
         *,
         weight: float = 0.000000,
         on_mp_completion: MpCompletionObserver | None = None,
@@ -5927,7 +5927,7 @@ class WaveAOperationsMixin:
             "SetRelationshipWeighting",
             "relationship_operations.set_relationship_weighting",
             {
-                "relationship_name": relationship_name,
+                "relationship_item": relationship_name,
                 "weight": weight,
             },
             None,
@@ -6079,8 +6079,8 @@ class WaveAOperationsMixin:
 
     async def add_item_to_sa_report_at_location(
         self,
-        report_name: CollectionObjectName,
-        item_name: CollectionObjectName,
+        report_name: CollectionItemName,
+        item_name: CollectionItemName,
         *,
         page_number: int = 0,
         horizontal_location: float = 1.000000,
@@ -6093,8 +6093,8 @@ class WaveAOperationsMixin:
             "AddItemToSaReportAtLocation",
             "reporting_operations.add_item_to_sa_report_at_location",
             {
-                "report_name": report_name,
-                "item_name": item_name,
+                "report_item": report_name,
+                "item": item_name,
                 "page_number": page_number,
                 "horizontal_location": horizontal_location,
                 "vertical_location": vertical_location,
@@ -6167,8 +6167,8 @@ class WaveAOperationsMixin:
 
     async def append_items_to_sa_report(
         self,
-        report_name: CollectionObjectName,
-        items_to_report: Iterable[CollectionObjectName],
+        report_name: CollectionItemName,
+        items_to_report: Iterable[CollectionItemName],
         *,
         show_report: bool = False,
         begin_on_new_page: bool = False,
@@ -6179,8 +6179,8 @@ class WaveAOperationsMixin:
             "AppendItemsToSaReport",
             "reporting_operations.append_items_to_sa_report",
             {
-                "report_name": report_name,
-                "items_to_report": items_to_report,
+                "report_item": report_name,
+                "report_items": items_to_report,
                 "show_report": show_report,
                 "begin_on_new_page": begin_on_new_page,
             },
@@ -6272,7 +6272,7 @@ class WaveAOperationsMixin:
     async def combine_sa_reports(
         self,
         sa_reports_to_combine: Iterable[CollectionItemName],
-        output_sa_report_name: CollectionObjectName,
+        output_sa_report_name: CollectionItemName,
         *,
         show_report: bool = False,
         on_mp_completion: MpCompletionObserver | None = None,
@@ -6283,7 +6283,7 @@ class WaveAOperationsMixin:
             "reporting_operations.combine_sa_reports",
             {
                 "sa_reports_to_combine": sa_reports_to_combine,
-                "output_sa_report_name": output_sa_report_name,
+                "output_sa_report_item": output_sa_report_name,
                 "show_report": show_report,
             },
             None,
@@ -6367,7 +6367,7 @@ class WaveAOperationsMixin:
 
     async def delete_chart(
         self,
-        chart_name: CollectionObjectName,
+        chart_name: CollectionItemName,
         *,
         on_mp_completion: MpCompletionObserver | None = None,
     ) -> None:
@@ -6376,7 +6376,7 @@ class WaveAOperationsMixin:
             "DeleteChart",
             "reporting_operations.delete_chart",
             {
-                "chart_name": chart_name,
+                "chart_item": chart_name,
             },
             None,
             on_mp_completion=on_mp_completion,
@@ -6439,7 +6439,7 @@ class WaveAOperationsMixin:
 
     async def delete_sa_report(
         self,
-        report_name: CollectionObjectName,
+        report_name: CollectionItemName,
         *,
         on_mp_completion: MpCompletionObserver | None = None,
     ) -> None:
@@ -6448,7 +6448,7 @@ class WaveAOperationsMixin:
             "DeleteSaReport",
             "reporting_operations.delete_sa_report",
             {
-                "report_name": report_name,
+                "report_item": report_name,
             },
             None,
             on_mp_completion=on_mp_completion,
@@ -6457,7 +6457,7 @@ class WaveAOperationsMixin:
 
     async def delete_sa_report_template(
         self,
-        report_template_name: CollectionObjectName,
+        report_template_name: CollectionItemName,
         *,
         on_mp_completion: MpCompletionObserver | None = None,
     ) -> None:
@@ -6466,7 +6466,7 @@ class WaveAOperationsMixin:
             "DeleteSaReportTemplate",
             "reporting_operations.delete_sa_report_template",
             {
-                "report_template_name": report_template_name,
+                "report_template_item": report_template_name,
             },
             None,
             on_mp_completion=on_mp_completion,
@@ -6515,7 +6515,7 @@ class WaveAOperationsMixin:
 
     async def generate_update_templated_report(
         self,
-        report_template: CollectionObjectName,
+        report_template: CollectionItemName,
         *,
         on_mp_completion: MpCompletionObserver | None = None,
     ) -> None:
@@ -6524,7 +6524,7 @@ class WaveAOperationsMixin:
             "GenerateUpdateTemplatedReport",
             "reporting_operations.generate_update_templated_report",
             {
-                "report_template": report_template,
+                "report_template_item": report_template,
             },
             None,
             on_mp_completion=on_mp_completion,
@@ -6656,8 +6656,8 @@ class WaveAOperationsMixin:
 
     async def make_new_sa_report(
         self,
-        new_sa_report_name: CollectionObjectName,
-        sa_report_template: CollectionObjectName | None = None,
+        new_sa_report_name: CollectionItemName,
+        sa_report_template: CollectionItemName | None = None,
         *,
         on_mp_completion: MpCompletionObserver | None = None,
     ) -> None:
@@ -6667,8 +6667,8 @@ class WaveAOperationsMixin:
             "MakeNewSaReport",
             "reporting_operations.make_new_sa_report",
             {
-                "new_sa_report_name": new_sa_report_name,
-                "sa_report_template": sa_report_template,
+                "new_sa_report_item": new_sa_report_name,
+                "sa_report_template_item": sa_report_template,
             },
             None,
             on_mp_completion=on_mp_completion,
@@ -6801,7 +6801,7 @@ class WaveAOperationsMixin:
 
     async def output_sa_report_to_excel(
         self,
-        report_name: CollectionObjectName,
+        report_name: CollectionItemName,
         file_name: FileReference,
         *,
         show_file: bool = False,
@@ -6812,7 +6812,7 @@ class WaveAOperationsMixin:
             "OutputSaReportToExcel",
             "reporting_operations.output_sa_report_to_excel",
             {
-                "report_name": report_name,
+                "report_item": report_name,
                 "file_name": file_name,
                 "show_file": show_file,
             },
@@ -6823,7 +6823,7 @@ class WaveAOperationsMixin:
 
     async def output_sa_report_to_pdf(
         self,
-        report_name: CollectionObjectName,
+        report_name: CollectionItemName,
         file_name: FileReference,
         *,
         show_pdf: bool = False,
@@ -6834,7 +6834,7 @@ class WaveAOperationsMixin:
             "OutputSaReportToPdf",
             "reporting_operations.output_sa_report_to_pdf",
             {
-                "report_name": report_name,
+                "report_item": report_name,
                 "file_name": file_name,
                 "show_pdf": show_pdf,
             },
@@ -6845,7 +6845,7 @@ class WaveAOperationsMixin:
 
     async def quick_report(
         self,
-        item_name: CollectionObjectName,
+        item_name: CollectionItemName,
         *,
         report_name: str = "",
         open_report: bool = False,
@@ -6860,7 +6860,7 @@ class WaveAOperationsMixin:
             "QuickReport",
             "reporting_operations.quick_report",
             {
-                "item_name": item_name,
+                "item": item_name,
                 "report_name": report_name,
                 "open_report": open_report,
             },
@@ -7204,7 +7204,7 @@ class WaveAOperationsMixin:
 
     async def set_relationship_report_options(
         self,
-        relationship_name: CollectionObjectName,
+        relationship_name: CollectionItemName,
         *,
         report_options: PointDeltaReportOptions = PointDeltaReportOptions.DEFAULT,
         on_mp_completion: MpCompletionObserver | None = None,
@@ -7214,7 +7214,7 @@ class WaveAOperationsMixin:
             "SetRelationshipReportOptions",
             "reporting_operations.set_relationship_report_options",
             {
-                "relationship_name": relationship_name,
+                "relationship_item": relationship_name,
                 "report_options": report_options,
             },
             None,
@@ -7360,7 +7360,7 @@ class WaveAOperationsMixin:
 
     async def delete_scale_bar(
         self,
-        scale_bar_name: CollectionObjectName,
+        scale_bar_name: CollectionItemName,
         *,
         on_mp_completion: MpCompletionObserver | None = None,
     ) -> None:
@@ -7369,7 +7369,7 @@ class WaveAOperationsMixin:
             "DeleteScaleBar",
             "scale_bar_operations.delete_scale_bar",
             {
-                "scale_bar_name": scale_bar_name,
+                "scale_bar_item": scale_bar_name,
             },
             None,
             on_mp_completion=on_mp_completion,
@@ -7378,7 +7378,7 @@ class WaveAOperationsMixin:
 
     async def get_scale_bar_stats(
         self,
-        scale_bar_name: CollectionObjectName,
+        scale_bar_name: CollectionItemName,
         *,
         on_mp_completion: MpCompletionObserver | None = None,
     ) -> GetScaleBarStatsResult:
@@ -7389,7 +7389,7 @@ class WaveAOperationsMixin:
                 "GetScaleBarStats",
                 "scale_bar_operations.get_scale_bar_stats",
                 {
-                    "scale_bar_name": scale_bar_name,
+                    "scale_bar_item": scale_bar_name,
                 },
                 GetScaleBarStatsResult,
                 on_mp_completion=on_mp_completion,
@@ -10478,10 +10478,10 @@ class WaveAOperationsMixin:
 
     async def show_hide_relationship_watch(
         self,
-        relationship_name: CollectionObjectName,
+        relationship_name: CollectionItemName,
         *,
         show_relationship_watch: bool = False,
-        relationship_watch_window_properties: CollectionObjectName,
+        relationship_watch_window_properties: CollectionItemName,
         window_top_left_x_position: int = 0,
         window_top_left_y_position: int = 0,
         window_width: int = 0,
@@ -10493,9 +10493,9 @@ class WaveAOperationsMixin:
             "ShowHideRelationshipWatch",
             "view_control.show_hide_relationship_watch",
             {
-                "relationship_name": relationship_name,
+                "relationship_item": relationship_name,
                 "show_relationship_watch": show_relationship_watch,
-                "relationship_watch_window_properties": relationship_watch_window_properties,
+                "relationship_watch_window_properties_item": relationship_watch_window_properties,
                 "window_top_left_x_position": window_top_left_x_position,
                 "window_top_left_y_position": window_top_left_y_position,
                 "window_width": window_width,

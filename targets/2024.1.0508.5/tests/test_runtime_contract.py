@@ -19,8 +19,9 @@ def test_contract_major_four_is_required_for_runtime_selection() -> None:
     assert not compatible(0, 0, LEGACY_VERSION, LEGACY_REVISION)
 
 
-def test_new_compatibility_major_starts_at_revision_zero() -> None:
-    assert COMPATIBILITY_REVISION == 0
-    assert MINIMUM_COMPATIBILITY_REVISION == 0
-    assert compatible(4, 0, "0.14.0", "source")
-    assert compatible(4, 1, "0.14.1", "source")
+def test_revision_one_is_required_for_tcp_fixture_items() -> None:
+    assert COMPATIBILITY_REVISION == 1
+    assert MINIMUM_COMPATIBILITY_REVISION == 1
+    assert not compatible(4, 0, "0.14.0-dev.2", "source")
+    assert compatible(4, 1, "0.14.0", "source")
+    assert compatible(4, 2, "0.14.1", "source")

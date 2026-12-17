@@ -689,7 +689,7 @@ class ShowHideRelationshipReportResult(_message.Message):
     def __init__(self, execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class ShowHideRelationshipWatchRequest(_message.Message):
-    __slots__ = ("relationship_name", "show_relationship_watch", "relationship_watch_window_properties", "window_top_left_x_position", "window_top_left_y_position", "window_width", "window_height")
+    __slots__ = ("relationship_name", "show_relationship_watch", "relationship_watch_window_properties", "window_top_left_x_position", "window_top_left_y_position", "window_width", "window_height", "relationship_item", "relationship_watch_window_properties_item")
     RELATIONSHIP_NAME_FIELD_NUMBER: _ClassVar[int]
     SHOW_RELATIONSHIP_WATCH_FIELD_NUMBER: _ClassVar[int]
     RELATIONSHIP_WATCH_WINDOW_PROPERTIES_FIELD_NUMBER: _ClassVar[int]
@@ -697,6 +697,8 @@ class ShowHideRelationshipWatchRequest(_message.Message):
     WINDOW_TOP_LEFT_Y_POSITION_FIELD_NUMBER: _ClassVar[int]
     WINDOW_WIDTH_FIELD_NUMBER: _ClassVar[int]
     WINDOW_HEIGHT_FIELD_NUMBER: _ClassVar[int]
+    RELATIONSHIP_ITEM_FIELD_NUMBER: _ClassVar[int]
+    RELATIONSHIP_WATCH_WINDOW_PROPERTIES_ITEM_FIELD_NUMBER: _ClassVar[int]
     relationship_name: _spatial_analyzer_values_pb2.CollectionObjectName
     show_relationship_watch: bool
     relationship_watch_window_properties: _spatial_analyzer_values_pb2.CollectionObjectName
@@ -704,7 +706,9 @@ class ShowHideRelationshipWatchRequest(_message.Message):
     window_top_left_y_position: int
     window_width: int
     window_height: int
-    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., show_relationship_watch: bool = ..., relationship_watch_window_properties: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., window_top_left_x_position: _Optional[int] = ..., window_top_left_y_position: _Optional[int] = ..., window_width: _Optional[int] = ..., window_height: _Optional[int] = ...) -> None: ...
+    relationship_item: _spatial_analyzer_values_pb2.CollectionItemName
+    relationship_watch_window_properties_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., show_relationship_watch: bool = ..., relationship_watch_window_properties: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., window_top_left_x_position: _Optional[int] = ..., window_top_left_y_position: _Optional[int] = ..., window_width: _Optional[int] = ..., window_height: _Optional[int] = ..., relationship_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ..., relationship_watch_window_properties_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class ShowHideRelationshipWatchResult(_message.Message):
     __slots__ = ("execution",)

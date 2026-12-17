@@ -23,9 +23,11 @@ from briosa import (
     SpatialAnalyzerLaunchOptions,
     Transform,
     discovery_pb2,
+    instrument_operations_pb2,
     lifecycle_pb2,
     operation_outcomes_pb2,
     relationship_operations_pb2,
+    spatial_analyzer_values_pb2,
 )
 from briosa.client import OwnedServer
 from briosa.protocol_identity import (
@@ -180,7 +182,7 @@ class RecordingTransport:
             ),
             ready_for_mp=True,
             target_isolation_mode=discovery_pb2.TARGET_ISOLATION_MODE_SINGLE_TENANT,
-            compatibility=discovery_pb2.CompatibilityContract(major=4),
+            compatibility=discovery_pb2.CompatibilityContract(major=4, revision=1),
         )
 
     async def get_application_state(
@@ -365,6 +367,39 @@ def populated(message_type: type[Message], depth: int = 0) -> Message:
             getattr(message, field.name).extend([value] * count)
         else:
             setattr(message, field.name, value)
+    if isinstance(message, spatial_analyzer_values_pb2.CollectionObjectName):
+        message.object_type = spatial_analyzer_values_pb2.OBJECT_TYPE_PLANE
+    if isinstance(message, instrument_operations_pb2.GetCurrentTrappingStatusResult):
+        for path in ("status.active", "status.focused_item", "status.instrument"):
+            message.execution.output_retrievals.add(
+                field_name=path,
+                state=operation_outcomes_pb2.OUTPUT_RETRIEVAL_STATE_RETRIEVED,
+            )
+    elif not isinstance(
+        message, instrument_operations_pb2.ConstructTcpFixtureResult
+    ) and (
+        "execution" in descriptor.fields_by_name
+        and any(
+            field.message_type is not None
+            and not field.is_repeated
+            and field.message_type.full_name
+            in ("briosa.CollectionObjectName", "briosa.CollectionItemName")
+            for field in descriptor.fields
+        )
+    ):
+        for field in descriptor.fields:
+            if field.name != "execution":
+                cast(Any, message).execution.output_retrievals.add(
+                    field_name=field.name,
+                    state=operation_outcomes_pb2.OUTPUT_RETRIEVAL_STATE_RETRIEVED,
+                )
+    if isinstance(message, instrument_operations_pb2.ConstructTcpFixtureResult):
+        # The server returns one encoding. This client accepts only the item.
+        message.ClearField("resulting_tcp_fixture")
+        message.execution.output_retrievals.add(
+            field_name="resulting_tcp_fixture_item",
+            state=operation_outcomes_pb2.OUTPUT_RETRIEVAL_STATE_RETRIEVED,
+        )
     if isinstance(
         message, relationship_operations_pb2.GetRelationshipAssociatedDataResult
     ):
