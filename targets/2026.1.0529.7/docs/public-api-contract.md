@@ -110,6 +110,35 @@ target selector.
   getter raised, and its details keep `PARTIAL_SUCCESS` with code 4. Their
   output retrievals are the per-output states the server reports, which don't
   always identify the getter. Return types never change.
+- These inputs are items and take `CollectionItemName`: dimensions, events,
+  scale bars, charts, reports, report templates, the items added to a report,
+  relationships, the watch window properties and calibration appliance nodes.
+  Both lists, `geometry_relationships` of
+  `locate_instrument_best_fit_nominal_geometry` and `items_to_report` of
+  `append_items_to_sa_report`, keep their order and repeated entries. This
+  applies after Client 0.6.0, which used `CollectionObjectName`. Parameter
+  names don't change, and the product README lists the inputs that stay objects.
+  The client sends only the item fields and never converts an object reference
+  or a type number. An omitted `item_type` stays absent.
+- After Client 0.6.0, a single returned object or item must include a
+  nonblank collection and name, a type defined for that target and
+  consistent retrieval details. This includes `focused_item` in a successful
+  trapping status read. A stored variable can contain an explicit `ANY`.
+  A concrete reporting frame cannot. An invalid result raises
+  `BriosaProtocolError` after `on_mp_completion` runs. No call is repeated.
+  Request selectors and list entries retain their own presence rules.
+- A TCP fixture is an item. `construct_tcp_fixture` accepts and returns
+  `CollectionItemName`, and `add_nominal_point_to_tcp_fixture`,
+  `calculate_tcp_fixture_uncertainties` and
+  `get_last_solved_tcp_fixture_uncertainty_covariance_matrix` accept the same
+  type. This applies after Client 0.6.0, which used `CollectionObjectName`.
+  The client sends only the item fields. It requires an item result with a
+  nonblank collection, a nonblank name and a known type, and returns that type
+  as reported. Exactly one retrieval must mark `resulting_tcp_fixture_item`
+  retrieved without a diagnostic code. A missing or incomplete item, an unknown
+  type, any object result or inconsistent retrieval evidence raises
+  `BriosaProtocolError` after the completion observer runs. The client never
+  converts between object and item type numbers and never repeats the call.
 
 ### Errors
 

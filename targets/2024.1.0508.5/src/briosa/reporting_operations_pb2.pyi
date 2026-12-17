@@ -95,20 +95,24 @@ class AddFeatureChecksToReportBarResult(_message.Message):
     def __init__(self, execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class AddItemToSaReportAtLocationRequest(_message.Message):
-    __slots__ = ("report_name", "item_name", "page_number", "horizontal_location", "vertical_location", "show_report")
+    __slots__ = ("report_name", "item_name", "page_number", "horizontal_location", "vertical_location", "show_report", "report_item", "item")
     REPORT_NAME_FIELD_NUMBER: _ClassVar[int]
     ITEM_NAME_FIELD_NUMBER: _ClassVar[int]
     PAGE_NUMBER_FIELD_NUMBER: _ClassVar[int]
     HORIZONTAL_LOCATION_FIELD_NUMBER: _ClassVar[int]
     VERTICAL_LOCATION_FIELD_NUMBER: _ClassVar[int]
     SHOW_REPORT_FIELD_NUMBER: _ClassVar[int]
+    REPORT_ITEM_FIELD_NUMBER: _ClassVar[int]
+    ITEM_FIELD_NUMBER: _ClassVar[int]
     report_name: _spatial_analyzer_values_pb2.CollectionObjectName
     item_name: _spatial_analyzer_values_pb2.CollectionObjectName
     page_number: int
     horizontal_location: float
     vertical_location: float
     show_report: bool
-    def __init__(self, report_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., item_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., page_number: _Optional[int] = ..., horizontal_location: _Optional[float] = ..., vertical_location: _Optional[float] = ..., show_report: bool = ...) -> None: ...
+    report_item: _spatial_analyzer_values_pb2.CollectionItemName
+    item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, report_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., item_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., page_number: _Optional[int] = ..., horizontal_location: _Optional[float] = ..., vertical_location: _Optional[float] = ..., show_report: bool = ..., report_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ..., item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class AddItemToSaReportAtLocationResult(_message.Message):
     __slots__ = ("execution",)
@@ -159,16 +163,20 @@ class AddRelationshipsToReportBarResult(_message.Message):
     def __init__(self, execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class AppendItemsToSaReportRequest(_message.Message):
-    __slots__ = ("report_name", "items_to_report", "show_report", "begin_on_new_page")
+    __slots__ = ("report_name", "items_to_report", "show_report", "begin_on_new_page", "report_item", "report_items")
     REPORT_NAME_FIELD_NUMBER: _ClassVar[int]
     ITEMS_TO_REPORT_FIELD_NUMBER: _ClassVar[int]
     SHOW_REPORT_FIELD_NUMBER: _ClassVar[int]
     BEGIN_ON_NEW_PAGE_FIELD_NUMBER: _ClassVar[int]
+    REPORT_ITEM_FIELD_NUMBER: _ClassVar[int]
+    REPORT_ITEMS_FIELD_NUMBER: _ClassVar[int]
     report_name: _spatial_analyzer_values_pb2.CollectionObjectName
     items_to_report: _containers.RepeatedCompositeFieldContainer[_spatial_analyzer_values_pb2.CollectionObjectName]
     show_report: bool
     begin_on_new_page: bool
-    def __init__(self, report_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., items_to_report: _Optional[_Iterable[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]]] = ..., show_report: bool = ..., begin_on_new_page: bool = ...) -> None: ...
+    report_item: _spatial_analyzer_values_pb2.CollectionItemName
+    report_items: _containers.RepeatedCompositeFieldContainer[_spatial_analyzer_values_pb2.CollectionItemName]
+    def __init__(self, report_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., items_to_report: _Optional[_Iterable[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]]] = ..., show_report: bool = ..., begin_on_new_page: bool = ..., report_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ..., report_items: _Optional[_Iterable[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]]] = ...) -> None: ...
 
 class AppendItemsToSaReportResult(_message.Message):
     __slots__ = ("execution",)
@@ -233,14 +241,16 @@ class CloseHtmlDisplayBoardResult(_message.Message):
     def __init__(self, execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class CombineSaReportsRequest(_message.Message):
-    __slots__ = ("sa_reports_to_combine", "output_sa_report_name", "show_report")
+    __slots__ = ("sa_reports_to_combine", "output_sa_report_name", "show_report", "output_sa_report_item")
     SA_REPORTS_TO_COMBINE_FIELD_NUMBER: _ClassVar[int]
     OUTPUT_SA_REPORT_NAME_FIELD_NUMBER: _ClassVar[int]
     SHOW_REPORT_FIELD_NUMBER: _ClassVar[int]
+    OUTPUT_SA_REPORT_ITEM_FIELD_NUMBER: _ClassVar[int]
     sa_reports_to_combine: _containers.RepeatedCompositeFieldContainer[_spatial_analyzer_values_pb2.CollectionItemName]
     output_sa_report_name: _spatial_analyzer_values_pb2.CollectionObjectName
     show_report: bool
-    def __init__(self, sa_reports_to_combine: _Optional[_Iterable[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]]] = ..., output_sa_report_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., show_report: bool = ...) -> None: ...
+    output_sa_report_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, sa_reports_to_combine: _Optional[_Iterable[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]]] = ..., output_sa_report_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., show_report: bool = ..., output_sa_report_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class CombineSaReportsResult(_message.Message):
     __slots__ = ("execution",)
@@ -303,10 +313,12 @@ class DefineReportTemplateResult(_message.Message):
     def __init__(self, execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class DeleteChartRequest(_message.Message):
-    __slots__ = ("chart_name",)
+    __slots__ = ("chart_name", "chart_item")
     CHART_NAME_FIELD_NUMBER: _ClassVar[int]
+    CHART_ITEM_FIELD_NUMBER: _ClassVar[int]
     chart_name: _spatial_analyzer_values_pb2.CollectionObjectName
-    def __init__(self, chart_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ...) -> None: ...
+    chart_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, chart_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., chart_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class DeleteChartResult(_message.Message):
     __slots__ = ("execution",)
@@ -351,10 +363,12 @@ class DeleteSaDocResult(_message.Message):
     def __init__(self, execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class DeleteSaReportRequest(_message.Message):
-    __slots__ = ("report_name",)
+    __slots__ = ("report_name", "report_item")
     REPORT_NAME_FIELD_NUMBER: _ClassVar[int]
+    REPORT_ITEM_FIELD_NUMBER: _ClassVar[int]
     report_name: _spatial_analyzer_values_pb2.CollectionObjectName
-    def __init__(self, report_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ...) -> None: ...
+    report_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, report_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., report_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class DeleteSaReportResult(_message.Message):
     __slots__ = ("execution",)
@@ -363,10 +377,12 @@ class DeleteSaReportResult(_message.Message):
     def __init__(self, execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class DeleteSaReportTemplateRequest(_message.Message):
-    __slots__ = ("report_template_name",)
+    __slots__ = ("report_template_name", "report_template_item")
     REPORT_TEMPLATE_NAME_FIELD_NUMBER: _ClassVar[int]
+    REPORT_TEMPLATE_ITEM_FIELD_NUMBER: _ClassVar[int]
     report_template_name: _spatial_analyzer_values_pb2.CollectionObjectName
-    def __init__(self, report_template_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ...) -> None: ...
+    report_template_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, report_template_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., report_template_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class DeleteSaReportTemplateResult(_message.Message):
     __slots__ = ("execution",)
@@ -403,10 +419,12 @@ class GenerateStandardHtmlReportResult(_message.Message):
     def __init__(self, execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class GenerateUpdateTemplatedReportRequest(_message.Message):
-    __slots__ = ("report_template",)
+    __slots__ = ("report_template", "report_template_item")
     REPORT_TEMPLATE_FIELD_NUMBER: _ClassVar[int]
+    REPORT_TEMPLATE_ITEM_FIELD_NUMBER: _ClassVar[int]
     report_template: _spatial_analyzer_values_pb2.CollectionObjectName
-    def __init__(self, report_template: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ...) -> None: ...
+    report_template_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, report_template: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., report_template_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class GenerateUpdateTemplatedReportResult(_message.Message):
     __slots__ = ("execution",)
@@ -509,12 +527,16 @@ class MakeCustomTableResult(_message.Message):
     def __init__(self, execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class MakeNewSaReportRequest(_message.Message):
-    __slots__ = ("new_sa_report_name", "sa_report_template")
+    __slots__ = ("new_sa_report_name", "sa_report_template", "new_sa_report_item", "sa_report_template_item")
     NEW_SA_REPORT_NAME_FIELD_NUMBER: _ClassVar[int]
     SA_REPORT_TEMPLATE_FIELD_NUMBER: _ClassVar[int]
+    NEW_SA_REPORT_ITEM_FIELD_NUMBER: _ClassVar[int]
+    SA_REPORT_TEMPLATE_ITEM_FIELD_NUMBER: _ClassVar[int]
     new_sa_report_name: _spatial_analyzer_values_pb2.CollectionObjectName
     sa_report_template: _spatial_analyzer_values_pb2.CollectionObjectName
-    def __init__(self, new_sa_report_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., sa_report_template: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ...) -> None: ...
+    new_sa_report_item: _spatial_analyzer_values_pb2.CollectionItemName
+    sa_report_template_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, new_sa_report_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., sa_report_template: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., new_sa_report_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ..., sa_report_template_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class MakeNewSaReportResult(_message.Message):
     __slots__ = ("execution",)
@@ -617,14 +639,16 @@ class NotifyUserTextArrayResult(_message.Message):
     def __init__(self, execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class OutputSaReportToExcelRequest(_message.Message):
-    __slots__ = ("report_name", "file_name", "show_file")
+    __slots__ = ("report_name", "file_name", "show_file", "report_item")
     REPORT_NAME_FIELD_NUMBER: _ClassVar[int]
     FILE_NAME_FIELD_NUMBER: _ClassVar[int]
     SHOW_FILE_FIELD_NUMBER: _ClassVar[int]
+    REPORT_ITEM_FIELD_NUMBER: _ClassVar[int]
     report_name: _spatial_analyzer_values_pb2.CollectionObjectName
     file_name: _spatial_analyzer_values_pb2.FileReference
     show_file: bool
-    def __init__(self, report_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., file_name: _Optional[_Union[_spatial_analyzer_values_pb2.FileReference, _Mapping]] = ..., show_file: bool = ...) -> None: ...
+    report_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, report_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., file_name: _Optional[_Union[_spatial_analyzer_values_pb2.FileReference, _Mapping]] = ..., show_file: bool = ..., report_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class OutputSaReportToExcelResult(_message.Message):
     __slots__ = ("execution",)
@@ -633,14 +657,16 @@ class OutputSaReportToExcelResult(_message.Message):
     def __init__(self, execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class OutputSaReportToPdfRequest(_message.Message):
-    __slots__ = ("report_name", "file_name", "show_pdf")
+    __slots__ = ("report_name", "file_name", "show_pdf", "report_item")
     REPORT_NAME_FIELD_NUMBER: _ClassVar[int]
     FILE_NAME_FIELD_NUMBER: _ClassVar[int]
     SHOW_PDF_FIELD_NUMBER: _ClassVar[int]
+    REPORT_ITEM_FIELD_NUMBER: _ClassVar[int]
     report_name: _spatial_analyzer_values_pb2.CollectionObjectName
     file_name: _spatial_analyzer_values_pb2.FileReference
     show_pdf: bool
-    def __init__(self, report_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., file_name: _Optional[_Union[_spatial_analyzer_values_pb2.FileReference, _Mapping]] = ..., show_pdf: bool = ...) -> None: ...
+    report_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, report_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., file_name: _Optional[_Union[_spatial_analyzer_values_pb2.FileReference, _Mapping]] = ..., show_pdf: bool = ..., report_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class OutputSaReportToPdfResult(_message.Message):
     __slots__ = ("execution",)
@@ -649,14 +675,16 @@ class OutputSaReportToPdfResult(_message.Message):
     def __init__(self, execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class QuickReportRequest(_message.Message):
-    __slots__ = ("item_name", "report_name", "open_report")
+    __slots__ = ("item_name", "report_name", "open_report", "item")
     ITEM_NAME_FIELD_NUMBER: _ClassVar[int]
     REPORT_NAME_FIELD_NUMBER: _ClassVar[int]
     OPEN_REPORT_FIELD_NUMBER: _ClassVar[int]
+    ITEM_FIELD_NUMBER: _ClassVar[int]
     item_name: _spatial_analyzer_values_pb2.CollectionObjectName
     report_name: str
     open_report: bool
-    def __init__(self, item_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., report_name: _Optional[str] = ..., open_report: bool = ...) -> None: ...
+    item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, item_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., report_name: _Optional[str] = ..., open_report: bool = ..., item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class QuickReportResult(_message.Message):
     __slots__ = ("execution",)
@@ -913,12 +941,14 @@ class SetPointGroupReportOptionsResult(_message.Message):
     def __init__(self, execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class SetRelationshipReportOptionsRequest(_message.Message):
-    __slots__ = ("relationship_name", "report_options")
+    __slots__ = ("relationship_name", "report_options", "relationship_item")
     RELATIONSHIP_NAME_FIELD_NUMBER: _ClassVar[int]
     REPORT_OPTIONS_FIELD_NUMBER: _ClassVar[int]
+    RELATIONSHIP_ITEM_FIELD_NUMBER: _ClassVar[int]
     relationship_name: _spatial_analyzer_values_pb2.CollectionObjectName
     report_options: _spatial_analyzer_values_pb2.PointDeltaReportOptions
-    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., report_options: _Optional[_Union[_spatial_analyzer_values_pb2.PointDeltaReportOptions, _Mapping]] = ...) -> None: ...
+    relationship_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, relationship_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., report_options: _Optional[_Union[_spatial_analyzer_values_pb2.PointDeltaReportOptions, _Mapping]] = ..., relationship_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class SetRelationshipReportOptionsResult(_message.Message):
     __slots__ = ("execution",)

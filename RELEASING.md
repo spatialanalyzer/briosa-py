@@ -7,6 +7,13 @@ and require compatibility major 4, revision 0 or later. Keep Client
 require the new clients to reject `0.9.2`, `0.10.0` and `0.13.1`
 before launch. Check both the source fixture and the built wheel against
 the server revision in `protocol.lock.json`.
+
+For the [item reference migration](README.md#item-references-after-client-060),
+use compatibility major 4, revision 1 or later. Check both wheels against
+the server revision pinned in each `protocol.lock.json` for `0.14.0-dev.4`.
+Assign a new client version before publishing. The 0.6.0 package checks
+above describe the published release.
+
 This procedure does not establish licensed runtime or enterprise Artifactory
 validation, which remain outstanding before v1.0 promotion.
 

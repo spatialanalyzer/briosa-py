@@ -9,10 +9,12 @@ from typing import ClassVar as _ClassVar, Optional as _Optional, Union as _Union
 DESCRIPTOR: _descriptor.FileDescriptor
 
 class DeleteEventRequest(_message.Message):
-    __slots__ = ("event_name",)
+    __slots__ = ("event_name", "event_item")
     EVENT_NAME_FIELD_NUMBER: _ClassVar[int]
+    EVENT_ITEM_FIELD_NUMBER: _ClassVar[int]
     event_name: _spatial_analyzer_values_pb2.CollectionObjectName
-    def __init__(self, event_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ...) -> None: ...
+    event_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, event_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., event_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class DeleteEventResult(_message.Message):
     __slots__ = ("execution",)
@@ -69,14 +71,18 @@ class GetNumberOfEventsInEventRefListResult(_message.Message):
     def __init__(self, total_count: _Optional[int] = ..., execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class RenameEventRequest(_message.Message):
-    __slots__ = ("original_event_name", "new_event_name", "overwrite_if_exists")
+    __slots__ = ("original_event_name", "new_event_name", "overwrite_if_exists", "original_event_item", "new_event_item")
     ORIGINAL_EVENT_NAME_FIELD_NUMBER: _ClassVar[int]
     NEW_EVENT_NAME_FIELD_NUMBER: _ClassVar[int]
     OVERWRITE_IF_EXISTS_FIELD_NUMBER: _ClassVar[int]
+    ORIGINAL_EVENT_ITEM_FIELD_NUMBER: _ClassVar[int]
+    NEW_EVENT_ITEM_FIELD_NUMBER: _ClassVar[int]
     original_event_name: _spatial_analyzer_values_pb2.CollectionObjectName
     new_event_name: _spatial_analyzer_values_pb2.CollectionObjectName
     overwrite_if_exists: bool
-    def __init__(self, original_event_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., new_event_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., overwrite_if_exists: bool = ...) -> None: ...
+    original_event_item: _spatial_analyzer_values_pb2.CollectionItemName
+    new_event_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, original_event_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., new_event_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., overwrite_if_exists: bool = ..., original_event_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ..., new_event_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class RenameEventResult(_message.Message):
     __slots__ = ("execution",)

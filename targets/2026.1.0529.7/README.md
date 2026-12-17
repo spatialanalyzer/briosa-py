@@ -53,6 +53,140 @@ you specify a version or an executable path.
   Reconcile any earlier `STARTED_OUTCOME_UNKNOWN` separately. Recovery
   never retries the interrupted call.
 
+## Item references after Client 0.6.0
+
+The previous development checkpoint `0.14.0-dev.3` also advertises
+revision 1 but contains only the four TCP fixture changes. Use the
+complete `0.14.0-dev.4` protocol or a server built from the final
+revision 1 sources. Do not mix the two checkpoints.
+
+The client release after 0.6.0 names dimensions, events, scale bars, reports,
+charts, relationships, calibration appliance nodes and TCP fixtures with
+`CollectionItemName`. Client 0.6.0 and earlier use `CollectionObjectName` for
+these inputs, and its `ObjectType` has no choice for any of them. Method and
+parameter names stay the same.
+
+Besides the [TCP fixture methods](#tcp-fixtures), 91 inputs on 86 methods
+change:
+
+| Methods | Parameters | Usual `ItemType` |
+| --- | --- | --- |
+| `delete_dimension`, `get_dimension_value` | `dimension_name` | `DIMENSION` |
+| `delete_event` | `event_name` | `EVENT` |
+| `rename_event` | `original_event_name`, `new_event_name` | `EVENT` |
+| `delete_scale_bar`, `get_scale_bar_stats` | `scale_bar_name` | `SCALE_BAR` |
+| `delete_chart` | `chart_name` | `CHART` |
+| `add_item_to_sa_report_at_location`, `append_items_to_sa_report`, `delete_sa_report`, `output_sa_report_to_excel`, `output_sa_report_to_pdf` | `report_name` | `SA_REPORT` |
+| `add_item_to_sa_report_at_location`, `quick_report` | `item_name` | The item's own type |
+| `append_items_to_sa_report` | `items_to_report` | Each item's own type |
+| `combine_sa_reports` | `output_sa_report_name` | `SA_REPORT` |
+| `make_new_sa_report` | `new_sa_report_name` | `SA_REPORT` |
+| `make_new_sa_report` | `sa_report_template`, still optional | `SA_REPORT_TEMPLATE` |
+| `delete_sa_report_template` | `report_template_name` | `SA_REPORT_TEMPLATE` |
+| `generate_update_templated_report` | `report_template` | `SA_REPORT_TEMPLATE` |
+| `show_hide_relationship_watch` | `relationship_name` | `RELATIONSHIP` |
+| `show_hide_relationship_watch` | `relationship_watch_window_properties` | `ANY` |
+| `instrument_operations.locate_instrument_best_fit_nominal_geometry` | `geometry_relationships` | `RELATIONSHIP` |
+| 44 other relationship methods, all except those below | `relationship_name` | `RELATIONSHIP` |
+| 23 methods on `robot_calibration_appliance_node_operations`, all except those below | `calibration_appliance_node`, `calibration_appliance_node_to_add`, `calibration_appliance_node_to_delete` | `CALIBRATION_APPLIANCE_NODE` |
+
+For `show_hide_relationship_watch`, use `ItemType.RELATIONSHIP` for
+`relationship_name`. This target defines no item type for the watch window.
+For `relationship_watch_window_properties`, use `ItemType.ANY` or omit
+`item_type`. The server sends `Any` in both cases.
+
+These inputs keep `CollectionObjectName`, because the review of the MP
+arguments did not confirm them as items:
+
+- `relationship_name` on `construct_vector_group_from_relationship`,
+  `geom_relationship_ignore_input_points`,
+  `get_relationship_fit_constraints_scalar_type`,
+  `get_relationship_outlier_rejection_scalar_type`,
+  `set_geom_relationship_nominal_avg_point`,
+  `set_geom_relationship_auto_measure_nominal_feature`,
+  `set_pipe_relationship_weights`,
+  `set_relationship_outlier_rejection_scalar_type` and
+  `set_relationship_sigmoidal_gap_fit_constraints`.
+- `calibration_appliance_node` on `get_calibration_appliance_node_data` and
+  `set_calibration_appliance_node_data`.
+- The report, template, item and table names of `define_report_template` and the
+  custom table methods.
+
+Frames, point groups, pipes and geometry are objects and don't change either.
+
+In an async function with a started client named `briosa`:
+
+```python
+from briosa import CollectionItemName, ItemType
+
+await briosa.rename_event(
+    CollectionItemName(
+        collection_name="Job", item_name="Fit 1", item_type=ItemType.EVENT
+    ),
+    CollectionItemName(
+        collection_name="Job", item_name="Final fit", item_type=ItemType.EVENT
+    ),
+)
+```
+
+An item that another call returns, such as the event from
+`get_ith_event_from_event_ref_list`, can be passed on as it is.
+
+When you upgrade:
+
+- Replace `CollectionObjectName` with `CollectionItemName`, `object_name` with
+  `item_name` and `object_type` with `item_type`. Choose the `ItemType` by its
+  name. The two types number their choices differently, so never convert a
+  number. An object reference or an `ObjectType` raises `TypeError` before
+  any call, even in a list whose other entries are items.
+- Set `item_type` explicitly. If you omit it, the server uses `Any`.
+- Upgrade the server too. This client requires compatibility major 4,
+  revision 1 or later, at installation selection and live discovery. It
+  rejects `0.14.0-dev.2`, which declares revision 0, and every earlier server.
+
+Portable tests cover every changed input on this target. No licensed run has
+used them through this client. The server change is tracked in
+[briosa#627](https://github.com/spatialanalyzer/briosa/issues/627).
+
+### TCP fixtures
+
+`ObjectType` has no TCP fixture choice. Use `ItemType.TCP_FIXTURE`.
+
+| Method on `briosa.instrument_operations` | What changes |
+| --- | --- |
+| `construct_tcp_fixture` | `requested_tcp_fixture` and the returned value |
+| `add_nominal_point_to_tcp_fixture` | `tcp_fixture` |
+| `calculate_tcp_fixture_uncertainties` | `tcp_fixture` |
+| `get_last_solved_tcp_fixture_uncertainty_covariance_matrix` | `tcp_fixture` |
+
+In an async function with a started client named `briosa`, construct a fixture
+and pass the returned reference to the next call. Its name can differ from the
+one you requested.
+
+```python
+from briosa import CollectionItemName, ItemType, Vector
+
+fixture = await briosa.instrument_operations.construct_tcp_fixture(
+    CollectionItemName(
+        collection_name="Fixtures", item_name="Tool", item_type=ItemType.TCP_FIXTURE
+    ),
+    point_match_threshold=0.25,
+)
+await briosa.instrument_operations.add_nominal_point_to_tcp_fixture(
+    fixture, "P1", Vector(x=0.0, y=0.0, z=0.0)
+)
+```
+
+If `construct_tcp_fixture` raises `BriosaProtocolError`, the fixture may exist.
+Inspect the job and do not repeat the call to get its result. The client never
+retries it. A missing or incomplete item, or a result in the older object form,
+fails this way after the step completed. In that case `on_mp_completion` has
+already reported the completion.
+
+Portable tests cover these calls on this target. No licensed run has
+constructed a fixture through this client. The server change is tracked in
+[briosa#626](https://github.com/spatialanalyzer/briosa/issues/626).
+
 ## Package Identity
 
 The distribution is named `briosa-2026-1-0529-7`, while application code keeps
@@ -879,6 +1013,9 @@ earlier are rejected before launch, even with a path or version pin.
 For a prerelease, opt in and use the full version including its suffix.
 Client 0.5.3 uses the earlier `0.10.1-dev.1` protocol checkpoint and
 selects Servers 0.10.0 through 0.13.1. It rejects Server 0.14.0.
+The client release after 0.6.0 uses the `0.14.0-dev.4` protocol checkpoint and
+requires compatibility major 4, revision 1 or later. See
+[Item references after Client 0.6.0](#item-references-after-client-060).
 
 No client package changed when Server 0.11.0, 0.12.0 or 0.13.0
 shipped. Server 0.13.0 (published 2026-12-08) leaves the
@@ -1046,11 +1183,11 @@ ignores it.
 
 ```powershell
 ./.venv/Scripts/python eng/import_protocol_artifact.py `
-  C:\path\to\briosa-protocol-0.14.0-dev.2-sa-2026.1.0529.7.zip `
+  C:\path\to\briosa-protocol-0.14.0-dev.4-sa-2026.1.0529.7.zip `
   --update --source-channel source_commit_bootstrap
 
 ./.venv/Scripts/python eng/import_protocol_artifact.py `
-  C:\path\to\briosa-protocol-0.14.0-dev.2-sa-2026.1.0529.7.zip
+  C:\path\to\briosa-protocol-0.14.0-dev.4-sa-2026.1.0529.7.zip
 ```
 
 Never edit generated `*_pb2.py`, `*_pb2.pyi`, `*_pb2_grpc.py`,

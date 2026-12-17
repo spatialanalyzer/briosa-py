@@ -17,8 +17,9 @@ LEGACY_VERSION = "0.6.1"
 LEGACY_REVISION = "32a3b56ba4ae31ea5ec6ec3b2aa051eb61c866aa"
 
 # The imported major and this floor apply to selection and live discovery.
-# Server 0.14.0 starts at 4.0. Live metadata must match the selected manifest.
-MINIMUM_COMPATIBILITY_REVISION = 0
+# Revision 1 carries the typed item inputs. Server 0.14.0-dev.2 declares 4.0 and
+# does not know those fields. Live metadata must match the selected manifest.
+MINIMUM_COMPATIBILITY_REVISION = 1
 
 
 def compatible(

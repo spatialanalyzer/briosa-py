@@ -108,7 +108,7 @@ class AddNewInstrumentResult(_message.Message):
     def __init__(self, instrument_added: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionInstrumentId, _Mapping]] = ..., execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class AddNominalPointToTcpFixtureRequest(_message.Message):
-    __slots__ = ("tcp_fixture", "nominal_point_name", "nominal_point_location", "var_xx", "var_yy", "var_zz", "covar_xy", "covar_xz", "covar_yz")
+    __slots__ = ("tcp_fixture", "nominal_point_name", "nominal_point_location", "var_xx", "var_yy", "var_zz", "covar_xy", "covar_xz", "covar_yz", "tcp_fixture_item")
     TCP_FIXTURE_FIELD_NUMBER: _ClassVar[int]
     NOMINAL_POINT_NAME_FIELD_NUMBER: _ClassVar[int]
     NOMINAL_POINT_LOCATION_FIELD_NUMBER: _ClassVar[int]
@@ -118,6 +118,7 @@ class AddNominalPointToTcpFixtureRequest(_message.Message):
     COVAR_XY_FIELD_NUMBER: _ClassVar[int]
     COVAR_XZ_FIELD_NUMBER: _ClassVar[int]
     COVAR_YZ_FIELD_NUMBER: _ClassVar[int]
+    TCP_FIXTURE_ITEM_FIELD_NUMBER: _ClassVar[int]
     tcp_fixture: _spatial_analyzer_values_pb2.CollectionObjectName
     nominal_point_name: str
     nominal_point_location: _spatial_analyzer_values_pb2.Vector
@@ -127,7 +128,8 @@ class AddNominalPointToTcpFixtureRequest(_message.Message):
     covar_xy: float
     covar_xz: float
     covar_yz: float
-    def __init__(self, tcp_fixture: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., nominal_point_name: _Optional[str] = ..., nominal_point_location: _Optional[_Union[_spatial_analyzer_values_pb2.Vector, _Mapping]] = ..., var_xx: _Optional[float] = ..., var_yy: _Optional[float] = ..., var_zz: _Optional[float] = ..., covar_xy: _Optional[float] = ..., covar_xz: _Optional[float] = ..., covar_yz: _Optional[float] = ...) -> None: ...
+    tcp_fixture_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, tcp_fixture: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., nominal_point_name: _Optional[str] = ..., nominal_point_location: _Optional[_Union[_spatial_analyzer_values_pb2.Vector, _Mapping]] = ..., var_xx: _Optional[float] = ..., var_yy: _Optional[float] = ..., var_zz: _Optional[float] = ..., covar_xy: _Optional[float] = ..., covar_xz: _Optional[float] = ..., covar_yz: _Optional[float] = ..., tcp_fixture_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class AddNominalPointToTcpFixtureResult(_message.Message):
     __slots__ = ("execution",)
@@ -376,14 +378,16 @@ class BuildTargetResult(_message.Message):
     def __init__(self, execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class CalculateTcpFixtureUncertaintiesRequest(_message.Message):
-    __slots__ = ("tcp_fixture", "tcp_in_working", "tcp_measurements")
+    __slots__ = ("tcp_fixture", "tcp_in_working", "tcp_measurements", "tcp_fixture_item")
     TCP_FIXTURE_FIELD_NUMBER: _ClassVar[int]
     TCP_IN_WORKING_FIELD_NUMBER: _ClassVar[int]
     TCP_MEASUREMENTS_FIELD_NUMBER: _ClassVar[int]
+    TCP_FIXTURE_ITEM_FIELD_NUMBER: _ClassVar[int]
     tcp_fixture: _spatial_analyzer_values_pb2.CollectionObjectName
     tcp_in_working: _spatial_analyzer_values_pb2.Transform
     tcp_measurements: _containers.RepeatedCompositeFieldContainer[_spatial_analyzer_values_pb2.PointName]
-    def __init__(self, tcp_fixture: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., tcp_in_working: _Optional[_Union[_spatial_analyzer_values_pb2.Transform, _Mapping]] = ..., tcp_measurements: _Optional[_Iterable[_Union[_spatial_analyzer_values_pb2.PointName, _Mapping]]] = ...) -> None: ...
+    tcp_fixture_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, tcp_fixture: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., tcp_in_working: _Optional[_Union[_spatial_analyzer_values_pb2.Transform, _Mapping]] = ..., tcp_measurements: _Optional[_Iterable[_Union[_spatial_analyzer_values_pb2.PointName, _Mapping]]] = ..., tcp_fixture_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class CalculateTcpFixtureUncertaintiesResult(_message.Message):
     __slots__ = ("uncertainties", "execution")
@@ -580,22 +584,26 @@ class ConstructPerimetersFromSurfaceFaceListResult(_message.Message):
     def __init__(self, perimeters: _Optional[_Union[PerimeterLists, _Mapping]] = ..., execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class ConstructTcpFixtureRequest(_message.Message):
-    __slots__ = ("requested_tcp_fixture", "point_match_threshold", "replace_existing_tcp_fixture")
+    __slots__ = ("requested_tcp_fixture", "point_match_threshold", "replace_existing_tcp_fixture", "requested_tcp_fixture_item")
     REQUESTED_TCP_FIXTURE_FIELD_NUMBER: _ClassVar[int]
     POINT_MATCH_THRESHOLD_FIELD_NUMBER: _ClassVar[int]
     REPLACE_EXISTING_TCP_FIXTURE_FIELD_NUMBER: _ClassVar[int]
+    REQUESTED_TCP_FIXTURE_ITEM_FIELD_NUMBER: _ClassVar[int]
     requested_tcp_fixture: _spatial_analyzer_values_pb2.CollectionObjectName
     point_match_threshold: float
     replace_existing_tcp_fixture: bool
-    def __init__(self, requested_tcp_fixture: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., point_match_threshold: _Optional[float] = ..., replace_existing_tcp_fixture: bool = ...) -> None: ...
+    requested_tcp_fixture_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, requested_tcp_fixture: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., point_match_threshold: _Optional[float] = ..., replace_existing_tcp_fixture: bool = ..., requested_tcp_fixture_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class ConstructTcpFixtureResult(_message.Message):
-    __slots__ = ("resulting_tcp_fixture", "execution")
+    __slots__ = ("resulting_tcp_fixture", "resulting_tcp_fixture_item", "execution")
     RESULTING_TCP_FIXTURE_FIELD_NUMBER: _ClassVar[int]
+    RESULTING_TCP_FIXTURE_ITEM_FIELD_NUMBER: _ClassVar[int]
     EXECUTION_FIELD_NUMBER: _ClassVar[int]
     resulting_tcp_fixture: _spatial_analyzer_values_pb2.CollectionObjectName
+    resulting_tcp_fixture_item: _spatial_analyzer_values_pb2.CollectionItemName
     execution: _operation_outcomes_pb2.MpExecutionDetails
-    def __init__(self, resulting_tcp_fixture: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
+    def __init__(self, resulting_tcp_fixture: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., resulting_tcp_fixture_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ..., execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class CreateNewDynamicReferenceRequest(_message.Message):
     __slots__ = ("instrument", "points_defining_dynamic_reference", "dynamic_reference_name")
@@ -1198,10 +1206,12 @@ class GetLastInstrumentIndexResult(_message.Message):
     def __init__(self, instrument_index: _Optional[int] = ..., instrument: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionInstrumentId, _Mapping]] = ..., execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class GetLastSolvedTcpFixtureUncertaintyCovarianceMatrixRequest(_message.Message):
-    __slots__ = ("tcp_fixture",)
+    __slots__ = ("tcp_fixture", "tcp_fixture_item")
     TCP_FIXTURE_FIELD_NUMBER: _ClassVar[int]
+    TCP_FIXTURE_ITEM_FIELD_NUMBER: _ClassVar[int]
     tcp_fixture: _spatial_analyzer_values_pb2.CollectionObjectName
-    def __init__(self, tcp_fixture: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ...) -> None: ...
+    tcp_fixture_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, tcp_fixture: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., tcp_fixture_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class GetLastSolvedTcpFixtureUncertaintyCovarianceMatrixResult(_message.Message):
     __slots__ = ("covariance_matrix", "execution")
@@ -1534,7 +1544,7 @@ class LocateInstrumentBestFitGroupToGroupResult(_message.Message):
     def __init__(self, transform_in_working: _Optional[_Union[_spatial_analyzer_values_pb2.Transform, _Mapping]] = ..., optimum_transform: _Optional[_Union[_spatial_analyzer_values_pb2.WorldTransform, _Mapping]] = ..., rms_deviation: _Optional[float] = ..., maximum_absolute_deviation: _Optional[float] = ..., number_of_unknowns: _Optional[int] = ..., number_of_equations: _Optional[int] = ..., robustness: _Optional[float] = ..., execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class LocateInstrumentBestFitNominalGeometryRequest(_message.Message):
-    __slots__ = ("instrument", "geometry_relationships", "show_interface", "rms_tolerance", "maximum_absolute_tolerance", "allow_scale", "allow_x", "allow_y", "allow_z", "allow_rx", "allow_ry", "allow_rz", "lock_degrees_of_freedom", "generate_event", "csv_report")
+    __slots__ = ("instrument", "geometry_relationships", "show_interface", "rms_tolerance", "maximum_absolute_tolerance", "allow_scale", "allow_x", "allow_y", "allow_z", "allow_rx", "allow_ry", "allow_rz", "lock_degrees_of_freedom", "generate_event", "csv_report", "geometry_relationship_items")
     INSTRUMENT_FIELD_NUMBER: _ClassVar[int]
     GEOMETRY_RELATIONSHIPS_FIELD_NUMBER: _ClassVar[int]
     SHOW_INTERFACE_FIELD_NUMBER: _ClassVar[int]
@@ -1550,6 +1560,7 @@ class LocateInstrumentBestFitNominalGeometryRequest(_message.Message):
     LOCK_DEGREES_OF_FREEDOM_FIELD_NUMBER: _ClassVar[int]
     GENERATE_EVENT_FIELD_NUMBER: _ClassVar[int]
     CSV_REPORT_FIELD_NUMBER: _ClassVar[int]
+    GEOMETRY_RELATIONSHIP_ITEMS_FIELD_NUMBER: _ClassVar[int]
     instrument: _spatial_analyzer_values_pb2.CollectionInstrumentId
     geometry_relationships: _containers.RepeatedCompositeFieldContainer[_spatial_analyzer_values_pb2.CollectionObjectName]
     show_interface: bool
@@ -1565,7 +1576,8 @@ class LocateInstrumentBestFitNominalGeometryRequest(_message.Message):
     lock_degrees_of_freedom: bool
     generate_event: bool
     csv_report: _spatial_analyzer_values_pb2.FileReference
-    def __init__(self, instrument: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionInstrumentId, _Mapping]] = ..., geometry_relationships: _Optional[_Iterable[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]]] = ..., show_interface: bool = ..., rms_tolerance: _Optional[float] = ..., maximum_absolute_tolerance: _Optional[float] = ..., allow_scale: bool = ..., allow_x: bool = ..., allow_y: bool = ..., allow_z: bool = ..., allow_rx: bool = ..., allow_ry: bool = ..., allow_rz: bool = ..., lock_degrees_of_freedom: bool = ..., generate_event: bool = ..., csv_report: _Optional[_Union[_spatial_analyzer_values_pb2.FileReference, _Mapping]] = ...) -> None: ...
+    geometry_relationship_items: _containers.RepeatedCompositeFieldContainer[_spatial_analyzer_values_pb2.CollectionItemName]
+    def __init__(self, instrument: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionInstrumentId, _Mapping]] = ..., geometry_relationships: _Optional[_Iterable[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]]] = ..., show_interface: bool = ..., rms_tolerance: _Optional[float] = ..., maximum_absolute_tolerance: _Optional[float] = ..., allow_scale: bool = ..., allow_x: bool = ..., allow_y: bool = ..., allow_z: bool = ..., allow_rx: bool = ..., allow_ry: bool = ..., allow_rz: bool = ..., lock_degrees_of_freedom: bool = ..., generate_event: bool = ..., csv_report: _Optional[_Union[_spatial_analyzer_values_pb2.FileReference, _Mapping]] = ..., geometry_relationship_items: _Optional[_Iterable[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]]] = ...) -> None: ...
 
 class LocateInstrumentBestFitNominalGeometryResult(_message.Message):
     __slots__ = ("transform_in_working", "optimum_transform", "rms_deviation", "maximum_absolute_deviation", "number_of_unknowns", "number_of_equations", "robustness", "execution")

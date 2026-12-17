@@ -7597,7 +7597,7 @@ class InstrumentOperations:
 
     async def add_nominal_point_to_tcp_fixture(
         self,
-        tcp_fixture: CollectionObjectName,
+        tcp_fixture: CollectionItemName,
         nominal_point_name: str,
         nominal_point_location: Vector,
         *,
@@ -7614,7 +7614,7 @@ class InstrumentOperations:
             "AddNominalPointToTcpFixture",
             "instrument_operations.add_nominal_point_to_tcp_fixture",
             {
-                "tcp_fixture": tcp_fixture,
+                "tcp_fixture_item": tcp_fixture,
                 "nominal_point_name": nominal_point_name,
                 "nominal_point_location": nominal_point_location,
                 "var_xx": var_xx,
@@ -7943,7 +7943,7 @@ class InstrumentOperations:
 
     async def calculate_tcp_fixture_uncertainties(
         self,
-        tcp_fixture: CollectionObjectName,
+        tcp_fixture: CollectionItemName,
         tcp_measurements: Iterable[PointName],
         *,
         tcp_in_working: Transform,
@@ -7956,7 +7956,7 @@ class InstrumentOperations:
                 "CalculateTcpFixtureUncertainties",
                 "instrument_operations.calculate_tcp_fixture_uncertainties",
                 {
-                    "tcp_fixture": tcp_fixture,
+                    "tcp_fixture_item": tcp_fixture,
                     "tcp_in_working": tcp_in_working,
                     "tcp_measurements": tcp_measurements,
                 },
@@ -8211,20 +8211,20 @@ class InstrumentOperations:
 
     async def construct_tcp_fixture(
         self,
-        requested_tcp_fixture: CollectionObjectName,
+        requested_tcp_fixture: CollectionItemName,
         *,
         point_match_threshold: float = 0.0,
         replace_existing_tcp_fixture: bool = False,
         on_mp_completion: MpCompletionObserver | None = None,
-    ) -> CollectionObjectName:
+    ) -> CollectionItemName:
         return cast(
-            CollectionObjectName,
+            CollectionItemName,
             await self._client._invoke_mp_operation(
                 "briosa.InstrumentOperations",
                 "ConstructTcpFixture",
                 "instrument_operations.construct_tcp_fixture",
                 {
-                    "requested_tcp_fixture": requested_tcp_fixture,
+                    "requested_tcp_fixture_item": requested_tcp_fixture,
                     "point_match_threshold": point_match_threshold,
                     "replace_existing_tcp_fixture": replace_existing_tcp_fixture,
                 },
@@ -8899,7 +8899,7 @@ class InstrumentOperations:
 
     async def get_last_solved_tcp_fixture_uncertainty_covariance_matrix(
         self,
-        tcp_fixture: CollectionObjectName,
+        tcp_fixture: CollectionItemName,
         *,
         on_mp_completion: MpCompletionObserver | None = None,
     ) -> UncertaintyCovarianceMatrix:
@@ -8910,7 +8910,7 @@ class InstrumentOperations:
                 "GetLastSolvedTcpFixtureUncertaintyCovarianceMatrix",
                 "instrument_operations.get_last_solved_tcp_fixture_uncertainty_covariance_matrix",
                 {
-                    "tcp_fixture": tcp_fixture,
+                    "tcp_fixture_item": tcp_fixture,
                 },
                 None,
                 on_mp_completion=on_mp_completion,
@@ -9290,7 +9290,7 @@ class InstrumentOperations:
     async def locate_instrument_best_fit_nominal_geometry(
         self,
         instrument: CollectionInstrumentId,
-        geometry_relationships: Sequence[CollectionObjectName],
+        geometry_relationships: Sequence[CollectionItemName],
         *,
         show_interface: bool = False,
         rms_tolerance: float = 0.0,
@@ -9315,7 +9315,7 @@ class InstrumentOperations:
                 "instrument_operations.locate_instrument_best_fit_nominal_geometry",
                 {
                     "instrument": instrument,
-                    "geometry_relationships": geometry_relationships,
+                    "geometry_relationship_items": geometry_relationships,
                     "show_interface": show_interface,
                     "rms_tolerance": rms_tolerance,
                     "maximum_absolute_tolerance": maximum_absolute_tolerance,
@@ -11209,7 +11209,7 @@ class RobotCalibrationApplianceNodeOperations:
 
     async def add_calibration_appliance_node(
         self,
-        calibration_appliance_node_to_add: CollectionObjectName,
+        calibration_appliance_node_to_add: CollectionItemName,
         *,
         on_mp_completion: MpCompletionObserver | None = None,
     ) -> None:
@@ -11218,7 +11218,7 @@ class RobotCalibrationApplianceNodeOperations:
             "AddCalibrationApplianceNode",
             "robot_calibration_appliance_node_operations.add_calibration_appliance_node",
             {
-                "calibration_appliance_node_to_add": calibration_appliance_node_to_add,
+                "calibration_appliance_node_to_add_item": calibration_appliance_node_to_add,
             },
             None,
             on_mp_completion=on_mp_completion,
@@ -11227,7 +11227,7 @@ class RobotCalibrationApplianceNodeOperations:
 
     async def clear_calibration_appliance_node_trap_manager_requests(
         self,
-        calibration_appliance_node: CollectionObjectName,
+        calibration_appliance_node: CollectionItemName,
         *,
         on_mp_completion: MpCompletionObserver | None = None,
     ) -> None:
@@ -11236,7 +11236,7 @@ class RobotCalibrationApplianceNodeOperations:
             "ClearCalibrationApplianceNodeTrapManagerRequests",
             "robot_calibration_appliance_node_operations.clear_calibration_appliance_node_trap_manager_requests",
             {
-                "calibration_appliance_node": calibration_appliance_node,
+                "calibration_appliance_node_item": calibration_appliance_node,
             },
             None,
             on_mp_completion=on_mp_completion,
@@ -11245,7 +11245,7 @@ class RobotCalibrationApplianceNodeOperations:
 
     async def connect_disconnect_calibration_appliance_node(
         self,
-        calibration_appliance_node: CollectionObjectName,
+        calibration_appliance_node: CollectionItemName,
         *,
         connect: bool = True,
         on_mp_completion: MpCompletionObserver | None = None,
@@ -11255,7 +11255,7 @@ class RobotCalibrationApplianceNodeOperations:
             "ConnectDisconnectCalibrationApplianceNode",
             "robot_calibration_appliance_node_operations.connect_disconnect_calibration_appliance_node",
             {
-                "calibration_appliance_node": calibration_appliance_node,
+                "calibration_appliance_node_item": calibration_appliance_node,
                 "connect": connect,
             },
             None,
@@ -11265,7 +11265,7 @@ class RobotCalibrationApplianceNodeOperations:
 
     async def delete_calibration_appliance_node(
         self,
-        calibration_appliance_node_to_delete: CollectionObjectName,
+        calibration_appliance_node_to_delete: CollectionItemName,
         *,
         on_mp_completion: MpCompletionObserver | None = None,
     ) -> None:
@@ -11274,7 +11274,7 @@ class RobotCalibrationApplianceNodeOperations:
             "DeleteCalibrationApplianceNode",
             "robot_calibration_appliance_node_operations.delete_calibration_appliance_node",
             {
-                "calibration_appliance_node_to_delete": calibration_appliance_node_to_delete,
+                "calibration_appliance_node_to_delete_item": calibration_appliance_node_to_delete,
             },
             None,
             on_mp_completion=on_mp_completion,
@@ -11283,7 +11283,7 @@ class RobotCalibrationApplianceNodeOperations:
 
     async def enable_disable_calibration_appliance_node_instrument_auto_point(
         self,
-        calibration_appliance_node: CollectionObjectName,
+        calibration_appliance_node: CollectionItemName,
         *,
         enable_instrument_auto_point: bool = True,
         on_mp_completion: MpCompletionObserver | None = None,
@@ -11293,7 +11293,7 @@ class RobotCalibrationApplianceNodeOperations:
             "EnableDisableCalibrationApplianceNodeInstrumentAutoPoint",
             "robot_calibration_appliance_node_operations.enable_disable_calibration_appliance_node_instrument_auto_point",
             {
-                "calibration_appliance_node": calibration_appliance_node,
+                "calibration_appliance_node_item": calibration_appliance_node,
                 "enable_instrument_auto_point": enable_instrument_auto_point,
             },
             None,
@@ -11303,7 +11303,7 @@ class RobotCalibrationApplianceNodeOperations:
 
     async def enable_disable_calibration_appliance_node_trap_manager(
         self,
-        calibration_appliance_node: CollectionObjectName,
+        calibration_appliance_node: CollectionItemName,
         *,
         enable: bool = True,
         on_mp_completion: MpCompletionObserver | None = None,
@@ -11313,7 +11313,7 @@ class RobotCalibrationApplianceNodeOperations:
             "EnableDisableCalibrationApplianceNodeTrapManager",
             "robot_calibration_appliance_node_operations.enable_disable_calibration_appliance_node_trap_manager",
             {
-                "calibration_appliance_node": calibration_appliance_node,
+                "calibration_appliance_node_item": calibration_appliance_node,
                 "enable": enable,
             },
             None,
@@ -11345,7 +11345,7 @@ class RobotCalibrationApplianceNodeOperations:
 
     async def get_calibration_appliance_node_integer_value(
         self,
-        calibration_appliance_node: CollectionObjectName,
+        calibration_appliance_node: CollectionItemName,
         *,
         index_offset: int = 0,
         on_mp_completion: MpCompletionObserver | None = None,
@@ -11357,7 +11357,7 @@ class RobotCalibrationApplianceNodeOperations:
                 "GetCalibrationApplianceNodeIntegerValue",
                 "robot_calibration_appliance_node_operations.get_calibration_appliance_node_integer_value",
                 {
-                    "calibration_appliance_node": calibration_appliance_node,
+                    "calibration_appliance_node_item": calibration_appliance_node,
                     "index_offset": index_offset,
                 },
                 None,
@@ -11367,7 +11367,7 @@ class RobotCalibrationApplianceNodeOperations:
 
     async def get_calibration_appliance_node_real_value(
         self,
-        calibration_appliance_node: CollectionObjectName,
+        calibration_appliance_node: CollectionItemName,
         *,
         index_offset: int = 0,
         on_mp_completion: MpCompletionObserver | None = None,
@@ -11379,7 +11379,7 @@ class RobotCalibrationApplianceNodeOperations:
                 "GetCalibrationApplianceNodeRealValue",
                 "robot_calibration_appliance_node_operations.get_calibration_appliance_node_real_value",
                 {
-                    "calibration_appliance_node": calibration_appliance_node,
+                    "calibration_appliance_node_item": calibration_appliance_node,
                     "index_offset": index_offset,
                 },
                 None,
@@ -11389,7 +11389,7 @@ class RobotCalibrationApplianceNodeOperations:
 
     async def get_calibration_appliance_node_status(
         self,
-        calibration_appliance_node: CollectionObjectName,
+        calibration_appliance_node: CollectionItemName,
         *,
         on_mp_completion: MpCompletionObserver | None = None,
     ) -> CalibrationApplianceNodeStatus:
@@ -11400,7 +11400,7 @@ class RobotCalibrationApplianceNodeOperations:
                 "GetCalibrationApplianceNodeStatus",
                 "robot_calibration_appliance_node_operations.get_calibration_appliance_node_status",
                 {
-                    "calibration_appliance_node": calibration_appliance_node,
+                    "calibration_appliance_node_item": calibration_appliance_node,
                 },
                 CalibrationApplianceNodeStatus,
                 on_mp_completion=on_mp_completion,
@@ -11409,7 +11409,7 @@ class RobotCalibrationApplianceNodeOperations:
 
     async def set_calibration_appliance_node_calibration_appliance_ip_address(
         self,
-        calibration_appliance_node: CollectionObjectName,
+        calibration_appliance_node: CollectionItemName,
         *,
         calibration_appliance_ip_address: str = "0.0.0.0",
         on_mp_completion: MpCompletionObserver | None = None,
@@ -11419,7 +11419,7 @@ class RobotCalibrationApplianceNodeOperations:
             "SetCalibrationApplianceNodeCalibrationApplianceIpAddress",
             "robot_calibration_appliance_node_operations.set_calibration_appliance_node_calibration_appliance_ip_address",
             {
-                "calibration_appliance_node": calibration_appliance_node,
+                "calibration_appliance_node_item": calibration_appliance_node,
                 "calibration_appliance_ip_address": calibration_appliance_ip_address,
             },
             None,
@@ -11429,7 +11429,7 @@ class RobotCalibrationApplianceNodeOperations:
 
     async def set_calibration_appliance_node_display_robot(
         self,
-        calibration_appliance_node: CollectionObjectName,
+        calibration_appliance_node: CollectionItemName,
         machine_id: CollectionMachineId,
         *,
         on_mp_completion: MpCompletionObserver | None = None,
@@ -11439,7 +11439,7 @@ class RobotCalibrationApplianceNodeOperations:
             "SetCalibrationApplianceNodeDisplayRobot",
             "robot_calibration_appliance_node_operations.set_calibration_appliance_node_display_robot",
             {
-                "calibration_appliance_node": calibration_appliance_node,
+                "calibration_appliance_node_item": calibration_appliance_node,
                 "machine_id": machine_id,
             },
             None,
@@ -11449,7 +11449,7 @@ class RobotCalibrationApplianceNodeOperations:
 
     async def set_calibration_appliance_node_instrument(
         self,
-        calibration_appliance_node: CollectionObjectName,
+        calibration_appliance_node: CollectionItemName,
         instrument: CollectionInstrumentId,
         *,
         on_mp_completion: MpCompletionObserver | None = None,
@@ -11459,7 +11459,7 @@ class RobotCalibrationApplianceNodeOperations:
             "SetCalibrationApplianceNodeInstrument",
             "robot_calibration_appliance_node_operations.set_calibration_appliance_node_instrument",
             {
-                "calibration_appliance_node": calibration_appliance_node,
+                "calibration_appliance_node_item": calibration_appliance_node,
                 "instrument": instrument,
             },
             None,
@@ -11469,7 +11469,7 @@ class RobotCalibrationApplianceNodeOperations:
 
     async def set_calibration_appliance_node_instrument_dwell_time(
         self,
-        calibration_appliance_node: CollectionObjectName,
+        calibration_appliance_node: CollectionItemName,
         *,
         measurement_dwell_time: float = 0.0,
         on_mp_completion: MpCompletionObserver | None = None,
@@ -11483,7 +11483,7 @@ class RobotCalibrationApplianceNodeOperations:
             "SetCalibrationApplianceNodeInstrumentDwellTime",
             "robot_calibration_appliance_node_operations.set_calibration_appliance_node_instrument_dwell_time",
             {
-                "calibration_appliance_node": calibration_appliance_node,
+                "calibration_appliance_node_item": calibration_appliance_node,
                 "measurement_dwell_time": measurement_dwell_time,
             },
             None,
@@ -11493,7 +11493,7 @@ class RobotCalibrationApplianceNodeOperations:
 
     async def set_calibration_appliance_node_integer_value(
         self,
-        calibration_appliance_node: CollectionObjectName,
+        calibration_appliance_node: CollectionItemName,
         *,
         index_offset: int = 0,
         integer_value: int = 0,
@@ -11504,7 +11504,7 @@ class RobotCalibrationApplianceNodeOperations:
             "SetCalibrationApplianceNodeIntegerValue",
             "robot_calibration_appliance_node_operations.set_calibration_appliance_node_integer_value",
             {
-                "calibration_appliance_node": calibration_appliance_node,
+                "calibration_appliance_node_item": calibration_appliance_node,
                 "index_offset": index_offset,
                 "integer_value": integer_value,
             },
@@ -11515,7 +11515,7 @@ class RobotCalibrationApplianceNodeOperations:
 
     async def set_calibration_appliance_node_measurement_frame(
         self,
-        calibration_appliance_node: CollectionObjectName,
+        calibration_appliance_node: CollectionItemName,
         measurement_reference_frame: CollectionObjectName,
         *,
         on_mp_completion: MpCompletionObserver | None = None,
@@ -11525,7 +11525,7 @@ class RobotCalibrationApplianceNodeOperations:
             "SetCalibrationApplianceNodeMeasurementFrame",
             "robot_calibration_appliance_node_operations.set_calibration_appliance_node_measurement_frame",
             {
-                "calibration_appliance_node": calibration_appliance_node,
+                "calibration_appliance_node_item": calibration_appliance_node,
                 "measurement_reference_frame": measurement_reference_frame,
             },
             None,
@@ -11535,7 +11535,7 @@ class RobotCalibrationApplianceNodeOperations:
 
     async def set_calibration_appliance_node_measurement_offset_transform(
         self,
-        calibration_appliance_node: CollectionObjectName,
+        calibration_appliance_node: CollectionItemName,
         measurement_offset_transform: Transform,
         *,
         on_mp_completion: MpCompletionObserver | None = None,
@@ -11545,7 +11545,7 @@ class RobotCalibrationApplianceNodeOperations:
             "SetCalibrationApplianceNodeMeasurementOffsetTransform",
             "robot_calibration_appliance_node_operations.set_calibration_appliance_node_measurement_offset_transform",
             {
-                "calibration_appliance_node": calibration_appliance_node,
+                "calibration_appliance_node_item": calibration_appliance_node,
                 "measurement_offset_transform": measurement_offset_transform,
             },
             None,
@@ -11555,7 +11555,7 @@ class RobotCalibrationApplianceNodeOperations:
 
     async def set_calibration_appliance_node_measurement_point_group(
         self,
-        calibration_appliance_node: CollectionObjectName,
+        calibration_appliance_node: CollectionItemName,
         point_group_name: CollectionObjectName,
         *,
         on_mp_completion: MpCompletionObserver | None = None,
@@ -11565,7 +11565,7 @@ class RobotCalibrationApplianceNodeOperations:
             "SetCalibrationApplianceNodeMeasurementPointGroup",
             "robot_calibration_appliance_node_operations.set_calibration_appliance_node_measurement_point_group",
             {
-                "calibration_appliance_node": calibration_appliance_node,
+                "calibration_appliance_node_item": calibration_appliance_node,
                 "point_group_name": point_group_name,
             },
             None,
@@ -11575,7 +11575,7 @@ class RobotCalibrationApplianceNodeOperations:
 
     async def set_calibration_appliance_node_measurement_profile(
         self,
-        calibration_appliance_node: CollectionObjectName,
+        calibration_appliance_node: CollectionItemName,
         *,
         measurement_profile: str = "",
         on_mp_completion: MpCompletionObserver | None = None,
@@ -11585,7 +11585,7 @@ class RobotCalibrationApplianceNodeOperations:
             "SetCalibrationApplianceNodeMeasurementProfile",
             "robot_calibration_appliance_node_operations.set_calibration_appliance_node_measurement_profile",
             {
-                "calibration_appliance_node": calibration_appliance_node,
+                "calibration_appliance_node_item": calibration_appliance_node,
                 "measurement_profile": measurement_profile,
             },
             None,
@@ -11595,7 +11595,7 @@ class RobotCalibrationApplianceNodeOperations:
 
     async def set_calibration_appliance_node_measurement_target(
         self,
-        calibration_appliance_node: CollectionObjectName,
+        calibration_appliance_node: CollectionItemName,
         *,
         measurement_target: str = "",
         on_mp_completion: MpCompletionObserver | None = None,
@@ -11605,7 +11605,7 @@ class RobotCalibrationApplianceNodeOperations:
             "SetCalibrationApplianceNodeMeasurementTarget",
             "robot_calibration_appliance_node_operations.set_calibration_appliance_node_measurement_target",
             {
-                "calibration_appliance_node": calibration_appliance_node,
+                "calibration_appliance_node_item": calibration_appliance_node,
                 "measurement_target": measurement_target,
             },
             None,
@@ -11615,7 +11615,7 @@ class RobotCalibrationApplianceNodeOperations:
 
     async def set_calibration_appliance_node_real_value(
         self,
-        calibration_appliance_node: CollectionObjectName,
+        calibration_appliance_node: CollectionItemName,
         *,
         index_offset: int = 0,
         real_value: float = 0.0,
@@ -11626,7 +11626,7 @@ class RobotCalibrationApplianceNodeOperations:
             "SetCalibrationApplianceNodeRealValue",
             "robot_calibration_appliance_node_operations.set_calibration_appliance_node_real_value",
             {
-                "calibration_appliance_node": calibration_appliance_node,
+                "calibration_appliance_node_item": calibration_appliance_node,
                 "index_offset": index_offset,
                 "real_value": real_value,
             },
@@ -11637,7 +11637,7 @@ class RobotCalibrationApplianceNodeOperations:
 
     async def set_calibration_appliance_node_trapping_node_id(
         self,
-        calibration_appliance_node: CollectionObjectName,
+        calibration_appliance_node: CollectionItemName,
         *,
         trapping_node_id: int = 0,
         on_mp_completion: MpCompletionObserver | None = None,
@@ -11647,7 +11647,7 @@ class RobotCalibrationApplianceNodeOperations:
             "SetCalibrationApplianceNodeTrappingNodeId",
             "robot_calibration_appliance_node_operations.set_calibration_appliance_node_trapping_node_id",
             {
-                "calibration_appliance_node": calibration_appliance_node,
+                "calibration_appliance_node_item": calibration_appliance_node,
                 "trapping_node_id": trapping_node_id,
             },
             None,
@@ -11657,7 +11657,7 @@ class RobotCalibrationApplianceNodeOperations:
 
     async def skip_calibration_appliance_node_measurement(
         self,
-        calibration_appliance_node: CollectionObjectName,
+        calibration_appliance_node: CollectionItemName,
         *,
         on_mp_completion: MpCompletionObserver | None = None,
     ) -> None:
@@ -11666,7 +11666,7 @@ class RobotCalibrationApplianceNodeOperations:
             "SkipCalibrationApplianceNodeMeasurement",
             "robot_calibration_appliance_node_operations.skip_calibration_appliance_node_measurement",
             {
-                "calibration_appliance_node": calibration_appliance_node,
+                "calibration_appliance_node_item": calibration_appliance_node,
             },
             None,
             on_mp_completion=on_mp_completion,
@@ -11675,7 +11675,7 @@ class RobotCalibrationApplianceNodeOperations:
 
     async def update_calibration_appliance_node_display_robot_joints(
         self,
-        calibration_appliance_node: CollectionObjectName,
+        calibration_appliance_node: CollectionItemName,
         *,
         enable_display_robot_joint_updates: bool = True,
         on_mp_completion: MpCompletionObserver | None = None,
@@ -11685,7 +11685,7 @@ class RobotCalibrationApplianceNodeOperations:
             "UpdateCalibrationApplianceNodeDisplayRobotJoints",
             "robot_calibration_appliance_node_operations.update_calibration_appliance_node_display_robot_joints",
             {
-                "calibration_appliance_node": calibration_appliance_node,
+                "calibration_appliance_node_item": calibration_appliance_node,
                 "enable_display_robot_joint_updates": enable_display_robot_joint_updates,
             },
             None,

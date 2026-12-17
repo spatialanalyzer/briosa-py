@@ -18,8 +18,8 @@ from facade_support import (
 )
 
 from briosa import (
-    CollectionObjectName,
-    ObjectType,
+    CollectionItemName,
+    ItemType,
     RobotModelLinkConfiguration,
     ToleranceLimit,
     ToleranceVectorOptions,
@@ -170,11 +170,13 @@ async def test_an_omitted_optional_argument_leaves_its_field_unset(
 
 
 async def test_new_report_keeps_the_template_optional_and_positional() -> None:
-    report = CollectionObjectName(
-        collection_name="A", object_name="Report", object_type=ObjectType.ANY
+    report = CollectionItemName(
+        collection_name="A", item_name="Report", item_type=ItemType.SA_REPORT
     )
-    template = CollectionObjectName(
-        collection_name="B", object_name="Template", object_type=ObjectType.ANY
+    template = CollectionItemName(
+        collection_name="B",
+        item_name="Template",
+        item_type=ItemType.SA_REPORT_TEMPLATE,
     )
     transport = RecordingTransport()
     client = await started_client(transport)
@@ -187,11 +189,11 @@ async def test_new_report_keeps_the_template_optional_and_positional() -> None:
         for index, (path, request, _) in enumerate(transport.requests):
             assert path == "/briosa.ReportingOperations/MakeNewSaReport"
             assert isinstance(request, reporting_operations_pb2.MakeNewSaReportRequest)
-            assert request.new_sa_report_name.object_name == "Report"
-            assert request.HasField("sa_report_template") == (index >= 2)
+            assert request.new_sa_report_item.item_name == "Report"
+            assert request.HasField("sa_report_template_item") == (index >= 2)
             if index >= 2:
-                assert request.sa_report_template.collection_name == "B"
-                assert request.sa_report_template.object_name == "Template"
+                assert request.sa_report_template_item.collection_name == "B"
+                assert request.sa_report_template_item.item_name == "Template"
     finally:
         await client.aclose()
 

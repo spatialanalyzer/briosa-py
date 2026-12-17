@@ -8,10 +8,12 @@ from typing import ClassVar as _ClassVar, Optional as _Optional, Union as _Union
 DESCRIPTOR: _descriptor.FileDescriptor
 
 class DeleteDimensionRequest(_message.Message):
-    __slots__ = ("dimension_name",)
+    __slots__ = ("dimension_name", "dimension_item")
     DIMENSION_NAME_FIELD_NUMBER: _ClassVar[int]
+    DIMENSION_ITEM_FIELD_NUMBER: _ClassVar[int]
     dimension_name: _spatial_analyzer_values_pb2.CollectionObjectName
-    def __init__(self, dimension_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ...) -> None: ...
+    dimension_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, dimension_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., dimension_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class DeleteDimensionResult(_message.Message):
     __slots__ = ("execution",)
@@ -20,10 +22,12 @@ class DeleteDimensionResult(_message.Message):
     def __init__(self, execution: _Optional[_Union[_operation_outcomes_pb2.MpExecutionDetails, _Mapping]] = ...) -> None: ...
 
 class GetDimensionValueRequest(_message.Message):
-    __slots__ = ("dimension_name",)
+    __slots__ = ("dimension_name", "dimension_item")
     DIMENSION_NAME_FIELD_NUMBER: _ClassVar[int]
+    DIMENSION_ITEM_FIELD_NUMBER: _ClassVar[int]
     dimension_name: _spatial_analyzer_values_pb2.CollectionObjectName
-    def __init__(self, dimension_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ...) -> None: ...
+    dimension_item: _spatial_analyzer_values_pb2.CollectionItemName
+    def __init__(self, dimension_name: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionObjectName, _Mapping]] = ..., dimension_item: _Optional[_Union[_spatial_analyzer_values_pb2.CollectionItemName, _Mapping]] = ...) -> None: ...
 
 class GetDimensionValueResult(_message.Message):
     __slots__ = ("dimensions_value", "nominal_value_enabled", "high_tolerance_enabled", "low_tolerance_enabled", "nominal_value", "high_tolerance", "low_tolerance", "execution")
