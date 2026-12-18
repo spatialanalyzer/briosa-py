@@ -213,8 +213,8 @@ constructed a fixture through this client. The server change is tracked in
 ## Package Identity
 
 The distribution is named `briosa-2026-1-0529-7`, while application code keeps
-the stable `briosa` import package. Once Client 0.7.0 is published,
-install it from PyPI in a fresh virtual environment.
+the stable `briosa` import package. To install Client 0.7.0 from PyPI,
+run this command in a fresh virtual environment.
 
 ```powershell
 python -m pip install briosa-2026-1-0529-7==0.7.0
@@ -1150,7 +1150,7 @@ The [shared selection contract](https://github.com/spatialanalyzer/briosa/blob/m
 owns these rules and the [compatibility matrix](https://github.com/spatialanalyzer/briosa/blob/main/compatibility/matrix.json)
 distinguishes tested pairs from declared forward compatibility.
 
-Once Server 0.14.0 is published, you can pin it in an async function
+To pin an installed Server 0.14.0, use this example in an async function
 with a new `BriosaClient` named `briosa`. Close the client with
 `await briosa.aclose()` when you finish.
 
