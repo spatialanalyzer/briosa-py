@@ -25,10 +25,10 @@ returns it from `construct_tcp_fixture`. Read
 before you upgrade. When you upgrade from Client 0.5.3, also apply the
 changes under [Client 0.6.0 and Server 0.14.0](#client-060-and-server-0140).
 
-To test a `0.14.0-dev.4` server locally, pass
-`BriosaServerSelection(allow_prerelease=True)` as the `server_selection`
-argument to `BriosaStartOptions`. Prereleases need this opt-in even when
-you specify a version or an executable path.
+To test a local `0.14.0-dev.4` server, set `server_selection` in
+`BriosaStartOptions` to
+`BriosaServerSelection(version="0.14.0-dev.4", allow_prerelease=True)`.
+The version selects that build. The opt-in alone allows other versions.
 
 ## Client 0.6.0 and Server 0.14.0
 
@@ -40,8 +40,8 @@ fixture or another item type that `ObjectType` lacks. Use Client 0.7.0 for
 those inputs. For Servers 0.10.0 through 0.13.1, use Client 0.5.3. Both
 clients require Python 3.10 or later.
 
-To test `0.14.0-dev.2` locally with Client 0.6.0, pass the same
-prerelease opt-in.
+To test `0.14.0-dev.2` locally with Client 0.6.0, use
+`BriosaServerSelection(version="0.14.0-dev.2", allow_prerelease=True)`.
 
 Client 0.6.0 made these changes, and Client 0.7.0 keeps them.
 
@@ -93,6 +93,14 @@ Client 0.7.0 requires compatibility major 4, revision 1 or later, and rejects
 Server `0.14.0-dev.2`. See the changed methods and migration steps for
 [SA 2024](targets/2024.1.0508.5/README.md#item-references-after-client-060) and
 [SA 2026](targets/2026.1.0529.7/README.md#item-references-after-client-060).
+
+A TCP fixture can already exist when `construct_tcp_fixture` raises
+`BriosaOperationError` or `BriosaProtocolError`. A server that cannot
+retrieve the type, or cannot return a TCP fixture to Client 0.6.0 as an
+object, reports the completed call in the operation error's `failure`.
+Inspect the job without repeating the call, even after a rollback.
+See the [2024](targets/2024.1.0508.5/README.md#tcp-fixtures) and
+[2026](targets/2026.1.0529.7/README.md#tcp-fixtures) recovery guidance.
 
 ## Published clients
 

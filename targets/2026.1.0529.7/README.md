@@ -24,10 +24,10 @@ returns it from `construct_tcp_fixture`. Read
 before you upgrade. When you upgrade from Client 0.5.3, also apply the
 changes under [Client 0.6.0 and Server 0.14.0](#client-060-and-server-0140).
 
-To test a `0.14.0-dev.4` server locally, pass
-`BriosaServerSelection(allow_prerelease=True)` as the `server_selection`
-argument to `BriosaStartOptions`. Prereleases need this opt-in even when
-you specify a version or an executable path.
+To test a local `0.14.0-dev.4` server, set `server_selection` in
+`BriosaStartOptions` to
+`BriosaServerSelection(version="0.14.0-dev.4", allow_prerelease=True)`.
+The version selects that build. The opt-in alone allows other versions.
 
 ## Client 0.6.0 and Server 0.14.0
 
@@ -39,8 +39,8 @@ fixture or another item type that `ObjectType` lacks. Use Client 0.7.0 for
 those inputs. For Servers 0.10.0 through 0.13.1, use Client 0.5.3. Both
 clients require Python 3.10 or later.
 
-To test `0.14.0-dev.2` locally with Client 0.6.0, pass the same
-prerelease opt-in.
+To test `0.14.0-dev.2` locally with Client 0.6.0, use
+`BriosaServerSelection(version="0.14.0-dev.2", allow_prerelease=True)`.
 
 Client 0.6.0 made these changes, and Client 0.7.0 keeps them.
 
@@ -83,11 +83,10 @@ not reject it. Use Server 0.14.0, the complete `0.14.0-dev.4` protocol
 or a server built from the final revision 1 sources. Do not mix the two
 checkpoints.
 
-Client 0.7.0 names dimensions, events, scale bars, reports,
-charts, relationships, calibration appliance nodes and TCP fixtures with
-`CollectionItemName`. Client 0.6.0 and earlier use `CollectionObjectName` for
-these inputs, and its `ObjectType` has no choice for any of them. Method and
-parameter names stay the same.
+The inputs listed here take `CollectionItemName` in Client 0.7.0. In
+Client 0.6.0 they took `CollectionObjectName`, whose `ObjectType` lacks
+choices such as `EVENT` and `TCP_FIXTURE`. Method and parameter names
+stay the same.
 
 Besides the [TCP fixture methods](#tcp-fixtures), 91 inputs on 86 methods
 change:
@@ -110,8 +109,9 @@ change:
 | `show_hide_relationship_watch` | `relationship_name` | `RELATIONSHIP` |
 | `show_hide_relationship_watch` | `relationship_watch_window_properties` | `ANY` |
 | `instrument_operations.locate_instrument_best_fit_nominal_geometry` | `geometry_relationships` | `RELATIONSHIP` |
-| 44 other relationship methods, all except those below | `relationship_name` | `RELATIONSHIP` |
-| 23 methods on `robot_calibration_appliance_node_operations`, all except those below | `calibration_appliance_node`, `calibration_appliance_node_to_add`, `calibration_appliance_node_to_delete` | `CALIBRATION_APPLIANCE_NODE` |
+| `set_relationship_report_options` | `relationship_name` | `RELATIONSHIP` |
+| [43 relationship methods](https://github.com/spatialanalyzer/briosa/blob/5f4016bb5dd92feaa25e6e9592989b8930768702/targets/2026.1.0529.7/docs/operations/typed-item-inputs.md#relationships) | `relationship_name` | `RELATIONSHIP` |
+| [23 calibration appliance node methods](https://github.com/spatialanalyzer/briosa/blob/5f4016bb5dd92feaa25e6e9592989b8930768702/targets/2026.1.0529.7/docs/operations/typed-item-inputs.md#calibration-appliance-nodes) on `robot_calibration_appliance_node_operations` | `calibration_appliance_node`, `calibration_appliance_node_to_add`, `calibration_appliance_node_to_delete` | `CALIBRATION_APPLIANCE_NODE` |
 
 For `show_hide_relationship_watch`, use `ItemType.RELATIONSHIP` for
 `relationship_name`. This target defines no item type for the watch window.
@@ -200,11 +200,22 @@ await briosa.instrument_operations.add_nominal_point_to_tcp_fixture(
 )
 ```
 
-If `construct_tcp_fixture` raises `BriosaProtocolError`, the fixture may exist.
-Inspect the job and do not repeat the call to get its result. The client never
-retries it. A missing or incomplete item, or a result in the older object form,
-fails this way after the step completed. In that case `on_mp_completion` has
-already reported the completion.
+**A fixture can exist even if `construct_tcp_fixture` raises.** Inspect
+the job without repeating construction, even after an upgrade or rollback.
+The client never retries the call.
+
+- **Server failure.** If the SDK omits the fixture type after construction,
+  the server returns `DATA_LOSS`. The same can happen with Client 0.6.0
+  on a 4.1 server when the object result cannot represent a TCP fixture.
+  Both cases raise `BriosaOperationError` without calling `on_mp_completion`.
+  Read the exception's `failure.mp_execution`. In these cases
+  `failure.execution_disposition` is `ExecutionDisposition.COMPLETED` and
+  `failure.replay_guidance` is `ReplayGuidance.DO_NOT_REPLAY`. Other
+  failures can report different values.
+- **Invalid success reply.** A missing or incomplete item or a result in
+  the older object form raises `BriosaProtocolError` in Client 0.7.0.
+  A valid completion reaches `on_mp_completion`, if supplied, before
+  the client tries to read the item.
 
 Portable tests cover these calls on this target. No licensed run has
 constructed a fixture through this client. The server change is tracked in
@@ -1277,10 +1288,10 @@ check with the Server 0.13.1 candidate on this target confirmed the bind
 failure diagnostic when another listener held the port without answering.
 These startup checks leave the SDK and SpatialAnalyzer stopped.
 
-The public relationship-reference inputs use `CollectionItemName`, including
-the item name and optional item type; they are not geometric object references.
-This corrects earlier pre-publication facade annotations that disagreed with the
-protocol. Existing callers of those methods must pass the item-name value.
+Check the [migration table](#item-references-after-client-060) for the
+relationship inputs that changed. Some methods already took an item, such
+as `get_relationship_associated_data`. Others still require an object,
+including `get_relationship_fit_constraints_scalar_type`.
 
 ### Optional inputs and licensed checks
 

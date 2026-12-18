@@ -125,8 +125,9 @@ target selector.
   nonblank collection and name, a type defined for that target and
   consistent retrieval details. This includes `focused_item` in a successful
   trapping status read. A stored variable can contain an explicit `ANY`.
-  A concrete reporting frame cannot. An invalid result raises
-  `BriosaProtocolError` after `on_mp_completion` runs. No call is repeated.
+  A concrete reporting frame cannot. An invalid reference in a successful
+  reply raises `BriosaProtocolError`. The client reports a valid completion
+  to `on_mp_completion`, if supplied, before mapping the reference.
   Request selectors and list entries retain their own presence rules.
 - A TCP fixture is an item. `construct_tcp_fixture` accepts and returns
   `CollectionItemName`, and `add_nominal_point_to_tcp_fixture`,
@@ -138,8 +139,13 @@ target selector.
   as reported. Exactly one retrieval must mark `resulting_tcp_fixture_item`
   retrieved without a diagnostic code. A missing or incomplete item, an unknown
   type, any object result or inconsistent retrieval evidence raises
-  `BriosaProtocolError` after the completion observer runs. The client never
+  `BriosaProtocolError` when mapping a successful reply. The client never
   converts between object and item type numbers and never repeats the call.
+  If the server cannot retrieve the fixture type after construction,
+  `BriosaOperationError` carries the completion in `failure.mp_execution`
+  without invoking the observer. Check `failure.execution_disposition` and
+  `failure.replay_guidance`. With `COMPLETED` and `DO_NOT_REPLAY`, inspect
+  the job without repeating construction.
 
 ### Errors
 

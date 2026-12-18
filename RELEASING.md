@@ -16,7 +16,13 @@ compatible server.
 Client `0.6.0` remains the published release for `0.14.0-dev.2`. Its
 packages pin that checkpoint and accept revision 0 and later within
 major 4. Their object fields cannot express item-only types such as
-TCP Fixture. Keep Client `0.5.3` for Servers `0.10.0` through `0.13.1`.
+TCP Fixture. If you roll back to 0.6.0 on a 4.1 server, construction can
+finish before the server discovers that it cannot return the item as an
+object. A missing fixture type can also cause a completed failure with
+0.7.0. Both cases raise `BriosaOperationError` without calling the observer.
+Check `failure.execution_disposition` and `failure.replay_guidance`. Inspect
+the job without repeating the call. Keep Client `0.5.3` for Servers
+`0.10.0` through `0.13.1`.
 
 This procedure does not establish licensed runtime or enterprise Artifactory
 validation, which remain outstanding before v1.0 promotion.
