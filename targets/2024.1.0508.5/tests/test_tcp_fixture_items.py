@@ -369,8 +369,10 @@ async def test_a_failure_keeps_its_evidence_and_is_never_replayed(
     peer: Peer, client: BriosaClient, rpc: str, completed: bool
 ) -> None:
     peer.replies[rpc] = [failure(rpc, completed=completed)]
+    observed: list[MpCompletion] = []
     with pytest.raises(BriosaOperationError) as caught:
-        await call(client, rpc, FIXTURE)
+        await call(client, rpc, FIXTURE, on_mp_completion=observed.append)
+    assert observed == []
     assert len(peer.mp_requests()) == 1
     reported = caught.value.failure
     assert reported.replay_guidance is ReplayGuidance.DO_NOT_REPLAY

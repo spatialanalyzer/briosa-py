@@ -43,7 +43,7 @@ The importer also copies the server-owned installation selection fixtures.
 Runtime compatibility is independent of the generation artifact build.
 `Test-Conformance.ps1 -LockPath <lock> -EvidencePath <new-report.json>` runs
 another exact, hash-verified server fixture and retains portable evidence.
-For Client 0.6.0, pass `-ExpectIncompatible` for the default lock (Server
+For Client 0.7.0, pass `-ExpectIncompatible` for the default lock (Server
 0.9.2), `published-server-conformance.lock.json` (Server 0.10.0) and
 `previous-conformance.lock.json` (Server 0.13.1). Each must fail at
 installation selection before launch.
@@ -57,8 +57,10 @@ server generation saves its diagnostics in its own subfolder.
 The server's retained-client checks call `Test-PublishedClientConformance.ps1`.
 Pass `-RequiredContractMajor` from the tested package's inventory entry.
 For example, use `3` for a published 0.5.x package even when running it
-from this checkout. `Test-PackageCompatibility.ps1` supplies `4` for the new
-local package. The published-client script verifies the package digest and
-identity, creates an isolated consumer, and runs the public-API fixture without
-referencing client runtime source. JSON evidence identifies local versus public
+from this checkout. Pass `-MinimumContractRevision` only for a package that
+requires a later revision. Published packages up to 0.6.0 keep the default
+revision 0. `Test-PackageCompatibility.ps1` supplies major `4` and minimum
+revision `1` for the new local package. The published-client script verifies
+the package digest and identity, creates an isolated consumer, and runs the
+public-API fixture without referencing client runtime source. JSON evidence identifies local versus public
 package origin and records fake-SDK validation separately from licensed SA work.
