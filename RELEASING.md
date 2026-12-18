@@ -1,18 +1,22 @@
 # Releasing PyPI clients
 
-Client `0.6.0` targets Server `0.14.0` on both exact SpatialAnalyzer
-releases. The packages pin the `0.14.0-dev.2` protocol checkpoint
-and require compatibility major 4, revision 0 or later. Keep Client
-`0.5.3` for Servers `0.10.0` through `0.13.1`. The release checks
-require the new clients to reject `0.9.2`, `0.10.0` and `0.13.1`
+Client `0.7.0` targets Server `0.14.0` on both exact SpatialAnalyzer
+releases. The packages pin the `0.14.0-dev.4` protocol checkpoint from
+Briosa source `5f4016bb` and require compatibility major 4, revision 1
+or later. The [item reference migration](README.md#item-references-after-client-060)
+changes 95 inputs and the result of `construct_tcp_fixture`. The release
+checks require the new clients to reject `0.9.2`, `0.10.0` and `0.13.1`
 before launch. Check both the source fixture and the built wheel against
-the server revision in `protocol.lock.json`.
+the server revision in `protocol.lock.json`. Before publishing, also
+confirm that both wheels reject a server that declares revision 0, such
+as `0.14.0-dev.2`. An intermediate local `0.14.0-dev.3` build declares
+revision 1 and lacks the other 91 item inputs. Never use it as the
+compatible server.
 
-For the [item reference migration](README.md#item-references-after-client-060),
-use compatibility major 4, revision 1 or later. Check both wheels against
-the server revision pinned in each `protocol.lock.json` for `0.14.0-dev.4`.
-Assign a new client version before publishing. The 0.6.0 package checks
-above describe the published release.
+Client `0.6.0` remains the published release for `0.14.0-dev.2`. Its
+packages pin that checkpoint and accept revision 0 and later within
+major 4. Their object fields cannot express item-only types such as
+TCP Fixture. Keep Client `0.5.3` for Servers `0.10.0` through `0.13.1`.
 
 This procedure does not establish licensed runtime or enterprise Artifactory
 validation, which remain outstanding before v1.0 promotion.

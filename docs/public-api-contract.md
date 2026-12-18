@@ -117,11 +117,11 @@ target selector.
   Both lists, `geometry_relationships` of
   `locate_instrument_best_fit_nominal_geometry` and `items_to_report` of
   `append_items_to_sa_report`, keep their order and repeated entries. This
-  applies after Client 0.6.0, which used `CollectionObjectName`. Parameter
+  applies from Client 0.7.0. Client 0.6.0 used `CollectionObjectName`. Parameter
   names don't change, and the product README lists the inputs that stay objects.
   The client sends only the item fields and never converts an object reference
   or a type number. An omitted `item_type` stays absent.
-- After Client 0.6.0, a single returned object or item must include a
+- From Client 0.7.0, a single returned object or item must include a
   nonblank collection and name, a type defined for that target and
   consistent retrieval details. This includes `focused_item` in a successful
   trapping status read. A stored variable can contain an explicit `ANY`.
@@ -132,7 +132,7 @@ target selector.
   `CollectionItemName`, and `add_nominal_point_to_tcp_fixture`,
   `calculate_tcp_fixture_uncertainties` and
   `get_last_solved_tcp_fixture_uncertainty_covariance_matrix` accept the same
-  type. This applies after Client 0.6.0, which used `CollectionObjectName`.
+  type. This applies from Client 0.7.0. Client 0.6.0 used `CollectionObjectName`.
   The client sends only the item fields. It requires an item result with a
   nonblank collection, a nonblank name and a known type, and returns that type
   as reported. Exactly one retrieval must mark `resulting_tcp_fixture_item`

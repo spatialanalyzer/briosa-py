@@ -7,21 +7,42 @@ gRPC types private.
 
 The package does not include SpatialAnalyzer, the SA SDK, or a license. It
 targets SpatialAnalyzer `2024.1.0508.5` exactly and Python 3.10 or later. The
-complete protocol identity is pinned in [`protocol.lock.json`](https://github.com/spatialanalyzer/briosa-py/blob/c3d37870a567e088a97ee085ca6c355a53b824bf/targets/2024.1.0508.5/protocol.lock.json).
+complete protocol identity is pinned in [`protocol.lock.json`](https://github.com/spatialanalyzer/briosa-py/blob/a810a278cc5b9987673dc344d96bf26ea55a0022/targets/2024.1.0508.5/protocol.lock.json).
 
-## Client 0.6.0 and Server 0.14.0
+## Client 0.7.0 and Server 0.14.0
 
 Upgrade both ends of the connection for the same SpatialAnalyzer release.
-Server 0.14.0 is the matching release for Client 0.6.0. The client
-requires compatibility major 4, revision 0 or later, at installation
-selection and live discovery. It rejects Server 0.13.1 and earlier.
-For Servers 0.10.0 through 0.13.1, use Client 0.5.3. Both clients require
-Python 3.10 or later.
+Server 0.14.0 is the matching release for Client 0.7.0. The client
+requires compatibility major 4, revision 1 or later, at installation
+selection and live discovery. It rejects `0.14.0-dev.2`, which declares
+revision 0, and every earlier server. Client 0.7.0 requires Python 3.10
+or later.
 
-To test `0.14.0-dev.2` locally, pass
+Client 0.7.0 takes `CollectionItemName` for 95 inputs on 90 methods and
+returns it from `construct_tcp_fixture`. Read
+[Item references after Client 0.6.0](#item-references-after-client-060)
+before you upgrade. When you upgrade from Client 0.5.3, also apply the
+changes under [Client 0.6.0 and Server 0.14.0](#client-060-and-server-0140).
+
+To test a `0.14.0-dev.4` server locally, pass
 `BriosaServerSelection(allow_prerelease=True)` as the `server_selection`
 argument to `BriosaStartOptions`. Prereleases need this opt-in even when
 you specify a version or an executable path.
+
+## Client 0.6.0 and Server 0.14.0
+
+Client 0.6.0 was published for Server 0.14.0 at the `0.14.0-dev.2`
+protocol checkpoint, which declares compatibility major 4, revision 0.
+It accepts revision 0 and later within major 4 and rejects Server 0.13.1
+and earlier. Its `CollectionObjectName` inputs cannot name an event, a TCP
+fixture or another item type that `ObjectType` lacks. Use Client 0.7.0 for
+those inputs. For Servers 0.10.0 through 0.13.1, use Client 0.5.3. Both
+clients require Python 3.10 or later.
+
+To test `0.14.0-dev.2` locally with Client 0.6.0, pass the same
+prerelease opt-in.
+
+Client 0.6.0 made these changes, and Client 0.7.0 keeps them.
 
 - Supply all coordinates in `Vector`, both the collection name and numeric ID
   in `CollectionMachineId` and `CollectionInstrumentId`, all eleven fields in
@@ -55,11 +76,13 @@ you specify a version or an executable path.
 ## Item references after Client 0.6.0
 
 The previous development checkpoint `0.14.0-dev.3` also advertises
-revision 1 but contains only the four TCP fixture changes. Use the
-complete `0.14.0-dev.4` protocol or a server built from the final
-revision 1 sources. Do not mix the two checkpoints.
+revision 1 but contains only the four TCP fixture changes. A revision
+check cannot tell it from the complete contract, so Client 0.7.0 does
+not reject it. Use Server 0.14.0, the complete `0.14.0-dev.4` protocol
+or a server built from the final revision 1 sources. Do not mix the two
+checkpoints.
 
-The client release after 0.6.0 names dimensions, events, scale bars, reports,
+Client 0.7.0 names dimensions, events, scale bars, reports,
 charts, relationships, calibration appliance nodes and TCP fixtures with
 `CollectionItemName`. Client 0.6.0 and earlier use `CollectionObjectName` for
 these inputs, and its `ObjectType` has no choice for any of them. Method and
@@ -137,7 +160,7 @@ When you upgrade:
   number. An object reference or an `ObjectType` raises `TypeError` before
   any call, even in a list whose other entries are items.
 - Set `item_type` explicitly. If you omit it, the server uses `Any`.
-- Upgrade the server too. This client requires compatibility major 4,
+- Upgrade the server too. Client 0.7.0 requires compatibility major 4,
   revision 1 or later, at installation selection and live discovery. It
   rejects `0.14.0-dev.2`, which declares revision 0, and every earlier server.
 
@@ -188,12 +211,13 @@ constructed a fixture through this client. The server change is tracked in
 
 The distribution is named `briosa-2024-1-0508-5`, while application code keeps
 the stable `briosa` import package. For Server 0.14.0, install Client
-0.6.0 from PyPI in a fresh virtual environment.
+0.7.0 from PyPI in a fresh virtual environment.
 
 ```powershell
-python -m pip install briosa-2024-1-0508-5==0.6.0
+python -m pip install briosa-2024-1-0508-5==0.7.0
 ```
 
+For a `0.14.0-dev.2` server, which declares revision 0, use `==0.6.0`.
 For Server 0.13.1, use `==0.5.3` instead. The two SpatialAnalyzer
 distributions share the `briosa` import name. Use a separate virtual
 environment for each target. There is no runtime target selector.
@@ -293,7 +317,7 @@ this package's exact API.
 
 ## Reading relationship data
 
-This example uses Client 0.6.0. Clients 0.5.2 and 0.5.3 support
+This example uses Client 0.6.0 or later. Clients 0.5.2 and 0.5.3 support
 only the strict read and do not accept the new keyword argument.
 
 Server 0.14.0 reports `fixture_pending` in `validation_status` for this operation
@@ -371,7 +395,7 @@ still uses tuples and `None`.
 
 ## Caller restrictions
 
-With Server 0.14.0, Client 0.6.0 can identify a caller
+With Server 0.14.0, Client 0.6.0 and later can identify a caller
 restriction in `BriosaOperationError.failure.policy_denial`. For
 `PolicyDenialRule.CALLER_PROFILE`, read `caller_admission_profile`. For
 `PolicyDenialRule.CALLER_FLAG`, read `caller_denied_flag`. The server’s own
@@ -998,16 +1022,19 @@ canonical stores, explicit search roots, and supported local layouts. It validat
 receipts and manifests, filters by exact SA target and server compatibility,
 and selects the highest compatible stable release. No internet access is needed.
 
-Client 0.6.0 uses the `0.14.0-dev.2` protocol checkpoint. It requires
-the exact SA target and compatibility major 4, revision 0 or later,
-at selection and at live discovery. Server 0.13.1 and
-earlier are rejected before launch, even with a path or version pin.
+Client 0.7.0 uses the `0.14.0-dev.4` protocol checkpoint from Briosa
+source `5f4016bb`. It requires the exact SA target and compatibility
+major 4, revision 1 or later, at selection and at live discovery.
+`0.14.0-dev.2`, Server 0.13.1 and earlier are rejected before launch,
+even with a path or version pin.
 For a prerelease, opt in and use the full version including its suffix.
+A local `0.14.0-dev.3` build also declares revision 1. It has only the
+TCP fixture changes and lacks the other 91 item inputs. See
+[Item references after Client 0.6.0](#item-references-after-client-060).
+Client 0.6.0 uses the `0.14.0-dev.2` protocol checkpoint and requires
+compatibility major 4, revision 0 or later.
 Client 0.5.3 uses the earlier `0.10.1-dev.1` protocol checkpoint and
 selects Servers 0.10.0 through 0.13.1. It rejects Server 0.14.0.
-The client release after 0.6.0 uses the `0.14.0-dev.4` protocol checkpoint and
-requires compatibility major 4, revision 1 or later. See
-[Item references after Client 0.6.0](#item-references-after-client-060).
 
 No client package changed when Server 0.11.0, 0.12.0 or 0.13.0
 shipped. Server 0.13.0 (published 2026-12-08) leaves the
@@ -1209,7 +1236,7 @@ and [server observability guide](https://github.com/spatialanalyzer/briosa/blob/
 
 ## Compatibility and validation
 
-The 0.6.0 conformance checks reject the published Server 0.9.2, 0.10.0
+The 0.7.0 conformance checks reject the published Server 0.9.2, 0.10.0
 and 0.13.1 packages before launch. The matching server is built from the
 source revision in `protocol.lock.json`. The same checks exercise the wheel.
 Exact SA target, runtime identity, capabilities, and readiness still gate MP
