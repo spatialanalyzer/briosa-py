@@ -12,7 +12,7 @@ Independent exact-target clients for the [Briosa SpatialAnalyzer bridge](https:/
 ## Client 0.7.0 and Server 0.14.0
 
 Upgrade both ends of the connection for the same SpatialAnalyzer release.
-Server 0.14.0 is the matching release for Client 0.7.0. The client
+Client 0.7.0 targets the corrected Server 0.14.0 build. The client
 requires compatibility major 4, revision 1 or later, at installation
 selection and live discovery. It rejects `0.14.0-dev.2`, which declares
 revision 0, and every earlier server. Both packages pin the

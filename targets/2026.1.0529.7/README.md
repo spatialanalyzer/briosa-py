@@ -12,7 +12,7 @@ complete protocol identity is pinned in [`protocol.lock.json`](https://github.co
 ## Client 0.7.0 and Server 0.14.0
 
 Upgrade both ends of the connection for the same SpatialAnalyzer release.
-Server 0.14.0 is the matching release for Client 0.7.0. The client
+Client 0.7.0 targets the corrected Server 0.14.0 build. The client
 requires compatibility major 4, revision 1 or later, at installation
 selection and live discovery. It rejects `0.14.0-dev.2`, which declares
 revision 0, and every earlier server. Client 0.7.0 requires Python 3.10
@@ -213,8 +213,8 @@ constructed a fixture through this client. The server change is tracked in
 ## Package Identity
 
 The distribution is named `briosa-2026-1-0529-7`, while application code keeps
-the stable `briosa` import package. For Server 0.14.0, install Client
-0.7.0 from PyPI in a fresh virtual environment.
+the stable `briosa` import package. Once Client 0.7.0 is published,
+install it from PyPI in a fresh virtual environment.
 
 ```powershell
 python -m pip install briosa-2026-1-0529-7==0.7.0
@@ -323,10 +323,12 @@ this package's exact API.
 This example uses Client 0.6.0 or later. Clients 0.5.2 and 0.5.3 support
 only the strict read and do not accept the new keyword argument.
 
-Server 0.14.0 reports `fixture_pending` in `validation_status` for this operation
-while the opt-in case awaits licensed validation. A filter that keeps only
-operations with no recorded gap omits the strict read too. The status does
-not change admission.
+Server 0.14.0 reports `fixture_pending` in `validation_status` for this operation.
+[Probe 60](https://github.com/spatialanalyzer/briosa/blob/5f4016bb5dd92feaa25e6e9592989b8930768702/targets/2026.1.0529.7/docs/testing/evidence/probe-session-8-2026.1.0529.7-2026-12-16.md#probe-60)
+covered one plane fit through gRPC, CLI and MCP on Server 0.14.0-dev.2.
+The Python client still needs a licensed check. A filter that keeps only
+operations with no recorded gap omits the strict read too. The status
+does not change admission.
 
 By default, `await client.get_relationship_associated_data(relationship)` returns
 `RelationshipAssociatedData`. If the server refuses to return point groups,
@@ -1148,8 +1150,8 @@ The [shared selection contract](https://github.com/spatialanalyzer/briosa/blob/m
 owns these rules and the [compatibility matrix](https://github.com/spatialanalyzer/briosa/blob/main/compatibility/matrix.json)
 distinguishes tested pairs from declared forward compatibility.
 
-In an async function with a new `BriosaClient` named `briosa`, pin the
-stable Server 0.14.0 release as follows. Close the client with
+Once Server 0.14.0 is published, you can pin it in an async function
+with a new `BriosaClient` named `briosa`. Close the client with
 `await briosa.aclose()` when you finish.
 
 ```python
